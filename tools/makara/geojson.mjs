@@ -15,7 +15,7 @@ export function writeGeoJson(file,park,audit){
     }
     const {id,name,grade,dir,priority,part,style,also,source,begin,end,osm,length,ascent,descent,pendingName}=row;
     const basis=row.provisional?'provisional':row.inferred?'inferred':source?'WCC':'OSM';
-    features.push({type:'Feature',id,properties:{kind:'section',name,part,grade,dir,priority,style,also,pendingName,
+    features.push({type:'Feature',id,properties:{kind:'section',area:row.area,paved:row.paved,name,part,grade,dir,priority,style,also,pendingName,
       basis,source,begin,end,osm,plan_m:length,ascent_m:ascent,descent_m:descent,
       estimated_width_m:t.width,stations_NZVD2016_m:elevations,pins:t.pins},
       geometry:{type:'LineString',coordinates}});
@@ -32,7 +32,7 @@ export function writeGeoJson(file,park,audit){
       properties:{kind:'junction',number:j.id,sections:[...j.routes].map(t=>t.id),NZVD2016_m:+j.y.toFixed(2)},
       geometry:{type:'Point',coordinates:lonLat(j.x,j.z)}});
   }
-  writeFileSync(file,JSON.stringify({type:'FeatureCollection',name:'Mākara Peak MTB Park',
-    attribution:audit.credit,description:'2026-12-17 model. Filter kind=section to count length. Provisional geometry is flagged. Heights use NZVD2016.',
+  writeFileSync(file,JSON.stringify({type:'FeatureCollection',name:'Wellington West MTB Trails',
+    attribution:audit.credit,description:'Filter kind=section to count length. Provisional geometry is flagged. Heights use NZVD2016.',
     features})+'\n');
 }

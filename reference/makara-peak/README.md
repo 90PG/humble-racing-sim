@@ -1,8 +1,36 @@
-# Mākara Peak 山地车公园
+# 惠灵顿西部山地车路网
+
+合计 212 段、114.86 公里、70,588 个高程点、234 个接点。包括 Mākara 原有 58.23 公里，以及 Wrights Hill 11.02 公里、Zealandia Fenceline 9.57 公里、Polhill 13.30 公里、South Karori 接入线 0.74 公里和 Skyline 路网 22.00 公里。里程包括道路、共用段和分支。
+
+## Skyline Walkway
+
+从 Mākara 的 T4 北端经 Mākara Road 接至 Mākara Saddle。出发菜单可搜 `Skyline`、`Mount Kaukau`、`Old Coach Road` 或 `Churton Park`。Erlestoke Crescent 和 Old Coach Road 的两个外侧入口均朝山脊出发。
+
+按 [WCC 轨迹快照](skyline.json)逐段建模，南北主线约 19.31 公里，包括到 Erlestoke Crescent 的接入道。游戏按平滑后的平面中心线计算，向北累计爬升约 731 米、下降约 777 米。[WellingtonNZ](https://www.wellingtonnz.com/visit/trails/skyline-walkway)标注 18.2 公里，两者差异的具体原因未确认。另含 Old Coach Road 两侧分支约 2.54 公里、Trig Lookout 约 52 米、Mākara 接驳约 106 米。各段按市政府记录保留双向通行，未加入旧线和纯步行道。
+
+| 区间 | WCC OBJECTID 或道路来源 |
+| --- | --- |
+| Mākara Saddle 至 Mount Kaukau | 1330、1464 |
+| Mount Kaukau 至 Old Coach Road | 1336、9235、7631、9234、32442 |
+| Churton Park 延伸线至 Erlestoke Crescent | 32043、1471 的顶点 3 至 0、8833 |
+| Old Coach Road 至 Johnsonville 和 Ōhāriu Valley、观景支线 | 32041、603、8834 |
+| T4 至 Mākara Saddle | 从项目 wellington.gz 提取 OSM 1239983327、997056326、923033669。T4 端 3.02 米及鞍部端 6.56 米为推断连接，地图显示虚线。 |
+
+路线高程全部来自 2025 年 1 米 DEM，站点按约 1.65 米间距采样，接点共同锁定三维坐标。横坡、路宽和林冠沿用 Mākara 估算方法。未实测沿线障碍物或确认实时开放情况。独立预览仅展示路网附近的地形图块。
+
+## Wrights Hill、Zealandia 和 Polhill
+
+在出发菜单搜索 `Wrights Hill`、`Zealandia` 或 `Polhill`。从 Koru 前往 Polhill，沿 South Karori Road、Hazlewood Avenue 和 Fitzgerald Place 进入 Salvation，经 Wrights Hill Road、Parade Ground 接围栏线，沿南侧经 Brooklyn Wind Turbine Route 转往 Highbury Fling。方向未标的分段保留 unknown。游戏连通测试允许这些段双向通过，不能据此判断现实通行权限。
+
+[WCC 西区快照](wcc-west.json)含 80 条 EPSG:2193 记录。除按区域、骑行等级和非步行专用筛选的 77 条，还包括标有 MTB 等级但步行字段为空的 707、32044 和划入 Hawkins Hill 的 1353。按独立路径拆成 84 段。单向按端点高差定向，难度取 WCC。林冠、横坡、轮宽范围内的起伏及弯墙按原有方法估算，未逐项复核桥梁与障碍物。
+
+[四段接驳道路](karori-roads.json)取自项目 wellington.gz 的 OSM 路网，保留 way ID，转为 NZTM2000，沿用下文 ODbL 署名。游戏使用原道路碰撞，独立预览用灰色路带表示。Fitzgerald Place 到 Salvation、Deliverance 的 13.55、14.16 米，Salvation 上端到 Wrights Hill Road 的 39.41 米和通往 Parade Ground 的 4.87 米为推断段，地图以虚线显示。
+
+## Mākara Peak 原有范围
 
 这份模型覆盖 [Trails Wellington 的 Mākara Peak 目录](https://www.trailswellington.co.nz/trail-areas/makara-peak)在 2026 年 12 月 17 日列出的 37 项，另含新开放的 Gnarleys、共用道和园区支路。按实际接点、方向、平行选线和来源拆成 102 个建模段。园区大地图中的彩色细线对应技术等级，褐色表示共用道，虚线表示暂拟或推断连接。
 
-**58.23 公里是模型中各段中心线的平面长度总和。** 其中包括 7.92 公里共用和维护道、并行选线、支路、182 米 OSM 接入段和下述暂拟段。统计官方单轨里程时不能直接使用这个数字。桥面已包含在线长内。模型共有 35,876 个高程采样点、129 个显式接点、13 座桥。无向连通检查覆盖全部 102 段。实际单向骑行还有方向限制和公园边界出入口。
+**58.23 公里是 Mākara 园内各段中心线的平面长度总和。** 其中包括 7.92 公里共用和维护道、并行选线、支路、182 米 OSM 接入段和下述暂拟段。统计官方单轨里程时不能直接使用这个数字。桥面已包含在线长内。模型共有 35,876 个高程采样点、129 个显式接点、13 座桥。无向连通检查覆盖全部 102 段。实际单向骑行还有方向限制和公园边界出入口。
 
 ## 在游戏里找到线路
 
@@ -16,7 +44,7 @@
 
 **待实测**　先选开阔弯道、林下窄路和相邻折返弯，核查原始点云的采集日期、地面点密度和路线对齐误差。只有内沿、中央、外沿都能取得可信地面点的位置，才用测量结果替换估算值。记录来源、采样位置和误差，缺测处保留估算标记。
 
-全部 102 段按路宽取 9 个横向位置。地形数据采用 LINZ 2025 年 1 米 DEM 生成的 2.5 米格网，沿线路法向左右各取 3 米估计山坡趋势。人工流畅线按弯道曲率抬高外沿，普通土路和技术线保留较多自然侧坡，共用道保留路拱。桥面和接点附近平顺过渡。游戏绘制与轮胎接触共用横断面。横坡、弯墙与排水坡是推算值，横向采样间距不代表实测精度。独立预览为早期快照。
+全部 102 段按路宽取 9 个横向位置。地形数据采用 LINZ 2025 年 1 米 DEM 生成的 2.5 米格网，沿线路法向左右各取 3 米估计山坡趋势。人工流畅线按弯道曲率抬高外沿，普通土路和技术线保留较多自然侧坡，共用道保留路拱。桥面和接点附近平顺过渡。游戏绘制与轮胎接触共用横断面。横坡、弯墙与排水坡是推算值，横向采样间距不代表实测精度。
 
 ## 有待核实的部分
 
@@ -84,14 +112,14 @@
 
 ## 复现与导出
 
-普通游戏构建读取已生成的 [nz-makara.js](../../src/data/nz-makara.js)，不需下载源栅格。要重新生成数据或另行导出，先在仓库根目录运行 `npm ci`，再准备以下四张 LINZ Wellington City 2025 高程图，分别来自 [DEM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/collection.json)和 [DSM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/collection.json)。默认存放目录为 `.map-cache/makara/`。
+普通游戏构建读取已生成的 [nz-makara.js](../../src/data/nz-makara.js)，不需下载源栅格。要重新生成数据或另行导出，先在仓库根目录运行 `npm ci`，再准备以下十张 LINZ Wellington City 2025 高程图，分别来自 [DEM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/collection.json)和 [DSM 数据集](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/collection.json)。默认存放目录为 `.map-cache/makara/`。
 
 | 图幅 | 裸地 DEM 本地文件 | 地表 DSM 本地文件 |
 | --- | --- | --- |
 | BQ31 0203 | [BQ31_10000_0203.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/BQ31_10000_0203.tiff) | [dsm_BQ31_10000_0203.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/BQ31_10000_0203.tiff) |
 | BQ31 0303 | [BQ31_10000_0303.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dem_1m/2193/BQ31_10000_0303.tiff) | [dsm_BQ31_10000_0303.tiff](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington-city_2025/dsm_1m/2193/BQ31_10000_0303.tiff) |
 
-两个 DSM 下载文件须加表中所示的 `dsm_` 前缀。导入工具会检查源图 SHA-256 和 WCC 快照，防止换版后错误套用旧顶点编号。采样按像元中心双线性插值，在两张图之间连续取值。游戏只保留沿线高程，边缘用 60 米过渡带混合全国地形。独立模型覆盖完整图块并裁去东南侧缺测区域，裁切边界离最近的路线采样点约 136 米。
+另需相同目录和命名规则下的 BQ31 0104、0204、0304 三组 DEM 和 DSM。所有 DSM 本地文件名加 `dsm_` 前缀。下载 Wellington 2013–2014 区域 1 米 [DEM](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington_2013-2014/dem_1m/2193/BQ31_10000_0303.tiff) 和 [DSM](https://nz-elevation.s3-ap-southeast-2.amazonaws.com/wellington/wellington_2013-2014/dsm_1m/2193/BQ31_10000_0303.tiff)，分别存为 `region_dem.tiff` 和 `region_dsm.tiff`。另按相同下载链接替换图幅号，准备 0104、0203、0204 三组区域图，命名为 `region_0104_dem.tiff`、`region_0104_dsm.tiff` 等。区域图仅补周边地形缺测像元，中心线强制使用 2025 数据。游戏地形格网间距 2.5 米，林冠 5 米，边缘 60 米过渡。
 
 ```sh
 node tools/import-makara-trails.mjs
@@ -104,7 +132,7 @@ node build.js --check
 运行导出工具后打开 `.map-cache/makara-model/`。两个工具的第一个位置参数都可指定栅格目录，导出工具的第二个位置参数指定输出目录。单独构建预览可用 `--html-only`。
 
 - `index.html` 是内嵌 Three.js 和地形数据的离线预览。拖动旋转，右键拖动平移，滚轮缩放。选线后点击海拔剖面查看路面。可按难度或暂拟状态筛选。线网叠加层用于选线，关闭后可直接看三角网。
-- `Makara-Peak.glb` 为米制 glTF 2.0，带顶点颜色。分组包括地形、分段路面、共用与接入道、桥梁、路牌和暂拟段。地面颜色根据林冠和高程生成。树木实例和路牌文字由游戏单独绘制。网格原点对应游戏坐标 `x=159920, z=-21200`，局部 X 向东、Y 向上、Z 向南。投影为 `+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m`。
+- `Makara-Peak.glb` 为米制 glTF 2.0，带顶点颜色。分组包括地形、分段路面、共用与接入道、桥梁、路牌和暂拟段。地面颜色根据林冠和高程生成。树木实例和路牌文字由游戏单独绘制。网格原点对应游戏坐标 `x=163200, z=-24960`，局部 X 向东、Y 向上、Z 向南。投影为 `+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m`。
 - `Makara-Peak.geojson` 为可在 GIS 中编辑的 WGS84 数据。按 `kind=section` 筛选线路，`bridge` 和 `junction` 分别代表桥和接点。高程数组 `stations_NZVD2016_m` 与顶点一一对应。独立高程属性避免把 NZVD2016 正高误当成 WGS84 椭球高。暂拟和推断线的 `basis` 为 `provisional` 或 `inferred`。
 
 后续获得授权测轨时，在 [layout.mjs](../../tools/makara/layout.mjs) 同时替换 `provisional` 控制线和 `division` 岔口位置，按实测分界更新旧线命名，并重跑覆盖检查。模型的横断面和接触三角形共用同一计算，修改线宽、桥头或纵坡应重新检查桥上、桥下与岔口。

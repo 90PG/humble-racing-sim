@@ -320,7 +320,8 @@ function pageShell({nz=false}={}) {
   return html;
 }
 function assemble(blocks, injects = {}) {
-  let html = pageShell(injects).replace('@@audio-script@@', injects.audioSrc
+  let html = pageShell(injects).replace('@@trail-script@@', injects.trailSrc
+    ? '<script src="' + injects.trailSrc + '"></script>' : '').replace('@@audio-script@@', injects.audioSrc
     ? '<script src="' + injects.audioSrc + '"></script>'
     : '');
   const mapSource = blocks.flatMap(b => b.files).find(f => f.file.endsWith('/511-bigmap.js'));
@@ -425,6 +426,15 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   }
   const version = bytes => require('crypto').createHash('sha256').update(bytes).digest('hex').slice(0, 12);
   const blocks = hdSources();
+  // Load the Wellington trail survey before stage registration. Keep the
+  // single-file offline build self-contained and the HD page under 25 MiB.
+  const dataBlock=blocks.find(b=>b.ph==='@@data@@');
+  const trailFile=dataBlock.files.find(f=>f.file==='src/data/nz-makara.js');
+  const trailPath='data/nz-makara.js',trailBytes=Buffer.byteLength(trailFile.text);
+  if(trailBytes>HD_WEB_LIMIT)throw Error('Wellington trail data exceeds the web asset limit');
+  new vm.Script(trailFile.text,{filename:trailPath});
+  const trailSrc=trailPath+'?v='+require('node:crypto').createHash('sha256').update(trailFile.text).digest('hex').slice(0,12);
+  dataBlock.files=dataBlock.files.filter(f=>f!==trailFile);
   const packs = {};
   // 生成页面前登记全国包清单。
   const nzCopied = [];
@@ -563,7 +573,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     + 'window.WELLINGTON_IMAGERY_LIVE=' + JSON.stringify(IMAGERY_LIVE_NZ) + ';\n'
     + 'window.WELLINGTON_HD=true;\n';
   const audio = webAudioAsset(HD_WEB_LIMIT);
-  const html = assemble(blocks, { data: inject, nz: true, audioSrc: audio.url });
+  const html = assemble(blocks, { data: inject, nz: true, trailSrc, audioSrc: audio.url });
   check(blocks, html);
   if (Buffer.byteLength(html) > HD_WEB_LIMIT) throw new Error(`HD 网页版页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB 超过 25MB`);
   for (const b of blocks) for (const f of b.files) {
@@ -577,10 +587,11 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     emitTerrain('data/'+t.url,path.join(corrDir,t.url.replace(/^corr\//, '')),bytes);
     corrCopied.push(['data/' + t.url, bytes.length]);
   }
+  emit(trailPath,trailFile.text);
   emit(audio.path, audio.script);
   emit('index.html', html);
   const all = [
-    [audio.path, audio.bytes],
+    [audio.path, audio.bytes], [trailPath,trailBytes],
     ...blocks.flatMap(b => b.files).flatMap(f => [...(f.webGz ? [[f.webPath, f.webGz.length]] : []), ...(f.webParts || []).map(p => [p.name, p.gz.length])]),
     ...nzCopied.map(([src, size]) => [`data/${path.basename(src)}`, size]),
     ...navCopied,

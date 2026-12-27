@@ -1,16 +1,16 @@
 {
-  "credit": "Wellington City Council Tracks and Toitū Te Whenua LINZ Wellington City 2025 DEM + DSM, CC BY 4.0 · © OpenStreetMap contributors, ODbL 1.0",
+  "credit": "Wellington City Council Tracks and Toitū Te Whenua LINZ Wellington City 2025 + Wellington 2013–14 DEM + DSM, CC BY 4.0 · © OpenStreetMap contributors, ODbL 1.0",
   "stats": {
-    "councilRecords": 63,
-    "sections": 102,
-    "junctions": 129,
+    "councilRecords": 156,
+    "sections": 212,
+    "junctions": 234,
     "bridges": 13,
-    "stations": 35876,
-    "planMetres": 58229.8,
-    "shared4WD": 7916.81,
+    "stations": 70588,
+    "planMetres": 114864.86,
+    "shared4WD": 21488.93,
     "provisional": 658.22,
-    "shortInferredLinks": 19.46,
-    "osmAccess": 182.23
+    "shortInferredLinks": 101.03,
+    "osmAccess": 1281.55
   },
   "excluded": [
     {
@@ -375,10 +375,10 @@
       "bridges": [],
       "junctions": [
         7,
-        99,
-        101,
-        90,
-        123,
+        100,
+        102,
+        91,
+        228,
         13,
         1,
         14,
@@ -441,7 +441,7 @@
       "junctions": [
         13,
         11,
-        123,
+        228,
         14
       ],
       "stations": 819
@@ -499,7 +499,7 @@
       "bridges": [],
       "junctions": [
         16,
-        62,
+        63,
         34,
         31,
         15
@@ -532,7 +532,7 @@
       "junctions": [
         17,
         40,
-        73,
+        74,
         44,
         18
       ],
@@ -563,8 +563,8 @@
       "bridges": [],
       "junctions": [
         17,
-        82,
-        126,
+        83,
+        231,
         20,
         19
       ],
@@ -595,14 +595,14 @@
       "bridges": [],
       "junctions": [
         19,
-        122,
+        227,
         16,
-        85,
+        86,
         35,
-        83,
+        84,
         10,
         49,
-        66,
+        67,
         50
       ],
       "stations": 1353
@@ -632,13 +632,13 @@
       "bridges": [],
       "junctions": [
         22,
-        124,
-        125,
+        229,
+        230,
         21,
-        58,
+        59,
         36,
-        121,
-        60,
+        123,
+        61,
         45,
         20
       ],
@@ -675,8 +675,8 @@
       ],
       "junctions": [
         21,
-        70,
         71,
+        72,
         39
       ],
       "stations": 820
@@ -734,9 +734,9 @@
       "bridges": [],
       "junctions": [
         23,
-        127,
-        95,
+        232,
         96,
+        97,
         24
       ],
       "stations": 859
@@ -906,7 +906,7 @@
       ],
       "junctions": [
         32,
-        117,
+        118,
         33
       ],
       "stations": 56
@@ -937,8 +937,8 @@
       "junctions": [
         14,
         43,
-        84,
-        86,
+        85,
+        87,
         34
       ],
       "stations": 823
@@ -969,9 +969,9 @@
       "junctions": [
         35,
         37,
-        64,
-        59,
-        128
+        65,
+        60,
+        233
       ],
       "stations": 449
     },
@@ -1000,11 +1000,11 @@
       "bridges": [],
       "junctions": [
         36,
-        104,
-        109,
-        87,
+        105,
+        110,
         88,
-        61,
+        89,
+        62,
         37
       ],
       "stations": 786
@@ -1081,7 +1081,7 @@
       "junctions": [
         40,
         27,
-        72,
+        73,
         41
       ],
       "stations": 1108
@@ -1111,7 +1111,7 @@
       "bridges": [],
       "junctions": [
         42,
-        89,
+        90,
         43
       ],
       "stations": 702
@@ -1141,8 +1141,8 @@
       "bridges": [],
       "junctions": [
         33,
-        56,
         57,
+        58,
         42
       ],
       "stations": 950
@@ -1172,10 +1172,10 @@
       "bridges": [],
       "junctions": [
         44,
-        112,
-        65,
-        79,
-        126,
+        113,
+        66,
+        80,
+        231,
         54,
         45
       ],
@@ -1207,10 +1207,10 @@
       "junctions": [
         24,
         55,
-        106,
-        114,
         107,
         115,
+        108,
+        116,
         46
       ],
       "stations": 535
@@ -1335,8 +1335,8 @@
       ],
       "bridges": [],
       "junctions": [
-        110,
-        69,
+        111,
+        70,
         50
       ],
       "stations": 455
@@ -1401,7 +1401,7 @@
       ],
       "junctions": [
         51,
-        91,
+        92,
         52
       ],
       "stations": 653
@@ -1431,9 +1431,9 @@
       "bridges": [],
       "junctions": [
         53,
-        128,
-        68,
-        94,
+        233,
+        69,
+        95,
         49
       ],
       "stations": 757
@@ -1465,7 +1465,7 @@
         24,
         38,
         21,
-        127,
+        232,
         54
       ],
       "stations": 922
@@ -1512,7 +1512,7 @@
       "end": 1097,
       "sourceName": "T4",
       "length": 284.08,
-      "ascent": 16.01,
+      "ascent": 16.02,
       "descent": 1.24,
       "start": [
         174.7168566,
@@ -1524,6 +1524,7 @@
       ],
       "bridges": [],
       "junctions": [
+        56,
         46
       ],
       "stations": 175
@@ -1552,8 +1553,8 @@
       ],
       "bridges": [],
       "junctions": [
-        56,
-        57
+        57,
+        58
       ],
       "stations": 81
     },
@@ -1581,14 +1582,14 @@
       ],
       "bridges": [],
       "junctions": [
-        58,
+        59,
         21,
-        105,
-        97,
+        106,
         98,
+        99,
         53,
-        93,
-        59
+        94,
+        60
       ],
       "stations": 1094
     },
@@ -1616,9 +1617,9 @@
       ],
       "bridges": [],
       "junctions": [
-        60,
-        108,
-        61
+        61,
+        109,
+        62
       ],
       "stations": 1062
     },
@@ -1647,8 +1648,8 @@
       ],
       "bridges": [],
       "junctions": [
-        62,
-        63
+        63,
+        64
       ],
       "stations": 233
     },
@@ -1677,8 +1678,8 @@
       ],
       "bridges": [],
       "junctions": [
-        63,
-        122,
+        64,
+        227,
         37
       ],
       "stations": 531
@@ -1709,7 +1710,7 @@
       "bridges": [],
       "junctions": [
         37,
-        64
+        65
       ],
       "stations": 258
     },
@@ -1772,9 +1773,9 @@
         }
       ],
       "junctions": [
-        63,
-        116,
-        65
+        64,
+        117,
+        66
       ],
       "stations": 767
     },
@@ -1803,8 +1804,8 @@
       ],
       "bridges": [],
       "junctions": [
-        66,
-        67
+        67,
+        68
       ],
       "stations": 226
     },
@@ -1832,9 +1833,9 @@
       ],
       "bridges": [],
       "junctions": [
-        67,
-        111,
-        68
+        68,
+        112,
+        69
       ],
       "stations": 212
     },
@@ -1862,8 +1863,8 @@
       ],
       "bridges": [],
       "junctions": [
-        67,
-        69
+        68,
+        70
       ],
       "stations": 16
     },
@@ -1897,8 +1898,8 @@
         }
       ],
       "junctions": [
-        70,
-        71
+        71,
+        72
       ],
       "stations": 499
     },
@@ -1926,8 +1927,8 @@
       ],
       "bridges": [],
       "junctions": [
-        72,
-        92,
+        73,
+        93,
         28
       ],
       "stations": 70
@@ -1987,7 +1988,7 @@
       "bridges": [],
       "junctions": [
         29,
-        73
+        74
       ],
       "stations": 563
     },
@@ -2015,8 +2016,8 @@
       ],
       "bridges": [],
       "junctions": [
-        74,
-        113,
+        75,
+        114,
         40
       ],
       "stations": 139
@@ -2045,8 +2046,8 @@
       ],
       "bridges": [],
       "junctions": [
-        75,
-        76
+        76,
+        77
       ],
       "stations": 79
     },
@@ -2074,8 +2075,8 @@
       ],
       "bridges": [],
       "junctions": [
-        76,
-        74
+        77,
+        75
       ],
       "stations": 10
     },
@@ -2103,8 +2104,8 @@
       ],
       "bridges": [],
       "junctions": [
-        77,
-        75
+        78,
+        76
       ],
       "stations": 6
     },
@@ -2132,8 +2133,8 @@
       ],
       "bridges": [],
       "junctions": [
-        78,
-        77
+        79,
+        78
       ],
       "stations": 94
     },
@@ -2170,9 +2171,9 @@
       ],
       "junctions": [
         45,
-        80,
         81,
-        78
+        82,
+        79
       ],
       "stations": 731
     },
@@ -2200,8 +2201,8 @@
       ],
       "bridges": [],
       "junctions": [
-        77,
-        75
+        78,
+        76
       ],
       "stations": 27
     },
@@ -2229,8 +2230,8 @@
       ],
       "bridges": [],
       "junctions": [
-        75,
-        76
+        76,
+        77
       ],
       "stations": 44
     },
@@ -2258,8 +2259,8 @@
       ],
       "bridges": [],
       "junctions": [
-        79,
-        80
+        80,
+        81
       ],
       "stations": 33
     },
@@ -2287,8 +2288,8 @@
       ],
       "bridges": [],
       "junctions": [
-        81,
-        82
+        82,
+        83
       ],
       "stations": 17
     },
@@ -2316,8 +2317,8 @@
       ],
       "bridges": [],
       "junctions": [
-        83,
-        84
+        84,
+        85
       ],
       "stations": 39
     },
@@ -2345,8 +2346,8 @@
       ],
       "bridges": [],
       "junctions": [
-        85,
-        86
+        86,
+        87
       ],
       "stations": 35
     },
@@ -2374,8 +2375,8 @@
       ],
       "bridges": [],
       "junctions": [
-        87,
-        88
+        88,
+        89
       ],
       "stations": 35
     },
@@ -2431,8 +2432,8 @@
       ],
       "bridges": [],
       "junctions": [
-        89,
-        90
+        90,
+        91
       ],
       "stations": 33
     },
@@ -2460,8 +2461,8 @@
       ],
       "bridges": [],
       "junctions": [
-        91,
-        92
+        92,
+        93
       ],
       "stations": 83
     },
@@ -2517,8 +2518,8 @@
       ],
       "bridges": [],
       "junctions": [
-        93,
-        94
+        94,
+        95
       ],
       "stations": 279
     },
@@ -2546,10 +2547,10 @@
       ],
       "bridges": [],
       "junctions": [
-        95,
-        125,
-        124,
-        96
+        96,
+        230,
+        229,
+        97
       ],
       "stations": 527
     },
@@ -2577,8 +2578,8 @@
       ],
       "bridges": [],
       "junctions": [
-        97,
-        98
+        98,
+        99
       ],
       "stations": 375
     },
@@ -2606,7 +2607,7 @@
       ],
       "bridges": [],
       "junctions": [
-        99
+        100
       ],
       "stations": 40
     },
@@ -2634,8 +2635,8 @@
       ],
       "bridges": [],
       "junctions": [
-        100,
-        101
+        101,
+        102
       ],
       "stations": 20
     },
@@ -2694,8 +2695,8 @@
       "bridges": [],
       "junctions": [
         37,
-        102,
         103,
+        104,
         49
       ],
       "stations": 372
@@ -2724,8 +2725,8 @@
       ],
       "bridges": [],
       "junctions": [
-        102,
-        103
+        103,
+        104
       ],
       "stations": 22
     },
@@ -2753,8 +2754,8 @@
       ],
       "bridges": [],
       "junctions": [
-        104,
-        105
+        105,
+        106
       ],
       "stations": 337
     },
@@ -2782,8 +2783,8 @@
       ],
       "bridges": [],
       "junctions": [
-        106,
-        107
+        107,
+        108
       ],
       "stations": 503
     },
@@ -2811,8 +2812,8 @@
       ],
       "bridges": [],
       "junctions": [
-        108,
-        109
+        109,
+        110
       ],
       "stations": 33
     },
@@ -2840,8 +2841,8 @@
       ],
       "bridges": [],
       "junctions": [
-        110,
-        111
+        111,
+        112
       ],
       "stations": 38
     },
@@ -2870,7 +2871,7 @@
       "bridges": [],
       "junctions": [
         40,
-        72
+        73
       ],
       "stations": 710
     },
@@ -2898,8 +2899,8 @@
       ],
       "bridges": [],
       "junctions": [
-        112,
-        113
+        113,
+        114
       ],
       "stations": 311
     },
@@ -2927,8 +2928,8 @@
       ],
       "bridges": [],
       "junctions": [
-        114,
-        115
+        115,
+        116
       ],
       "stations": 350
     },
@@ -2954,7 +2955,7 @@
       ],
       "bridges": [],
       "junctions": [
-        116
+        117
       ],
       "stations": 7
     },
@@ -2968,8 +2969,8 @@
       "access": true,
       "osm": 1008046505,
       "length": 139.02,
-      "ascent": 2.48,
-      "descent": 0.25,
+      "ascent": 2.47,
+      "descent": 0.26,
       "start": [
         174.7217023,
         -41.29779
@@ -2980,11 +2981,12 @@
       ],
       "bridges": [],
       "junctions": [
-        117,
-        120,
-        119,
         118,
-        48
+        122,
+        121,
+        120,
+        48,
+        119
       ],
       "stations": 87
     },
@@ -3010,7 +3012,7 @@
       ],
       "bridges": [],
       "junctions": [
-        118
+        120
       ],
       "stations": 9
     },
@@ -3036,7 +3038,7 @@
       ],
       "bridges": [],
       "junctions": [
-        119
+        121
       ],
       "stations": 9
     },
@@ -3063,7 +3065,7 @@
       "bridges": [],
       "junctions": [
         32,
-        120
+        122
       ],
       "stations": 7
     },
@@ -3088,7 +3090,7 @@
       ],
       "bridges": [],
       "junctions": [
-        78,
+        79,
         17,
         40
       ],
@@ -3116,7 +3118,7 @@
       "bridges": [],
       "junctions": [
         12,
-        100
+        101
       ],
       "stations": 5
     },
@@ -3141,10 +3143,3316 @@
       ],
       "bridges": [],
       "junctions": [
-        121,
+        123,
         23
       ],
       "stations": 9
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "5.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "5.0",
+      "begin": 0,
+      "end": 68,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 975.55,
+      "ascent": 91.22,
+      "descent": 10.99,
+      "start": [
+        174.7518328,
+        -41.2955885
+      ],
+      "endLocation": [
+        174.7495285,
+        -41.3035528
+      ],
+      "bridges": [],
+      "junctions": [
+        124,
+        190,
+        128,
+        127,
+        191,
+        192,
+        125
+      ],
+      "stations": 594
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "108.0",
+      "name": "Gun Emplacement Track",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "108.0",
+      "begin": 0,
+      "end": 37,
+      "sourceName": "Gun Emplacement Track",
+      "length": 251.2,
+      "ascent": 7.03,
+      "descent": 3.49,
+      "start": [
+        174.7498623,
+        -41.3036883
+      ],
+      "endLocation": [
+        174.7519135,
+        -41.3045902
+      ],
+      "bridges": [],
+      "junctions": [
+        126,
+        162
+      ],
+      "stations": 154
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "135.0",
+      "name": "Rollercoaster",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "flow",
+      "source": "135.0",
+      "begin": 0,
+      "end": 101,
+      "sourceName": "Rollercoaster",
+      "length": 800.99,
+      "ascent": 13.96,
+      "descent": 87.86,
+      "start": [
+        174.7492474,
+        -41.3022139
+      ],
+      "endLocation": [
+        174.7519397,
+        -41.2957669
+      ],
+      "bridges": [],
+      "junctions": [
+        127,
+        128
+      ],
+      "stations": 487
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "138.0",
+      "name": "Wrights Hill to Fenceline",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "138.0",
+      "begin": 0,
+      "end": 66,
+      "sourceName": "Wrights Hill to Fenceline",
+      "length": 389.12,
+      "ascent": 6.04,
+      "descent": 26.84,
+      "start": [
+        174.7388309,
+        -41.2966907
+      ],
+      "endLocation": [
+        174.7375386,
+        -41.2994876
+      ],
+      "bridges": [],
+      "junctions": [
+        129,
+        158,
+        130
+      ],
+      "stations": 238
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "140.0",
+      "name": "Parade Ground",
+      "dir": "both",
+      "grade": 1,
+      "width": 3.2,
+      "style": "shared",
+      "source": "140.0",
+      "begin": 0,
+      "end": 117,
+      "sourceName": "Parade Ground",
+      "length": 777.13,
+      "ascent": 21.39,
+      "descent": 19.84,
+      "start": [
+        174.7374035,
+        -41.2945481
+      ],
+      "endLocation": [
+        174.7383861,
+        -41.2997296
+      ],
+      "bridges": [],
+      "junctions": [
+        131,
+        135,
+        206,
+        130,
+        132
+      ],
+      "stations": 474
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "143.0",
+      "name": "Wrights Hill Lookout",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "143.0",
+      "begin": 0,
+      "end": 27,
+      "sourceName": "Wrights Hill Lookout",
+      "length": 212.8,
+      "ascent": 1.47,
+      "descent": 9.62,
+      "start": [
+        174.7395949,
+        -41.2962152
+      ],
+      "endLocation": [
+        174.7377179,
+        -41.2960066
+      ],
+      "bridges": [],
+      "junctions": [
+        133,
+        129,
+        134
+      ],
+      "stations": 131
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "143.1",
+      "name": "Wrights Hill Lookout",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "143.1",
+      "begin": 0,
+      "end": 20,
+      "sourceName": "Wrights Hill Lookout",
+      "length": 137.21,
+      "ascent": 0,
+      "descent": 11.23,
+      "start": [
+        174.7377179,
+        -41.2960066
+      ],
+      "endLocation": [
+        174.7375646,
+        -41.29646
+      ],
+      "bridges": [],
+      "junctions": [
+        134,
+        135
+      ],
+      "stations": 85
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "231.0",
+      "name": "Gum Tree",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "231.0",
+      "begin": 0,
+      "end": 43,
+      "sourceName": "Gum Tree",
+      "length": 205.8,
+      "ascent": 6.96,
+      "descent": 17.49,
+      "start": [
+        174.7535219,
+        -41.2975636
+      ],
+      "endLocation": [
+        174.7535924,
+        -41.2967104
+      ],
+      "bridges": [],
+      "junctions": [
+        136
+      ],
+      "stations": 127
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "235.0",
+      "name": "Salvation",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "235.0",
+      "begin": 0,
+      "end": 475,
+      "sourceName": "Salvation",
+      "length": 1509.07,
+      "ascent": 94.57,
+      "descent": 26.13,
+      "start": [
+        174.7281411,
+        -41.2941606
+      ],
+      "endLocation": [
+        174.7310442,
+        -41.2940325
+      ],
+      "bridges": [],
+      "junctions": [
+        137,
+        138
+      ],
+      "stations": 924
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "555.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 2,
+      "width": 1.15,
+      "style": "earth",
+      "source": "555.0",
+      "begin": 0,
+      "end": 21,
+      "sourceName": "Wrights Hill",
+      "length": 92.51,
+      "ascent": 1.32,
+      "descent": 0.04,
+      "start": [
+        174.7388006,
+        -41.2952472
+      ],
+      "endLocation": [
+        174.7390264,
+        -41.2959177
+      ],
+      "bridges": [],
+      "junctions": [
+        139
+      ],
+      "stations": 59
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "558.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "558.0",
+      "begin": 0,
+      "end": 23,
+      "sourceName": "Wrights Hill",
+      "length": 82.78,
+      "ascent": 0,
+      "descent": 23.27,
+      "start": [
+        174.7388583,
+        -41.2952446
+      ],
+      "endLocation": [
+        174.7389489,
+        -41.2946287
+      ],
+      "bridges": [],
+      "junctions": [
+        140,
+        176,
+        141
+      ],
+      "stations": 53
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "562.0",
+      "name": "Salvation",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "562.0",
+      "begin": 0,
+      "end": 188,
+      "sourceName": "Salvation",
+      "length": 879.27,
+      "ascent": 102.81,
+      "descent": 25.68,
+      "start": [
+        174.7249714,
+        -41.297865
+      ],
+      "endLocation": [
+        174.7281411,
+        -41.2941606
+      ],
+      "bridges": [],
+      "junctions": [
+        142,
+        137
+      ],
+      "stations": 538
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "565.0",
+      "name": "Lookout Track",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "565.0",
+      "begin": 0,
+      "end": 79,
+      "sourceName": "Lookout Track",
+      "length": 249.4,
+      "ascent": 0.33,
+      "descent": 43.48,
+      "start": [
+        174.7391688,
+        -41.294664
+      ],
+      "endLocation": [
+        174.7381838,
+        -41.2935598
+      ],
+      "bridges": [],
+      "junctions": [
+        143
+      ],
+      "stations": 155
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "566.0",
+      "name": "Woodhouse Avenue Track",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "566.0",
+      "begin": 0,
+      "end": 63,
+      "sourceName": "Woodhouse Avenue Track",
+      "length": 193.57,
+      "ascent": 30.14,
+      "descent": 8.14,
+      "start": [
+        174.7264927,
+        -41.2936827
+      ],
+      "endLocation": [
+        174.7281411,
+        -41.2941606
+      ],
+      "bridges": [],
+      "junctions": [
+        137
+      ],
+      "stations": 119
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "567.0",
+      "name": "Salvation",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "567.0",
+      "begin": 0,
+      "end": 135,
+      "sourceName": "Salvation",
+      "length": 571.14,
+      "ascent": 29.05,
+      "descent": 6.35,
+      "start": [
+        174.7310442,
+        -41.2940325
+      ],
+      "endLocation": [
+        174.7343901,
+        -41.2930797
+      ],
+      "bridges": [],
+      "junctions": [
+        138,
+        165,
+        144
+      ],
+      "stations": 351
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "568.0",
+      "name": "Landsdowne Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "568.0",
+      "begin": 0,
+      "end": 90,
+      "sourceName": "Landsdowne Track",
+      "length": 398.33,
+      "ascent": 34.03,
+      "descent": 11.33,
+      "start": [
+        174.7310442,
+        -41.2940325
+      ],
+      "endLocation": [
+        174.7343901,
+        -41.2930797
+      ],
+      "bridges": [],
+      "junctions": [
+        138,
+        145,
+        146,
+        144
+      ],
+      "stations": 246
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "569.0",
+      "name": "Landsdowne Track",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "569.0",
+      "begin": 0,
+      "end": 64,
+      "sourceName": "Landsdowne Track",
+      "length": 244.18,
+      "ascent": 0.26,
+      "descent": 29.41,
+      "start": [
+        174.7310564,
+        -41.2939659
+      ],
+      "endLocation": [
+        174.7295894,
+        -41.2925121
+      ],
+      "bridges": [],
+      "junctions": [
+        145
+      ],
+      "stations": 151
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "571.0",
+      "name": "Burrows Avenue Track",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "571.0",
+      "begin": 0,
+      "end": 25,
+      "sourceName": "Burrows Avenue Track",
+      "length": 248.51,
+      "ascent": 5.9,
+      "descent": 34.73,
+      "start": [
+        174.7325616,
+        -41.2932177
+      ],
+      "endLocation": [
+        174.7333795,
+        -41.2916722
+      ],
+      "bridges": [],
+      "junctions": [
+        146,
+        148,
+        147
+      ],
+      "stations": 154
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "572.0",
+      "name": "Burrows Avenue Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "572.0",
+      "begin": 0,
+      "end": 32,
+      "sourceName": "Burrows Avenue Track",
+      "length": 249.73,
+      "ascent": 8.27,
+      "descent": 42.48,
+      "start": [
+        174.7333802,
+        -41.2916775
+      ],
+      "endLocation": [
+        174.7316643,
+        -41.2920154
+      ],
+      "bridges": [],
+      "junctions": [
+        148,
+        149
+      ],
+      "stations": 155
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "692.0",
+      "name": "Paparata track",
+      "dir": "unknown",
+      "grade": 5,
+      "width": 0.82,
+      "style": "tech",
+      "source": "692.0",
+      "begin": 0,
+      "end": 44,
+      "sourceName": "Paparata track",
+      "length": 337.24,
+      "ascent": 16.14,
+      "descent": 35.9,
+      "start": [
+        174.7333795,
+        -41.2916722
+      ],
+      "endLocation": [
+        174.7349263,
+        -41.2901916
+      ],
+      "bridges": [],
+      "junctions": [
+        147
+      ],
+      "stations": 211
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "693.0",
+      "name": "Johns Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "693.0",
+      "begin": 0,
+      "end": 1,
+      "sourceName": "Johns Track",
+      "length": 0.05,
+      "ascent": 0,
+      "descent": 0.01,
+      "start": [
+        174.7380854,
+        -41.2947216
+      ],
+      "endLocation": [
+        174.7380858,
+        -41.2947213
+      ],
+      "bridges": [],
+      "junctions": [
+        150
+      ],
+      "stations": 2
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "693.1",
+      "name": "Johns Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "693.1",
+      "begin": 0,
+      "end": 21,
+      "sourceName": "Johns Track",
+      "length": 81.98,
+      "ascent": 3.45,
+      "descent": 6.83,
+      "start": [
+        174.7380854,
+        -41.2947216
+      ],
+      "endLocation": [
+        174.7389489,
+        -41.2946287
+      ],
+      "bridges": [],
+      "junctions": [
+        150,
+        141
+      ],
+      "stations": 51
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "693.2",
+      "name": "Johns Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "693.2",
+      "begin": 0,
+      "end": 82,
+      "sourceName": "Johns Track",
+      "length": 348.07,
+      "ascent": 20.96,
+      "descent": 20.89,
+      "start": [
+        174.7380854,
+        -41.2947216
+      ],
+      "endLocation": [
+        174.7349949,
+        -41.2930917
+      ],
+      "bridges": [],
+      "junctions": [
+        150
+      ],
+      "stations": 214
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "706.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "706.0",
+      "begin": 0,
+      "end": 47,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 409.73,
+      "ascent": 5.11,
+      "descent": 30.25,
+      "start": [
+        174.7479689,
+        -41.292431
+      ],
+      "endLocation": [
+        174.7511545,
+        -41.2903967
+      ],
+      "bridges": [],
+      "junctions": [
+        151
+      ],
+      "stations": 250
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "707.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "707.0",
+      "begin": 0,
+      "end": 49,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 467.99,
+      "ascent": 21.21,
+      "descent": 5.61,
+      "start": [
+        174.745901,
+        -41.2958815
+      ],
+      "endLocation": [
+        174.7479689,
+        -41.292431
+      ],
+      "bridges": [],
+      "junctions": [
+        152,
+        151
+      ],
+      "stations": 285
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "724.0",
+      "name": "George Denton Track",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "724.0",
+      "begin": 0,
+      "end": 171,
+      "sourceName": "George Denton Track",
+      "length": 453.15,
+      "ascent": 0,
+      "descent": 89.29,
+      "start": [
+        174.753016,
+        -41.297445
+      ],
+      "endLocation": [
+        174.7555534,
+        -41.296456
+      ],
+      "bridges": [],
+      "junctions": [
+        153,
+        136,
+        154
+      ],
+      "stations": 281
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "728.0",
+      "name": "Brooklyn Wind Turbine Route",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "728.0",
+      "begin": 0,
+      "end": 83,
+      "sourceName": "Brooklyn Wind Turbine Route",
+      "length": 439.24,
+      "ascent": 0,
+      "descent": 47.67,
+      "start": [
+        174.7495285,
+        -41.3035528
+      ],
+      "endLocation": [
+        174.7538883,
+        -41.3044864
+      ],
+      "bridges": [],
+      "junctions": [
+        125,
+        126,
+        155
+      ],
+      "stations": 269
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "897.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "897.0",
+      "begin": 0,
+      "end": 250,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 3523.22,
+      "ascent": 141.81,
+      "descent": 189.56,
+      "start": [
+        174.7450054,
+        -41.3108511
+      ],
+      "endLocation": [
+        174.7383861,
+        -41.2997296
+      ],
+      "bridges": [],
+      "junctions": [
+        156,
+        132
+      ],
+      "stations": 2138
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "911.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "911.0",
+      "begin": 0,
+      "end": 144,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 795.03,
+      "ascent": 20.81,
+      "descent": 91.39,
+      "start": [
+        174.7519531,
+        -41.2952653
+      ],
+      "endLocation": [
+        174.7537584,
+        -41.2897396
+      ],
+      "bridges": [],
+      "junctions": [
+        157
+      ],
+      "stations": 487
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "979.0",
+      "name": "Clinical",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "979.0",
+      "begin": 0,
+      "end": 415,
+      "sourceName": "Clinical",
+      "length": 1739.25,
+      "ascent": 128.89,
+      "descent": 39.6,
+      "start": [
+        174.7555534,
+        -41.296456
+      ],
+      "endLocation": [
+        174.753016,
+        -41.297445
+      ],
+      "bridges": [],
+      "junctions": [
+        154,
+        153
+      ],
+      "stations": 1064
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1014.0",
+      "name": "Gun Emplacement no3",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1014.0",
+      "begin": 0,
+      "end": 19,
+      "sourceName": "Gun Emplacement no3",
+      "length": 68.57,
+      "ascent": 0.26,
+      "descent": 0.2,
+      "start": [
+        174.7378432,
+        -41.2979667
+      ],
+      "endLocation": [
+        174.7376896,
+        -41.2978211
+      ],
+      "bridges": [],
+      "junctions": [
+        158
+      ],
+      "stations": 44
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1015.0",
+      "name": "Fenceline/Wrights Hill Lookout",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1015.0",
+      "begin": 0,
+      "end": 24,
+      "sourceName": "Fenceline/Wrights Hill Lookout",
+      "length": 82.63,
+      "ascent": 13.47,
+      "descent": 0,
+      "start": [
+        174.7406381,
+        -41.2956918
+      ],
+      "endLocation": [
+        174.7401651,
+        -41.2962048
+      ],
+      "bridges": [],
+      "junctions": [
+        159,
+        160
+      ],
+      "stations": 53
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1016.0",
+      "name": "Scout Hall",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1016.0",
+      "begin": 0,
+      "end": 156,
+      "sourceName": "Scout Hall",
+      "length": 803.79,
+      "ascent": 1.3,
+      "descent": 133.95,
+      "start": [
+        174.7408636,
+        -41.2961857
+      ],
+      "endLocation": [
+        174.7449101,
+        -41.2951389
+      ],
+      "bridges": [],
+      "junctions": [
+        161,
+        164,
+        201,
+        200
+      ],
+      "stations": 498
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1017.0",
+      "name": "Link from Fenceline to Messines Road",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1017.0",
+      "begin": 0,
+      "end": 20,
+      "sourceName": "Link from Fenceline to Messines Road",
+      "length": 151.08,
+      "ascent": 11.01,
+      "descent": 2.3,
+      "start": [
+        174.7479689,
+        -41.292431
+      ],
+      "endLocation": [
+        174.7477429,
+        -41.2911531
+      ],
+      "bridges": [],
+      "junctions": [
+        151
+      ],
+      "stations": 93
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1022.0",
+      "name": "Gun Emplacement Reservoir",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1022.0",
+      "begin": 0,
+      "end": 16,
+      "sourceName": "Gun Emplacement Reservoir",
+      "length": 120.7,
+      "ascent": 0,
+      "descent": 11.91,
+      "start": [
+        174.7506827,
+        -41.3045029
+      ],
+      "endLocation": [
+        174.7508337,
+        -41.3054046
+      ],
+      "bridges": [],
+      "junctions": [
+        162
+      ],
+      "stations": 75
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1063.0",
+      "name": "Wrights Hill to Scout Hall",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1063.0",
+      "begin": 0,
+      "end": 21,
+      "sourceName": "Wrights Hill to Scout Hall",
+      "length": 45.14,
+      "ascent": 0,
+      "descent": 8.02,
+      "start": [
+        174.7407002,
+        -41.2957414
+      ],
+      "endLocation": [
+        174.7409281,
+        -41.2960985
+      ],
+      "bridges": [],
+      "junctions": [
+        163,
+        164
+      ],
+      "stations": 29
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1105.0",
+      "name": "Deliverance",
+      "dir": "down",
+      "grade": 5,
+      "width": 0.82,
+      "style": "tech",
+      "source": "1105.0",
+      "begin": 0,
+      "end": 234,
+      "sourceName": "Deliverance",
+      "length": 1518.93,
+      "ascent": 84.65,
+      "descent": 250.55,
+      "start": [
+        174.7340647,
+        -41.2933444
+      ],
+      "endLocation": [
+        174.7248342,
+        -41.2980904
+      ],
+      "bridges": [],
+      "junctions": [
+        165,
+        207,
+        166
+      ],
+      "stations": 927
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1120.0",
+      "name": "Serendipity",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "flow",
+      "source": "1120.0",
+      "begin": 0,
+      "end": 334,
+      "sourceName": "Serendipity",
+      "length": 1032.13,
+      "ascent": 25.22,
+      "descent": 93.14,
+      "start": [
+        174.7615578,
+        -41.2970831
+      ],
+      "endLocation": [
+        174.7613959,
+        -41.2943545
+      ],
+      "bridges": [],
+      "junctions": [
+        167,
+        168
+      ],
+      "stations": 632
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1121.0",
+      "name": "Transient Track",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1121.0",
+      "begin": 0,
+      "end": 854,
+      "sourceName": "Transient Track",
+      "length": 3585.49,
+      "ascent": 235.95,
+      "descent": 40.93,
+      "start": [
+        174.7612583,
+        -41.2937859
+      ],
+      "endLocation": [
+        174.7528493,
+        -41.3041012
+      ],
+      "bridges": [],
+      "junctions": [
+        168,
+        167,
+        193,
+        194,
+        186,
+        169
+      ],
+      "stations": 2188
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1157.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1157.0",
+      "begin": 0,
+      "end": 23,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 329.46,
+      "ascent": 17.44,
+      "descent": 5.16,
+      "start": [
+        174.7383861,
+        -41.2997296
+      ],
+      "endLocation": [
+        174.739145,
+        -41.2970982
+      ],
+      "bridges": [],
+      "junctions": [
+        132,
+        170
+      ],
+      "stations": 201
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1162.0",
+      "name": "Ikigai",
+      "dir": "down",
+      "grade": 4,
+      "width": 0.98,
+      "style": "flow",
+      "source": "1162.0",
+      "begin": 0,
+      "end": 19,
+      "sourceName": "Ikigai",
+      "length": 45.34,
+      "ascent": 0,
+      "descent": 9.95,
+      "start": [
+        174.7524461,
+        -41.3036624
+      ],
+      "endLocation": [
+        174.7519445,
+        -41.3037257
+      ],
+      "bridges": [],
+      "junctions": [
+        171,
+        172
+      ],
+      "stations": 29
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1190.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1190.0",
+      "begin": 0,
+      "end": 29,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 399.36,
+      "ascent": 0.48,
+      "descent": 136.28,
+      "start": [
+        174.7407648,
+        -41.2961472
+      ],
+      "endLocation": [
+        174.744887,
+        -41.29584
+      ],
+      "bridges": [],
+      "junctions": [
+        173,
+        161,
+        174
+      ],
+      "stations": 245
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1217.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1217.0",
+      "begin": 0,
+      "end": 70,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 819.32,
+      "ascent": 90.76,
+      "descent": 15.47,
+      "start": [
+        174.7481077,
+        -41.3051084
+      ],
+      "endLocation": [
+        174.7446418,
+        -41.3112515
+      ],
+      "bridges": [],
+      "junctions": [
+        175,
+        156
+      ],
+      "stations": 498
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1218.0",
+      "name": "Brooklyn Wind Turbine Route",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1218.0",
+      "begin": 0,
+      "end": 26,
+      "sourceName": "Brooklyn Wind Turbine Route",
+      "length": 246.59,
+      "ascent": 6.29,
+      "descent": 5.16,
+      "start": [
+        174.7495285,
+        -41.3035528
+      ],
+      "endLocation": [
+        174.7481077,
+        -41.3051084
+      ],
+      "bridges": [],
+      "junctions": [
+        125,
+        175
+      ],
+      "stations": 151
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1246.0",
+      "name": "Johns Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1246.0",
+      "begin": 0,
+      "end": 29,
+      "sourceName": "Johns Track",
+      "length": 78.7,
+      "ascent": 0.49,
+      "descent": 12.36,
+      "start": [
+        174.7387158,
+        -41.294947
+      ],
+      "endLocation": [
+        174.7380854,
+        -41.2947216
+      ],
+      "bridges": [],
+      "junctions": [
+        176,
+        150
+      ],
+      "stations": 50
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1247.0",
+      "name": "Lookout Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1247.0",
+      "begin": 0,
+      "end": 60,
+      "sourceName": "Lookout Track",
+      "length": 203.25,
+      "ascent": 0.29,
+      "descent": 22.86,
+      "start": [
+        174.7406381,
+        -41.2956918
+      ],
+      "endLocation": [
+        174.7391688,
+        -41.294664
+      ],
+      "bridges": [],
+      "junctions": [
+        159,
+        143
+      ],
+      "stations": 125
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1248.0",
+      "name": "Wrights Hill Loop Walk",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1248.0",
+      "begin": 0,
+      "end": 7,
+      "sourceName": "Wrights Hill Loop Walk",
+      "length": 21.58,
+      "ascent": 0.61,
+      "descent": 1.28,
+      "start": [
+        174.7389489,
+        -41.2946287
+      ],
+      "endLocation": [
+        174.7391688,
+        -41.294664
+      ],
+      "bridges": [],
+      "junctions": [
+        141,
+        143
+      ],
+      "stations": 15
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1249.0",
+      "name": "Fenceline to Wrights Hill Lookout",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1249.0",
+      "begin": 0,
+      "end": 15,
+      "sourceName": "Fenceline to Wrights Hill Lookout",
+      "length": 56.92,
+      "ascent": 3.78,
+      "descent": 0.08,
+      "start": [
+        174.7407648,
+        -41.2961472
+      ],
+      "endLocation": [
+        174.7406381,
+        -41.2956918
+      ],
+      "bridges": [],
+      "junctions": [
+        173,
+        163,
+        159
+      ],
+      "stations": 37
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1250.0",
+      "name": "Wrights Hill Lookout",
+      "dir": "unknown",
+      "grade": 2,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1250.0",
+      "begin": 0,
+      "end": 9,
+      "sourceName": "Wrights Hill Lookout",
+      "length": 51.18,
+      "ascent": 0.57,
+      "descent": 0.28,
+      "start": [
+        174.7395949,
+        -41.2962152
+      ],
+      "endLocation": [
+        174.739971,
+        -41.2961572
+      ],
+      "bridges": [],
+      "junctions": [
+        133,
+        178
+      ],
+      "stations": 33
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1252.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 2,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1252.0",
+      "begin": 0,
+      "end": 11,
+      "sourceName": "Wrights Hill",
+      "length": 45.11,
+      "ascent": 0.36,
+      "descent": 0.05,
+      "start": [
+        174.7394303,
+        -41.2957542
+      ],
+      "endLocation": [
+        174.7397654,
+        -41.2960232
+      ],
+      "bridges": [],
+      "junctions": [
+        177,
+        178
+      ],
+      "stations": 29
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1256.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1256.0",
+      "begin": 0,
+      "end": 4,
+      "sourceName": "Wrights Hill",
+      "length": 24.82,
+      "ascent": 1.88,
+      "descent": 0,
+      "start": [
+        174.7392061,
+        -41.2956136
+      ],
+      "endLocation": [
+        174.7394303,
+        -41.2957542
+      ],
+      "bridges": [],
+      "junctions": [
+        179,
+        177
+      ],
+      "stations": 17
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1258.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1258.0",
+      "begin": 0,
+      "end": 1,
+      "sourceName": "Wrights Hill",
+      "length": 10.04,
+      "ascent": 0.68,
+      "descent": 0,
+      "start": [
+        174.7390931,
+        -41.2955902
+      ],
+      "endLocation": [
+        174.7390908,
+        -41.2955
+      ],
+      "bridges": [],
+      "junctions": [
+        180,
+        181
+      ],
+      "stations": 8
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1259.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1259.0",
+      "begin": 0,
+      "end": 6,
+      "sourceName": "Wrights Hill",
+      "length": 34.08,
+      "ascent": 2.23,
+      "descent": 0,
+      "start": [
+        174.7390016,
+        -41.2955041
+      ],
+      "endLocation": [
+        174.7390931,
+        -41.2955902
+      ],
+      "bridges": [],
+      "junctions": [
+        182,
+        180
+      ],
+      "stations": 23
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1260.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1260.0",
+      "begin": 0,
+      "end": 15,
+      "sourceName": "Wrights Hill",
+      "length": 35.28,
+      "ascent": 2.45,
+      "descent": 0,
+      "start": [
+        174.7390908,
+        -41.2955
+      ],
+      "endLocation": [
+        174.7392061,
+        -41.2956136
+      ],
+      "bridges": [],
+      "junctions": [
+        181,
+        179
+      ],
+      "stations": 23
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1262.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1262.0",
+      "begin": 0,
+      "end": 9,
+      "sourceName": "Wrights Hill",
+      "length": 23.24,
+      "ascent": 1.48,
+      "descent": 0,
+      "start": [
+        174.7389463,
+        -41.2954943
+      ],
+      "endLocation": [
+        174.7390016,
+        -41.2955041
+      ],
+      "bridges": [],
+      "junctions": [
+        183,
+        182
+      ],
+      "stations": 16
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1266.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1266.0",
+      "begin": 0,
+      "end": 11,
+      "sourceName": "Wrights Hill",
+      "length": 52.06,
+      "ascent": 3.42,
+      "descent": 0,
+      "start": [
+        174.7388436,
+        -41.2953963
+      ],
+      "endLocation": [
+        174.7389463,
+        -41.2954943
+      ],
+      "bridges": [],
+      "junctions": [
+        183
+      ],
+      "stations": 34
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1269.0",
+      "name": "Wrights Hill",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1269.0",
+      "begin": 0,
+      "end": 23,
+      "sourceName": "Wrights Hill",
+      "length": 84.56,
+      "ascent": 4.68,
+      "descent": 4.4,
+      "start": [
+        174.7388776,
+        -41.2953414
+      ],
+      "endLocation": [
+        174.7388776,
+        -41.2953414
+      ],
+      "bridges": [],
+      "junctions": [
+        139,
+        140
+      ],
+      "stations": 54
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1270.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1270.0",
+      "begin": 0,
+      "end": 23,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 231.69,
+      "ascent": 4.97,
+      "descent": 9.25,
+      "start": [
+        174.739145,
+        -41.2970982
+      ],
+      "endLocation": [
+        174.7407648,
+        -41.2961472
+      ],
+      "bridges": [],
+      "junctions": [
+        170,
+        173
+      ],
+      "stations": 142
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1297.0",
+      "name": "Wrights Hill Lookout",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1297.0",
+      "begin": 0,
+      "end": 10,
+      "sourceName": "Wrights Hill Lookout",
+      "length": 48.66,
+      "ascent": 4.8,
+      "descent": 0,
+      "start": [
+        174.7401651,
+        -41.2962048
+      ],
+      "endLocation": [
+        174.7397396,
+        -41.2963185
+      ],
+      "bridges": [],
+      "junctions": [
+        160,
+        184
+      ],
+      "stations": 31
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1298.0",
+      "name": "Wrights Hill Lookout",
+      "dir": "unknown",
+      "grade": 2,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1298.0",
+      "begin": 0,
+      "end": 3,
+      "sourceName": "Wrights Hill Lookout",
+      "length": 16.89,
+      "ascent": 0.37,
+      "descent": 0.03,
+      "start": [
+        174.7397396,
+        -41.2963185
+      ],
+      "endLocation": [
+        174.7395949,
+        -41.2962152
+      ],
+      "bridges": [],
+      "junctions": [
+        184,
+        133
+      ],
+      "stations": 12
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1337.0",
+      "name": "Ikigai",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "flow",
+      "source": "1337.0",
+      "begin": 0,
+      "end": 424,
+      "sourceName": "Ikigai ",
+      "length": 1910.64,
+      "ascent": 22.18,
+      "descent": 141.89,
+      "start": [
+        174.751914,
+        -41.3037108
+      ],
+      "endLocation": [
+        174.7608795,
+        -41.2979118
+      ],
+      "bridges": [],
+      "junctions": [
+        185,
+        186
+      ],
+      "stations": 1168
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1350.0",
+      "name": "George Denton Track",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1350.0",
+      "begin": 0,
+      "end": 13,
+      "sourceName": "George Denton Track",
+      "length": 108.47,
+      "ascent": 2.83,
+      "descent": 15.48,
+      "start": [
+        174.752622,
+        -41.2955807
+      ],
+      "endLocation": [
+        174.7532518,
+        -41.295605
+      ],
+      "bridges": [],
+      "junctions": [
+        187
+      ],
+      "stations": 67
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1350.1",
+      "name": "George Denton Track",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1350.1",
+      "begin": 0,
+      "end": 1,
+      "sourceName": "George Denton Track",
+      "length": 3.86,
+      "ascent": 0,
+      "descent": 0.6,
+      "start": [
+        174.7525804,
+        -41.2955657
+      ],
+      "endLocation": [
+        174.752622,
+        -41.2955807
+      ],
+      "bridges": [],
+      "junctions": [
+        188,
+        187
+      ],
+      "stations": 4
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1351.0",
+      "name": "George Denton Track",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1351.0",
+      "begin": 0,
+      "end": 39,
+      "sourceName": "George Denton Track",
+      "length": 286.6,
+      "ascent": 7.15,
+      "descent": 32,
+      "start": [
+        174.7523486,
+        -41.295184
+      ],
+      "endLocation": [
+        174.753016,
+        -41.297445
+      ],
+      "bridges": [],
+      "junctions": [
+        189,
+        188,
+        203,
+        153
+      ],
+      "stations": 177
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1352.0",
+      "name": "George Denton Track",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1352.0",
+      "begin": 0,
+      "end": 14,
+      "sourceName": "George Denton Track",
+      "length": 118.14,
+      "ascent": 0,
+      "descent": 18.28,
+      "start": [
+        174.7555534,
+        -41.296456
+      ],
+      "endLocation": [
+        174.7569498,
+        -41.296323
+      ],
+      "bridges": [],
+      "junctions": [
+        154
+      ],
+      "stations": 73
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1353.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "1353.0",
+      "begin": 0,
+      "end": 12,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 78.03,
+      "ascent": 10.96,
+      "descent": 0,
+      "start": [
+        174.7523486,
+        -41.295184
+      ],
+      "endLocation": [
+        174.7518328,
+        -41.2955885
+      ],
+      "bridges": [],
+      "junctions": [
+        189,
+        157,
+        124
+      ],
+      "stations": 49
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1355.0",
+      "name": "Highbury Fling",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1355.0",
+      "begin": 0,
+      "end": 350,
+      "sourceName": "Highbury Fling",
+      "length": 1388.56,
+      "ascent": 73.19,
+      "descent": 44.47,
+      "start": [
+        174.7518808,
+        -41.2956457
+      ],
+      "endLocation": [
+        174.7528493,
+        -41.3041012
+      ],
+      "bridges": [],
+      "junctions": [
+        190,
+        202,
+        169
+      ],
+      "stations": 845
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1356.0",
+      "name": "Brooklyn Wind Turbine Route",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1356.0",
+      "begin": 0,
+      "end": 49,
+      "sourceName": "Brooklyn Wind Turbine Route",
+      "length": 106.32,
+      "ascent": 3.57,
+      "descent": 0.14,
+      "start": [
+        174.7528493,
+        -41.3041012
+      ],
+      "endLocation": [
+        174.7538883,
+        -41.3044864
+      ],
+      "bridges": [],
+      "junctions": [
+        169,
+        155
+      ],
+      "stations": 66
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1362.0",
+      "name": "Ikigai",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "flow",
+      "source": "1362.0",
+      "begin": 0,
+      "end": 137,
+      "sourceName": "Ikigai ",
+      "length": 565.12,
+      "ascent": 6.32,
+      "descent": 51.54,
+      "start": [
+        174.7494976,
+        -41.3025655
+      ],
+      "endLocation": [
+        174.751914,
+        -41.3037108
+      ],
+      "bridges": [],
+      "junctions": [
+        191,
+        171,
+        172,
+        185
+      ],
+      "stations": 349
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1366.0",
+      "name": "Track",
+      "dir": "both",
+      "grade": 1,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1366.0",
+      "begin": 0,
+      "end": 14,
+      "sourceName": "Track",
+      "length": 30.33,
+      "ascent": 1.69,
+      "descent": 0.27,
+      "start": [
+        174.749639,
+        -41.3031357
+      ],
+      "endLocation": [
+        174.7497781,
+        -41.3032556
+      ],
+      "bridges": [],
+      "junctions": [
+        192
+      ],
+      "stations": 21
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1399.0",
+      "name": "Track",
+      "dir": "up",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1399.0",
+      "begin": 0,
+      "end": 17,
+      "sourceName": "Track",
+      "length": 79.4,
+      "ascent": 4.3,
+      "descent": 0.21,
+      "start": [
+        174.7613925,
+        -41.2972411
+      ],
+      "endLocation": [
+        174.7609253,
+        -41.2977459
+      ],
+      "bridges": [],
+      "junctions": [
+        193,
+        194
+      ],
+      "stations": 50
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1409.0",
+      "name": "Track",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1409.0",
+      "begin": 0,
+      "end": 1,
+      "sourceName": "Track",
+      "length": 5.94,
+      "ascent": 0,
+      "descent": 1.57,
+      "start": [
+        174.7453366,
+        -41.2959215
+      ],
+      "endLocation": [
+        174.7452821,
+        -41.2958873
+      ],
+      "bridges": [],
+      "junctions": [
+        195,
+        196
+      ],
+      "stations": 5
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1410.0",
+      "name": "Scout Hall",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1410.0",
+      "begin": 0,
+      "end": 10,
+      "sourceName": "Scout Hall",
+      "length": 37.79,
+      "ascent": 5.56,
+      "descent": 0,
+      "start": [
+        174.7449376,
+        -41.2958493
+      ],
+      "endLocation": [
+        174.7452662,
+        -41.2956257
+      ],
+      "bridges": [],
+      "junctions": [
+        197,
+        198
+      ],
+      "stations": 25
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1411.0",
+      "name": "Scout Hall",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1411.0",
+      "begin": 0,
+      "end": 34,
+      "sourceName": "Scout Hall",
+      "length": 134.63,
+      "ascent": 0.67,
+      "descent": 17.56,
+      "start": [
+        174.7456094,
+        -41.2959186
+      ],
+      "endLocation": [
+        174.7447172,
+        -41.2955731
+      ],
+      "bridges": [],
+      "junctions": [
+        199,
+        196,
+        198,
+        200
+      ],
+      "stations": 85
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "1412.0",
+      "name": "Scout Hall",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1412.0",
+      "begin": 0,
+      "end": 10,
+      "sourceName": "Scout Hall",
+      "length": 40.88,
+      "ascent": 3.27,
+      "descent": 0,
+      "start": [
+        174.744887,
+        -41.29584
+      ],
+      "endLocation": [
+        174.7447132,
+        -41.2955937
+      ],
+      "bridges": [],
+      "junctions": [
+        174,
+        201
+      ],
+      "stations": 26
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1433.0",
+      "name": "Track",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1433.0",
+      "begin": 0,
+      "end": 9,
+      "sourceName": "Track",
+      "length": 47.54,
+      "ascent": 0.58,
+      "descent": 2.85,
+      "start": [
+        174.7507345,
+        -41.2996769
+      ],
+      "endLocation": [
+        174.7512913,
+        -41.2996624
+      ],
+      "bridges": [],
+      "junctions": [
+        202
+      ],
+      "stations": 30
+    },
+    {
+      "area": "Polhill Reserve",
+      "id": "1434.0",
+      "name": "Track",
+      "dir": "down",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1434.0",
+      "begin": 0,
+      "end": 2,
+      "sourceName": "Track",
+      "length": 10.92,
+      "ascent": 0.19,
+      "descent": 0.22,
+      "start": [
+        174.752622,
+        -41.2955807
+      ],
+      "endLocation": [
+        174.7525696,
+        -41.295669
+      ],
+      "bridges": [],
+      "junctions": [
+        187,
+        203
+      ],
+      "stations": 8
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1435.0",
+      "name": "Wrights Hill Lookout",
+      "dir": "unknown",
+      "grade": 3,
+      "width": 1.15,
+      "style": "earth",
+      "source": "1435.0",
+      "begin": 0,
+      "end": 9,
+      "sourceName": "Wrights Hill Lookout",
+      "length": 67.46,
+      "ascent": 8.59,
+      "descent": 0,
+      "start": [
+        174.7383327,
+        -41.2957491
+      ],
+      "endLocation": [
+        174.7377179,
+        -41.2960066
+      ],
+      "bridges": [],
+      "junctions": [
+        134
+      ],
+      "stations": 42
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1437.0",
+      "name": "Burrows Avenue Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1437.0",
+      "begin": 0,
+      "end": 8,
+      "sourceName": "Burrows Avenue Track",
+      "length": 95.43,
+      "ascent": 4.31,
+      "descent": 11.98,
+      "start": [
+        174.731559,
+        -41.2909684
+      ],
+      "endLocation": [
+        174.7313322,
+        -41.29014
+      ],
+      "bridges": [],
+      "junctions": [
+        204
+      ],
+      "stations": 59
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1438.0",
+      "name": "Burrows Avenue Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1438.0",
+      "begin": 0,
+      "end": 12,
+      "sourceName": "Burrows Avenue Track",
+      "length": 186.43,
+      "ascent": 0.88,
+      "descent": 29.64,
+      "start": [
+        174.731559,
+        -41.2909684
+      ],
+      "endLocation": [
+        174.7315701,
+        -41.289392
+      ],
+      "bridges": [],
+      "junctions": [
+        204
+      ],
+      "stations": 115
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1439.0",
+      "name": "Burrows Avenue Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1439.0",
+      "begin": 0,
+      "end": 4,
+      "sourceName": "Burrows Avenue Track",
+      "length": 36.91,
+      "ascent": 7.53,
+      "descent": 0,
+      "start": [
+        174.7315088,
+        -41.2912918
+      ],
+      "endLocation": [
+        174.731559,
+        -41.2909684
+      ],
+      "bridges": [],
+      "junctions": [
+        205,
+        204
+      ],
+      "stations": 24
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "1441.0",
+      "name": "Burrows Avenue Track",
+      "dir": "unknown",
+      "grade": 4,
+      "width": 0.98,
+      "style": "tech",
+      "source": "1441.0",
+      "begin": 0,
+      "end": 44,
+      "sourceName": "Burrows Avenue Track",
+      "length": 340.76,
+      "ascent": 42.77,
+      "descent": 43.97,
+      "start": [
+        174.7316643,
+        -41.2920154
+      ],
+      "endLocation": [
+        174.7316643,
+        -41.2920154
+      ],
+      "bridges": [],
+      "junctions": [
+        149,
+        205
+      ],
+      "stations": 211
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "15238.0",
+      "name": "Mr X",
+      "dir": "down",
+      "grade": 5,
+      "width": 0.82,
+      "style": "tech",
+      "source": "15238.0",
+      "begin": 0,
+      "end": 106,
+      "sourceName": "Mr X",
+      "length": 458.88,
+      "ascent": 22.76,
+      "descent": 101.91,
+      "start": [
+        174.7364744,
+        -41.2974651
+      ],
+      "endLocation": [
+        174.7349905,
+        -41.2948771
+      ],
+      "bridges": [],
+      "junctions": [
+        206,
+        207
+      ],
+      "stations": 283
+    },
+    {
+      "area": "Zealandia Fenceline",
+      "id": "32044.0",
+      "name": "Sanctuary Fenceline",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "source": "32044.0",
+      "begin": 0,
+      "end": 7,
+      "sourceName": "Sanctuary Fenceline",
+      "length": 86.67,
+      "ascent": 21.02,
+      "descent": 0,
+      "start": [
+        174.744887,
+        -41.29584
+      ],
+      "endLocation": [
+        174.745901,
+        -41.2958815
+      ],
+      "bridges": [],
+      "junctions": [
+        174,
+        197,
+        195,
+        199,
+        152
+      ],
+      "stations": 55
+    },
+    {
+      "area": "South Karori",
+      "paved": true,
+      "id": "osm.143194825",
+      "name": "South Karori Road",
+      "dir": "both",
+      "grade": null,
+      "width": 1.6,
+      "style": "shared",
+      "access": true,
+      "osm": 143194825,
+      "length": 283.6,
+      "ascent": 0.02,
+      "descent": 4.46,
+      "start": [
+        174.7225347,
+        -41.2968546
+      ],
+      "endLocation": [
+        174.7212572,
+        -41.2991821
+      ],
+      "bridges": [],
+      "junctions": [
+        119,
+        208
+      ],
+      "stations": 173
+    },
+    {
+      "area": "South Karori",
+      "paved": true,
+      "id": "osm.61159092",
+      "name": "Hazlewood Avenue",
+      "dir": "both",
+      "grade": null,
+      "width": 1.6,
+      "style": "shared",
+      "access": true,
+      "osm": 61159092,
+      "length": 323.65,
+      "ascent": 22.52,
+      "descent": 2.04,
+      "start": [
+        174.7212572,
+        -41.2991821
+      ],
+      "endLocation": [
+        174.7239347,
+        -41.2972986
+      ],
+      "bridges": [],
+      "junctions": [
+        208,
+        209
+      ],
+      "stations": 198
+    },
+    {
+      "area": "South Karori",
+      "paved": true,
+      "id": "osm.95775868",
+      "name": "Fitzgerald Place",
+      "dir": "both",
+      "grade": null,
+      "width": 1.6,
+      "style": "shared",
+      "access": true,
+      "osm": 95775868,
+      "length": 109.87,
+      "ascent": 7.21,
+      "descent": 0,
+      "start": [
+        174.7239347,
+        -41.2972986
+      ],
+      "endLocation": [
+        174.7248907,
+        -41.2979705
+      ],
+      "bridges": [],
+      "junctions": [
+        209,
+        210
+      ],
+      "stations": 68
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "ridge-access",
+      "name": "Upper Salvation access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.6,
+      "style": "shared",
+      "inferred": true,
+      "access": true,
+      "length": 39.41,
+      "ascent": 0.33,
+      "descent": 1.88,
+      "start": [
+        174.7343901,
+        -41.2930797
+      ],
+      "endLocation": [
+        174.7348468,
+        -41.2929925
+      ],
+      "bridges": [],
+      "junctions": [
+        144,
+        211
+      ],
+      "stations": 25
+    },
+    {
+      "area": "Wrights Hill",
+      "paved": true,
+      "id": "osm.1284201253",
+      "name": "Wrights Hill Road",
+      "dir": "both",
+      "grade": null,
+      "width": 1.6,
+      "style": "shared",
+      "access": true,
+      "osm": 1284201253,
+      "length": 286.07,
+      "ascent": 6.58,
+      "descent": 0,
+      "start": [
+        174.7348468,
+        -41.2929925
+      ],
+      "endLocation": [
+        174.7374533,
+        -41.2945254
+      ],
+      "bridges": [],
+      "junctions": [
+        211,
+        212
+      ],
+      "stations": 175
+    },
+    {
+      "area": "Wrights Hill",
+      "id": "parade-access",
+      "name": "Parade Ground access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.6,
+      "style": "shared",
+      "inferred": true,
+      "access": true,
+      "length": 4.87,
+      "ascent": 0,
+      "descent": 0.19,
+      "start": [
+        174.7374533,
+        -41.2945254
+      ],
+      "endLocation": [
+        174.7374035,
+        -41.2945481
+      ],
+      "bridges": [],
+      "junctions": [
+        212,
+        131
+      ],
+      "stations": 4
+    },
+    {
+      "area": "South Karori",
+      "id": "salvation-link",
+      "name": "Salvation access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.6,
+      "style": "shared",
+      "inferred": true,
+      "access": true,
+      "length": 13.55,
+      "ascent": 0.09,
+      "descent": 0.11,
+      "start": [
+        174.7248907,
+        -41.2979705
+      ],
+      "endLocation": [
+        174.7249714,
+        -41.297865
+      ],
+      "bridges": [],
+      "junctions": [
+        210,
+        142
+      ],
+      "stations": 10
+    },
+    {
+      "area": "South Karori",
+      "id": "deliverance-link",
+      "name": "Deliverance exit",
+      "dir": "both",
+      "grade": null,
+      "width": 1.6,
+      "style": "shared",
+      "inferred": true,
+      "access": true,
+      "length": 14.16,
+      "ascent": 0,
+      "descent": 0.64,
+      "start": [
+        174.7248342,
+        -41.2980904
+      ],
+      "endLocation": [
+        174.7248907,
+        -41.2979705
+      ],
+      "bridges": [],
+      "junctions": [
+        166,
+        210
+      ],
+      "stations": 10
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "1330.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.25,
+      "style": "earth",
+      "part": "Mākara Saddle",
+      "source": "1330.0",
+      "begin": 0,
+      "end": 2601,
+      "sourceName": "Skyline Walkway",
+      "length": 9718.2,
+      "ascent": 461.09,
+      "descent": 323.03,
+      "start": [
+        174.7176786,
+        -41.2821839
+      ],
+      "endLocation": [
+        174.7758937,
+        -41.2351053
+      ],
+      "bridges": [],
+      "junctions": [
+        213,
+        214
+      ],
+      "stations": 5911
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "1464.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.25,
+      "style": "earth",
+      "part": "Mount Kaukau South",
+      "source": "1464.0",
+      "begin": 0,
+      "end": 183,
+      "sourceName": "Skyline Walkway",
+      "length": 836.46,
+      "ascent": 61.55,
+      "descent": 2,
+      "start": [
+        174.7758937,
+        -41.2351053
+      ],
+      "endLocation": [
+        174.7804363,
+        -41.234634
+      ],
+      "bridges": [],
+      "junctions": [
+        214,
+        215
+      ],
+      "stations": 517
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "1336.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "part": "Mount Kaukau",
+      "source": "1336.0",
+      "begin": 0,
+      "end": 130,
+      "sourceName": "Skyline Walkway",
+      "length": 459.71,
+      "ascent": 0.99,
+      "descent": 25.2,
+      "start": [
+        174.7804363,
+        -41.234634
+      ],
+      "endLocation": [
+        174.7819487,
+        -41.2328828
+      ],
+      "bridges": [],
+      "junctions": [
+        215,
+        216
+      ],
+      "stations": 283
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "9235.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "part": "Mount Kaukau North",
+      "source": "9235.0",
+      "begin": 0,
+      "end": 52,
+      "sourceName": "Skyline Walkway",
+      "length": 232.21,
+      "ascent": 0.04,
+      "descent": 18.32,
+      "start": [
+        174.7819487,
+        -41.2328828
+      ],
+      "endLocation": [
+        174.7829127,
+        -41.2317393
+      ],
+      "bridges": [],
+      "junctions": [
+        216,
+        217
+      ],
+      "stations": 144
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "7631.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.25,
+      "style": "earth",
+      "part": "Northern Ridge",
+      "source": "7631.0",
+      "begin": 0,
+      "end": 279,
+      "sourceName": "Skyline Walkway",
+      "length": 1418.88,
+      "ascent": 18.86,
+      "descent": 87.1,
+      "start": [
+        174.7829127,
+        -41.2317393
+      ],
+      "endLocation": [
+        174.7864013,
+        -41.226219
+      ],
+      "bridges": [],
+      "junctions": [
+        217,
+        218
+      ],
+      "stations": 867
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "9234.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.25,
+      "style": "earth",
+      "part": "Old Coach junction",
+      "source": "9234.0",
+      "begin": 0,
+      "end": 334,
+      "sourceName": "Skyline Walkway",
+      "length": 1342.98,
+      "ascent": 21.39,
+      "descent": 86.83,
+      "start": [
+        174.7864013,
+        -41.226219
+      ],
+      "endLocation": [
+        174.7900902,
+        -41.2184333
+      ],
+      "bridges": [],
+      "junctions": [
+        218,
+        219
+      ],
+      "stations": 819
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "32442.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "part": "Old Coach crossing",
+      "source": "32442.0",
+      "begin": 0,
+      "end": 15,
+      "sourceName": "Skyline Walkway",
+      "length": 78.87,
+      "ascent": 2.4,
+      "descent": 0.66,
+      "start": [
+        174.7900902,
+        -41.2184333
+      ],
+      "endLocation": [
+        174.7904151,
+        -41.2179637
+      ],
+      "bridges": [],
+      "junctions": [
+        219,
+        220
+      ],
+      "stations": 49
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "32043.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.25,
+      "style": "earth",
+      "part": "Churton Park",
+      "source": "32043.0",
+      "begin": 0,
+      "end": 1051,
+      "sourceName": "Skyline Walkway",
+      "length": 4602.07,
+      "ascent": 162.62,
+      "descent": 178.32,
+      "start": [
+        174.7904151,
+        -41.2179637
+      ],
+      "endLocation": [
+        174.7972596,
+        -41.205031
+      ],
+      "bridges": [],
+      "junctions": [
+        220,
+        221
+      ],
+      "stations": 2826
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "1471.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 3.2,
+      "style": "shared",
+      "part": "Ohariu Valley link",
+      "source": "1471.0",
+      "begin": 0,
+      "end": 3,
+      "sourceName": "Track",
+      "length": 145.06,
+      "ascent": 0.02,
+      "descent": 13.41,
+      "start": [
+        174.7972596,
+        -41.205031
+      ],
+      "endLocation": [
+        174.7984326,
+        -41.2040869
+      ],
+      "bridges": [],
+      "junctions": [
+        221,
+        222
+      ],
+      "stations": 89
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "8833.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.25,
+      "style": "earth",
+      "part": "Erlestoke Crescent",
+      "source": "8833.0",
+      "begin": 0,
+      "end": 302,
+      "sourceName": "Track",
+      "length": 475.67,
+      "ascent": 2.36,
+      "descent": 41.71,
+      "start": [
+        174.7984326,
+        -41.2040869
+      ],
+      "endLocation": [
+        174.7988179,
+        -41.202237
+      ],
+      "bridges": [],
+      "junctions": [
+        222
+      ],
+      "stations": 301
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "8834.0",
+      "name": "Skyline Walkway",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.25,
+      "style": "earth",
+      "part": "Trig Lookout",
+      "source": "8834.0",
+      "begin": 0,
+      "end": 9,
+      "sourceName": "Trig Lookout",
+      "length": 51.72,
+      "ascent": 0.73,
+      "descent": 2.28,
+      "start": [
+        174.7984326,
+        -41.2040869
+      ],
+      "endLocation": [
+        174.7990054,
+        -41.2041757
+      ],
+      "bridges": [],
+      "junctions": [
+        222
+      ],
+      "stations": 33
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "603.0",
+      "name": "Old Coach Road",
+      "dir": "both",
+      "grade": 2,
+      "width": 3.2,
+      "style": "shared",
+      "part": "Ohariu Valley",
+      "source": "603.0",
+      "begin": 0,
+      "end": 201,
+      "sourceName": "Old Coach Road",
+      "length": 1745.29,
+      "ascent": 0,
+      "descent": 122.7,
+      "start": [
+        174.7904151,
+        -41.2179637
+      ],
+      "endLocation": [
+        174.7791649,
+        -41.2188601
+      ],
+      "bridges": [],
+      "junctions": [
+        220
+      ],
+      "stations": 1061
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "32041.0",
+      "name": "Old Coach Road",
+      "dir": "both",
+      "grade": 3,
+      "width": 1.25,
+      "style": "earth",
+      "part": "Johnsonville",
+      "source": "32041.0",
+      "begin": 0,
+      "end": 106,
+      "sourceName": "Old Coach Road",
+      "length": 791.51,
+      "ascent": 2.83,
+      "descent": 40.75,
+      "start": [
+        174.7900902,
+        -41.2184333
+      ],
+      "endLocation": [
+        174.7947176,
+        -41.2199399
+      ],
+      "bridges": [],
+      "junctions": [
+        219
+      ],
+      "stations": 482
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "t4-saddle",
+      "name": "T4 access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "shared",
+      "inferred": true,
+      "access": true,
+      "length": 3.02,
+      "ascent": 0.09,
+      "descent": 0,
+      "start": [
+        174.7168566,
+        -41.2826026
+      ],
+      "endLocation": [
+        174.7168259,
+        -41.2825883
+      ],
+      "bridges": [],
+      "junctions": [
+        56,
+        223
+      ],
+      "stations": 3
+    },
+    {
+      "area": "Skyline Walkway",
+      "paved": true,
+      "id": "osm.1239983327",
+      "name": "Reservoir approach",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "shared",
+      "access": true,
+      "osm": 1239983327,
+      "length": 12.11,
+      "ascent": 0,
+      "descent": 1.41,
+      "start": [
+        174.7168259,
+        -41.2825883
+      ],
+      "endLocation": [
+        174.7169101,
+        -41.2824998
+      ],
+      "bridges": [],
+      "junctions": [
+        223,
+        224
+      ],
+      "stations": 9
+    },
+    {
+      "area": "Skyline Walkway",
+      "paved": true,
+      "id": "osm.997056326",
+      "name": "Mākara Road",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "shared",
+      "access": true,
+      "osm": 997056326,
+      "length": 65.59,
+      "ascent": 0.97,
+      "descent": 0.42,
+      "start": [
+        174.7169101,
+        -41.2824998
+      ],
+      "endLocation": [
+        174.7176007,
+        -41.2823154
+      ],
+      "bridges": [],
+      "junctions": [
+        224,
+        225
+      ],
+      "stations": 41
+    },
+    {
+      "area": "Skyline Walkway",
+      "paved": true,
+      "id": "osm.923033669",
+      "name": "Skyline entrance",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "shared",
+      "access": true,
+      "osm": 923033669,
+      "length": 18.43,
+      "ascent": 1.64,
+      "descent": 0,
+      "start": [
+        174.7176007,
+        -41.2823154
+      ],
+      "endLocation": [
+        174.7176137,
+        -41.2821509
+      ],
+      "bridges": [],
+      "junctions": [
+        225,
+        226
+      ],
+      "stations": 13
+    },
+    {
+      "area": "Skyline Walkway",
+      "id": "skyline-saddle",
+      "name": "Mākara Saddle access",
+      "dir": "both",
+      "grade": null,
+      "width": 1.5,
+      "style": "shared",
+      "inferred": true,
+      "access": true,
+      "length": 6.56,
+      "ascent": 0,
+      "descent": 0.13,
+      "start": [
+        174.7176137,
+        -41.2821509
+      ],
+      "endLocation": [
+        174.7176786,
+        -41.2821839
+      ],
+      "bridges": [],
+      "junctions": [
+        226,
+        213
+      ],
+      "stations": 5
     }
   ]
 }

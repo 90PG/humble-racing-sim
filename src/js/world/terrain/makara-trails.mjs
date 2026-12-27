@@ -3,12 +3,22 @@
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const smooth=t=>t*t*(3-2*t);
 const key=(x,z)=>x*65536+z;
-const colors={2:'#70c57b',3:'#59aef4',4:'#ec9c55',5:'#d7d9de',6:'#db7bb5'};
+const colors={1:'#bce891',2:'#70c57b',3:'#59aef4',4:'#ec9c55',5:'#d7d9de',6:'#db7bb5'};
 const entries=[
   ['Mākara Peak MTB Park · Koru','563.0',160718.25,-20757.51,'Makara Mountain Bike Park 马卡拉山地车公园 南入口'],
   ['Mākara Peak · Peak Flow','985.0',159515.52,-21766.92,'Makara Summit 山顶'],
   ['Wild at Heart · Upswing','1161.0',159569.49,-21309.95,'Makara Swing Bridge 吊桥'],
-  ['Mākara Peak · Gnarleys','36452.0',160173.1,-22301.46,'Makara Gnarlies 北入口']
+  ['Mākara Peak · Gnarleys','36452.0',160173.1,-22301.46,'Makara Gnarlies 北入口'],
+  ['Wrights Hill · Salvation','562.0',160978.37,-20711.92,'赖茨山 Wrights Hill'],
+  ['Wrights Hill · Deliverance','1105.0',161749.91,-21198.13,'赖茨山'],
+  ['Zealandia Fenceline','1190.0',162303.18,-20873.63,'Sanctuary Fenceline 西兰蒂亚 围栏线'],
+  ['Polhill Reserve · Transient','1121.0',164022.67,-21097.83,'Waimapihi 波尔希尔'],
+  ['Polhill Reserve · Rollercoaster','135.0',162997.26,-20182.45,'Waimapihi 波尔希尔'],
+  ['Skyline Walkway · Mākara Saddle','1330.0',160407.21,-22470.82,'Karori 天际线 南入口'],
+  ['Skyline · Mount Kaukau','1336.0',165776.63,-27645.09,'Mt Kaukau 考考山 天际线'],
+  ['Old Coach Road · Johnsonville','32041.0',167009.46,-29253.16,'Skyline 约翰逊维尔'],
+  ['Old Coach Road · Ohariu Valley','603.0',165710.27,-29403.21,'Skyline Ōhāriu'],
+  ['Skyline · Churton Park','8833.0',167398.09,-31215.62,'Erlestoke Crescent 天际线 北入口']
 ].map(([n,trail,x,z,aliases])=>({n,trail,x,z,aliases,region:'wellington'}));
 const normalize=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f'’\s.·\/-]/g,'');
 function search(data,raw,x,z){
@@ -19,7 +29,7 @@ function search(data,raw,x,z){
     const name=normalize(label);
     if(seen.has(name)||!(name.includes(q)||normalize(aliases).includes(q)))return;
     seen.add(name);
-    hits.push({kind:'poi',label,area:'Mākara Peak',x:px,z:pz,region:'wellington',trail,
+    hits.push({kind:'poi',label,area:data.routes.find(r=>r.id===trail)?.area||'Mākara Peak',x:px,z:pz,region:'wellington',trail,
       distance2:(x-px)**2+(z-pz)**2,zoomWidth:820,rank:name===q?0:name.startsWith(q)?1:rank});
   }
   for(const mark of entries)add(mark.n,mark.aliases,mark.trail,mark.x,mark.z,2);
@@ -33,12 +43,45 @@ function search(data,raw,x,z){
 }
 const at=(p,i)=>({x:p[i*3],y:p[i*3+1],z:p[i*3+2]});
 const unpack=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+function unpackGrid(text,rle){
+  const bytes=unpack(text);
+  if(!rle)return bytes;
+  let length=0;
+  for(let i=0;i<bytes.length;i++){
+    if(bytes[i]===255){length+=bytes[i+1];i+=2}
+    else length++;
+  }
+  const out=new Uint8Array(length);
+  for(let i=0,k=0;i<bytes.length;i++){
+    if(bytes[i]!==255){out[k++]=bytes[i];continue}
+    const count=bytes[++i];
+    out.fill(bytes[++i],k,k+count);
+    k+=count;
+  }
+  return out;
+}
 function sample(grid,w,u,v){
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*w+i;
   return ((1-a)*grid[k]+a*grid[k+1])*(1-b)+((1-a)*grid[k+w]+a*grid[k+w+1])*b;
 }
 function terrain(data){
   const {x,z,w,h,step,block}=data,weights=unpack(data.weight),cols=(w-1)/block+1;
+  // A bounding box alone now covers much of urban Wellington. A summed
+  // mask rejects off-trail queries before the expensive profile decode.
+  const rows=(h-1)/block+1,stride=cols+1,area=new Uint32Array(stride*(rows+1));
+  for(let j=0;j<rows;j++){
+    let sum=0;
+    for(let i=0;i<cols;i++){
+      if(weights[j*cols+i])sum++;
+      area[(j+1)*stride+i+1]=area[j*stride+i+1]+sum;
+    }
+  }
+  function intersects(px,pz,r){
+    const cell=step*block;
+    const l=Math.max(0,Math.floor((px-x-r)/cell)),t=Math.max(0,Math.floor((pz-z-r)/cell));
+    const e=Math.min(cols,Math.ceil((px-x+r)/cell)+1),b=Math.min(rows,Math.ceil((pz-z+r)/cell)+1);
+    return area[b*stride+e]-area[t*stride+e]>area[b*stride+l]-area[t*stride+l];
+  }
   let grid;
   function weight(px,pz){
     const u=(px-x)/(step*block),v=(pz-z)/(step*block);
@@ -50,7 +93,7 @@ function terrain(data){
     if(!a)return base;
     if(!grid){
       grid=new Int16Array(w*h);
-      const bytes=unpack(data.data);
+      const bytes=unpackGrid(data.data,data.rle);
       let k=0;
       for(let j=0;j<h;j++){
         let y=0;
@@ -68,14 +111,14 @@ function terrain(data){
   let canopy;
   function cover(px,pz){
     if(!data.cover||weight(px,pz)<.24)return null;
-    canopy??=unpack(data.cover);
+    canopy??=unpackGrid(data.cover,data.rle);
     return sample(canopy,(w-1)/2+1,(px-x)/(2*step),(pz-z)/(2*step))*.25;
   }
-  return {height,weight,cover};
+  return {height,weight,cover,intersects};
 }
 export function makaraTrails(data){
   const [west,north,east,south]=data.bounds,dem=terrain(data.terrain);
-  const contains=(x,z,r=0)=>x>=west-r&&x<=east+r&&z>=north-r&&z<=south+r;
+  const contains=(x,z,r=0)=>x>=west-r&&x<=east+r&&z>=north-r&&z<=south+r&&dem.intersects(x,z,r);
   // The rest of New Zealand pays no cost for decoding the park's profiles.
   let loaded;
   const get=()=>loaded??=decode(data,dem);
@@ -85,7 +128,11 @@ export function makaraTrails(data){
     nearest:(x,z,r=12,y=null,id)=>contains(x,z,r)?get().nearest(x,z,r,y,id):null,
     near:(x,z,r=8)=>contains(x,z,r)?get().near(x,z,r):[],
     hit:(...args)=>get().hit(...args),triangles:(...args)=>get().triangles(...args),
-    pose:hit=>({point:{x:hit.x,y:hit.y+.025,z:hit.z},yaw:hit.yaw,trail:hit.id}),
+    pose:hit=>{
+      // Start facing into a two-way trail at a terminal trailhead.
+      const t=hit.trail,reverse=t.dir==='both'&&t.length-hit.metres<1&&!t.pins.some(([i])=>i===t.count-1);
+      return {point:{x:hit.x,y:hit.y+.025,z:hit.z},yaw:hit.yaw+(reverse?Math.PI:0),trail:hit.id};
+    },
     height:(x,z,base,ref)=>contains(x,z,4)?get().height(x,z,base,ref):base,
     surface:(x,z,base,y,roadDistance=Infinity)=>contains(x,z,50)&&roadDistance>3.5?get().surface(x,z,base,y):base,
     bedHeight:(x,z,base)=>contains(x,z,6)?get().bedHeight(x,z,base):base,
@@ -230,6 +277,7 @@ function decode(data,dem){
       yaw:Math.atan2(s.dx,s.dz),metres:trail.metres[s.i]+Math.sqrt(s.len2)*t};
   }
   function triangles(s,visit,outer=false){
+    if(s.trail.paved&&!s.trail.offlineRoad)return; // Existing street deck owns tyre contact.
     const p=s.trail.profile,a=s.i*27,b=a+27;
     const step=outer||s.deck?24:3;
     for(let l=0;l<24;l+=step){
@@ -262,7 +310,7 @@ function decode(data,dem){
     for(const s of tiles.get(key(ix,iz))||[]){
       // A chord across the berm intersects the lower riding line.
       triangles(s,(v,a,b,c)=>face(...v.subarray(a,a+3),...v.subarray(b,b+3),...v.subarray(c,c+3)));
-      if(s.deck)continue;
+      if(s.deck||(s.trail.paved&&!s.trail.offlineRoad))continue;
       const p=s.trail.sections,a=s.i*12,b=a+12;
       for(const side of [0,9])edge(...p.subarray(a+side,a+side+3),...p.subarray(b+side,b+side+3));
     }
@@ -274,7 +322,7 @@ function decode(data,dem){
   function bedHeight(x,z,base){
     let best=null;
     for(const s of near(x,z,3)){
-      if(s.deck)continue;
+      if(s.deck||(s.trail.paved&&!s.trail.offlineRoad))continue;
       const p=hit(s,x,z),d=Math.max(0,p.distance-s.trail.width*.5);
       if(d>=2.8||best&&d>=best.d)continue;
       const section=s.trail.sections,k=s.i*12;
@@ -295,6 +343,7 @@ function decode(data,dem){
   }
   function surface(x,z,base,y=null){
     const h=nearest(x,z,4,y);
+    if(h?.trail.paved)return base;
     if(h&&h.distance<h.trail.width*.5+.25&&(y==null||Math.abs(h.y-y)<2.5))return 'gravel';
     return dem.weight(x,z)>.8?'grass':base;
   }

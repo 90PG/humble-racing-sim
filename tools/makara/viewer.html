@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mākara Peak · 山地车公园 3D 线路图</title>
+<title>Wellington West · 山地车路网 3D 线路图</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#edf2e8;--ink:#102622;--mute:#a6b9b1;--lime:#ceef84;--line:#ffffff22;--panel:#112523;--mono:"SFMono-Regular",Consolas,monospace}
@@ -88,8 +88,8 @@ button[aria-pressed="true"]{background:var(--lime);color:#132925}
 <aside id="panel">
 <header>
 <div class="brand"><svg viewBox="0 0 44 26" aria-hidden="true"><path d="m1 23 12-18 9 13L31 3l12 20H1Zm10 0 4-5m16-5 5 10M12 12l4 1 1-2"/></svg> WELLINGTON · NZ</div>
-<h1>Mākara Peak</h1>
-<div class="subtitle">山地车公园　/　3D 线路图</div>
+<h1>Wellington West</h1>
+<div class="subtitle">山地车路网　/　3D 线路图</div>
 <div class="stats">
 <span><b id="distance"></b>建模公里</span>
 <span><b id="number"></b>分段</span>
@@ -102,14 +102,14 @@ button[aria-pressed="true"]{background:var(--lime);color:#132925}
 <section class="search">
 <input id="query" type="search" placeholder="搜索线路或桥名" aria-label="搜索线路或桥名" autocomplete="off">
 <div class="filter"><select id="grade" aria-label="按难度或类型筛选">
-<option value="">全部分段</option><option value="2">G2 · 初级</option><option value="3">G3 · 中级</option>
+<option value="">全部分段</option><option value="1">G1 · 入门</option><option value="2">G2 · 初级</option><option value="3">G3 · 中级</option>
 <option value="4">G4 · 进阶</option><option value="5">G5 · 专家</option><option value="6">G6 · 极限</option>
 <option value="bridge">含桥梁</option><option value="access">共用道与接入段</option><option value="draft">暂拟或推断段</option>
 </select><span id="count"></span></div>
 </section>
 <div id="list"></div>
-<footer>资料截至 2026-12-17，实地开放情况请查<a href="https://makarapeak.bike/" target="_blank" rel="noopener">园区公告</a>。<br>
-<a href="https://gis.wcc.govt.nz/arcgis/rest/services/Parks/WCC_Tracks/MapServer/0">WCC Tracks</a> · Toitū Te Whenua LINZ 2025 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
+<footer>模型仅供模拟，Mākara 开放情况请查<a href="https://makarapeak.bike/" target="_blank" rel="noopener">园区公告</a>。<br>
+<a href="https://gis.wcc.govt.nz/arcgis/rest/services/Parks/WCC_Tracks/MapServer/0">WCC Tracks</a> · Toitū Te Whenua LINZ 2025 + 2013–14 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a></footer>
 </aside>
 <main id="stage">
@@ -117,7 +117,7 @@ button[aria-pressed="true"]{background:var(--lime);color:#132925}
 <canvas id="overlay" aria-hidden="true"></canvas>
 <button id="menu">目录</button>
 <div class="controls">
-<button id="home" aria-pressed="true">全园</button>
+<button id="home" aria-pressed="true">全图</button>
 <button id="plan">俯视</button>
 <button id="swing">吊桥</button>
 <button id="toggle" aria-pressed="true">线网</button>

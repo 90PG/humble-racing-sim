@@ -6,7 +6,7 @@ const T=window.THREE,$=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('world'),overlay=$('overlay'),ctx=overlay.getContext('2d');
 const park=makaraTrails(PARK),bounds=extents(PARK.terrain),{ox,oz}=bounds;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),tau=Math.PI*2;
-const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,14000);
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,24000);
 let renderer;
 try{
   renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -39,10 +39,9 @@ function landscape(){
     surfaces.set(ix+','+iz,{ix,iz,x,z,base});
   }
   const edge={pos:[],index:[],color:[]};
-  const {west:l,north:n,east:r,south:s,cut}=bounds;
-  const hull=[[l,n],[r,n],[r,cut.z],[cut.x,cut.z],[cut.x,s],[l,s],[l,n]];
-  for(let i=1;i<hull.length;i++){
-    const [x,z]=hull[i-1],[X,Z]=hull[i],d=Math.round(Math.hypot(X-x,Z-z)/5);
+  for(const {ix,iz,x:x0,z:z0} of surfaces.values())for(const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]){
+    if(surfaces.has((ix+dx)+','+(iz+dz)))continue;
+    const x=x0+80*(1+dx+dz),z=z0+80*(1+dz-dx),X=x-160*dz,Z=z+160*dx,d=32;
     for(let j=0;j<=d;j++){
       const px=x+(X-x)*j/d,pz=z+(Z-z)*j/d,y=park.dem.height(px,pz),a=edge.pos.length/3;
       edge.pos.push(px-ox,y,pz-oz,px-ox,42,pz-oz);
@@ -77,7 +76,7 @@ function schedule(){
 function setCamera(){
   const right=span*W/H/2;
   Object.assign(camera,{left:-right,right,top:span/2,bottom:-span/2});
-  camera.position.setFromSphericalCoords(6000,Math.PI/2-tilt,az).add(target);
+  camera.position.setFromSphericalCoords(11000,Math.PI/2-tilt,az).add(target);
   camera.lookAt(target);
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
   $('north').firstElementChild.style.transform='rotate('+Math.atan2(Math.sin(az),Math.cos(az)*Math.sin(tilt))+'rad)';
@@ -120,7 +119,7 @@ function overview(){
   mode='home';selected=null;bridge=null;showLines=true;
   $('detail').hidden=true;
   target.set(0,232,0);
-  if(!topView){az=1.14;tilt=.68}
+  if(!topView){az=.38;tilt=.92}
   const p=[];
   for(const t of park.trails)for(let i=0;i<t.count;i+=5)p.push(point(t,i));
   fitViews(p,1.14);schedule();highlight();
@@ -175,7 +174,7 @@ function bridgeView(b){
   schedule();
 }
 const direction={up:'单向上行',down:'单向下行',both:'双向',traverse:'单向横穿',unknown:'方向待核'};
-const colors={2:'#92ec9b',3:'#68ccff',4:'#ffad57',5:'#fbf7e8',6:'#fa88cc'};
+const colors={1:'#bce891',2:'#92ec9b',3:'#68ccff',4:'#ffad57',5:'#fbf7e8',6:'#fa88cc'};
 const title=t=>t.name+(t.part?' '+t.part:'')+(t.provisional?' · 2026':'');
 const color=t=>t.style==='shared'?'#cbb693':colors[t.grade]||'#a5c5be';
 const distance=d=>d>=1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m';
@@ -214,7 +213,7 @@ function filter(){
     if(g==='access'&&!t.access&&t.style!=='shared')return false;
     if(Number(g)&&t.grade!==Number(g))return false;
     const alias=t.name==='Super Kanuka'?'Supa Kanuka':t.name==='Gnarleys'?'Gnarlies':'';
-    return !q||nameKey([title(t),alias,t.also||'',t.id,...t.bridges.map(b=>b.title||'')].join(' ')).includes(q);
+    return !q||nameKey([title(t),t.area||'Mākara Peak',alias,t.also||'',t.id,...t.bridges.map(b=>b.title||'')].join(' ')).includes(q);
   }).sort((a,b)=>a.name.localeCompare(b.name,'en')||(a.part||0)-(b.part||0)||b.length-a.length);
   $('count').textContent=visible.length+' / '+park.trails.length+' 段';
   const rows=visible.map(t=>{
@@ -245,6 +244,9 @@ function drawLines(){
   ctx.lineJoin='round';ctx.lineCap='round';
   const major=new Set(['985.0','36452.0','1161.0','725.0','730.1','748.0','912.0.11','980.0',
     '1171.0','1457.0','930.0','560.0.48','898.0','570.0','2022.0','1012.0.75','250.0']);
+  const areas={'563.0':'Mākara Peak','562.0':'Wrights Hill','1190.0':'Zealandia',
+    '1121.0':'Polhill','1330.0':'Skyline Walkway','1336.0':'Mount Kaukau',
+    '32041.0':'Old Coach Road','32043.0':'Churton Park'};
   const labels=[],placed=[];
   const order=visible.filter(t=>t!==selected);
   if(selected)order.push(selected);
@@ -263,7 +265,9 @@ function drawLines(){
     ctx.setLineDash(draft(t)?[5,4]:[]);
     ctx.lineWidth=w+1.8;ctx.strokeStyle='#0b211fb3';ctx.stroke(p);
     ctx.lineWidth=w;ctx.strokeStyle=color(t);ctx.stroke(p);ctx.setLineDash([]);
-    if(pick||!selected&&((major.has(t.id)&&W>560)||visible.length<8||['730.1','985.0','36452.0','1161.0'].includes(t.id))){
+    if(!selected&&areas[t.id]&&visible.length>8){
+      labels.unshift({name:areas[t.id],at:pts[Math.floor(t.count*.5)],t});
+    }else if(pick||!selected&&((major.has(t.id)&&W>560)||visible.length<8||['730.1','985.0','36452.0','1161.0'].includes(t.id))){
       const i=Math.floor(t.count*.5);
       labels.push({name:title(t)+(draft(t)?' *':''),at:pts[i],t});
     }

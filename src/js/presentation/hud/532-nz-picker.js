@@ -219,14 +219,17 @@ function renderNzPicker(available){
     }
     if(focus)(button||random).focus({preventScroll:true});
   }
+  const trailheads=row=>window.WELLINGTON_HD&&row.region?.id==='wellington'
+    ?NATIONS.nz.park?.entries||[]:[];
   const regionButton=row=>{
+    const total=row.marks.length+trailheads(row).length;
     const b=document.createElement('button'),img=document.createElement('img'),name=document.createElement('span'),count=document.createElement('small');
     b.type='button';b.dataset.nzRegion=row.region?.id||row.stage.id;
     img.src=stageThumb(row.i);img.alt='';img.draggable=false;
     name.textContent=regionName(row);
-    count.textContent=row.plain?row.stage.tag:(row.marks.length||'');
+    count.textContent=row.plain?row.stage.tag:(total||'');
     b.title=row.plain?regionName(row):trName(row.region.name)+' · '+row.region.capital;
-    b.setAttribute('aria-label',row.plain?regionName(row):regionName(row)+' · '+t('nz.count',{n:row.marks.length}));
+    b.setAttribute('aria-label',row.plain?regionName(row):regionName(row)+' · '+t('nz.count',{n:total}));
     b.append(img,name,count);
     pressed(b,row===current);
     b.onclick=e=>choose(row,null,!e.detail);
@@ -281,14 +284,14 @@ function renderNzPicker(available){
         continue;
       }
       const marks=row.marks.filter(m=>!search||matches(m.n)||m.aliases&&matches(m.aliases));
-      // Trail starts are shortcuts in search. Only the whole park counts
-      // as a Wellington attraction in the region list.
-      if(window.WELLINGTON_HD&&search&&row.region.id==='wellington'){
-        for(const entry of NATIONS.nz.park?.entries||[]){
-          if(matches(entry.n)||matches(entry.aliases))marks.push(entry);
-        }
+      // Show trailheads directly in Wellington, without creating motor-road POIs.
+      if(trailheads(row).length){
+        const starts=trailheads(row).filter(entry=>
+          !search||matches(entry.n)||matches(entry.aliases));
+        if(search)marks.push(...starts);
+        else if(CAR_SPECS[settings.car]?.bicycle)marks.unshift(...starts);
+        else marks.push(...starts);
       }
-      if(!search&&row===current&&homeMark?.trail)marks.push(homeMark);
       if(search&&matches(''))marks.unshift(null);
       for(const m of marks){
         const button=document.createElement('button'),title=document.createElement('span');
@@ -322,7 +325,7 @@ function renderNzPicker(available){
       const [img,name,meta]=card.children;
       img.src=stageThumb(current.i);
       name.textContent=regionName(current);
-      meta.textContent=[current.region.capital?trName(current.region.capital):'',t('nz.count',{n:current.marks.length})].filter(Boolean).join(' · ');
+      meta.textContent=[current.region.capital?trName(current.region.capital):'',t('nz.count',{n:items.length})].filter(Boolean).join(' · ');
     }
     all.textContent=global?t('nz.local'):t(allKey);
     pressed(all,global);

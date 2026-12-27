@@ -15,12 +15,15 @@ fs.mkdirSync(out,{recursive:true});
 const audit=read('coverage.json');
 const data=JSON.parse(fs.readFileSync('src/data/nz-makara.js','utf8').split('const NZ_MAKARA=')[1].trim().slice(0,-1));
 if(data.version!==2)throw Error('First rebuild src/data/nz-makara.js');
-const [x0,z0,x1,z1]=data.bounds;
-const hints=[{x:Math.round(x0*100),z:Math.round(z0*100)},{x:Math.round(x1*100),z:Math.round(z1*100)}];
-const ground=await readTerrain(rasters);
+const hints=makaraTrails(data).segments.flatMap(({a,b})=>[a,b].map(p=>({
+  x:Math.round(p.x*100),z:Math.round(p.z*100)
+})));
+const ground=await readTerrain(rasters,false,true);
 data.terrain=(await packTerrain(ground,rasters,hints,true)).terrain;
 const bounds=extents(data.terrain);
-console.log('Landscape bounds in game metres',bounds);
+console.log('Landscape bounds in game metres',{...bounds,footprint:bounds.footprint.length});
+// Offline exports have no street layer. Include the road links here.
+for(const route of data.routes)if(route.paved)route.offlineRoad=true;
 const park=makaraTrails(data);
 for(const {a,b} of park.segments){
   for(const p of [a,b])if(park.dem.weight(p.x,p.z)<.999)throw Error('Clipped route station '+JSON.stringify(p));

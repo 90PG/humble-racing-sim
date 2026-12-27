@@ -26,13 +26,21 @@ npm run preview
 
 用 `node build.js --check` 验证本地预览。ZCode 默认使用已提交的 HEAD。用 `npm run build:zcode -- --ref origin/main` 可指定本地已有的 Git 版本。运行 `PORT=8148 .zcode-site/stage-wellington-zcode/start.sh` 可[在本机预览部署包](http://127.0.0.1:8148/)。详见[构建与测试](tools/nz-map.md#本地地图和-zcode-部署包)和[体积与断网实测](tools/nz-map-roadmap.md#15-本地版与-zcode-实测)。
 
-### Mākara Peak 山地车公园
+### 惠灵顿西部山地车路网
 
 [山地车开发进度与后续计划](reference/makara-peak/bike/README.md#开发进度与后续计划) · [公园路面与测绘精度](reference/makara-peak/README.md#路面横断面)
 
 山地车可选 **Polygon Siskiu T7（M，27.5 英寸软尾）** 和 **Polygon Xtrada 7（M，29 英寸硬尾）**。详见[厂家数据和游戏设定](reference/makara-peak/bike/README.md)。
 
 在新西兰地图选择惠灵顿的 **Mākara Peak 山地车公园**。汽车从 South Karori Road 入口出发，在车库选择“自行车 → 软尾山地车”则从 Koru 出发。也可在暂停地图搜索 `Makara` 或“马卡拉”，点击“骑软尾出发”。线路名、吊桥和山顶可单独搜索和传送。
+
+**Skyline Walkway** 从 Mākara 北侧 T4 经 Mākara Saddle 和 Mount Kaukau 抵达 Churton Park，途中可转入 Old Coach Road。搜索 `Skyline` 或 `天际线` 选择入口。游戏主线约 19.31 公里，另有 Johnsonville、Ōhāriu Valley 和 Trig Lookout 分支。
+
+[从 Mākara Saddle 出发](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2821839,174.7176786) · [Mount Kaukau](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.234634,174.7804363) · [Old Coach Road](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2199399,174.7947176) · [Churton Park](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.202237,174.7988179)
+
+搜索 `Wrights Hill`、`Zealandia` 或 `Polhill` 可从新区出发。沿 Salvation → Wrights Hill Road → Parade Ground → Sanctuary Fenceline → Highbury Fling 可从西向东穿越。虚线为推断接入段。
+
+[Salvation](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.297865,174.7249714) · [Zealandia Fenceline](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2961472,174.7407648) · [Polhill Transient](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2937859,174.7612583)
 
 [从 Koru 骑行](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.2975075,174.72184981) · [Peak Flow 下坡](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28868186,174.70720691) · [Wild at Heart 吊桥](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29253475,174.70774295)
 

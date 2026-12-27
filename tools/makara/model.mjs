@@ -1,9 +1,9 @@
 import {nzRoadBed} from '../../src/js/world/terrain/nz-road-bed.mjs';
 
-export function extents({x,z,w,h,step,cut}){
+export function extents({x,z,w,h,step,footprint}){
   // Standalone views have one full block of real samples beyond each edge.
   const west=x+20,east=x+(w-1)*step-20,north=z+20,south=z+(h-1)*step-20;
-  return {west,north,east,south,cut,ox:(west+east)/2,oz:(north+south)/2};
+  return {west,north,east,south,footprint,ox:(west+east)/2,oz:(north+south)/2};
 }
 
 // A continuous colour field across tile boundaries. Canopy height controls
@@ -56,9 +56,12 @@ export function landTile(park,ix,iz,detail=true){
 }
 
 export function* tiles(bounds){
+  if(bounds.footprint){
+    for(const key of bounds.footprint)yield key.split(',').map(Number);
+    return;
+  }
   for(let ix=bounds.west/160;ix<bounds.east/160;ix++){
     for(let iz=bounds.north/160;iz<bounds.south/160;iz++){
-      if(bounds.cut&&ix*160>=bounds.cut.x&&iz*160>=bounds.cut.z)continue;
       yield [ix,iz];
     }
   }

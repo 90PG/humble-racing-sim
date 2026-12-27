@@ -32,7 +32,7 @@ test('Every WCC part is covered or explicitly excluded, including newer Gnarleys
 });
 
 test('All profiles are finite, unique and match the coverage audit',()=>{
-  assert.equal(park.trails.length,102);
+  assert.equal(park.trails.length,212);
   let total=0,stations=0;
   for(const t of park.trails){
     assert.ok([...t.p,...t.sections].every(Number.isFinite),t.id);
@@ -50,8 +50,8 @@ test('All profiles are finite, unique and match the coverage audit',()=>{
   assert.equal(park.segments.length,stations-park.trails.length);
 });
 
-test('The 129 explicit junctions have one shared XYZ and connect the park',()=>{
-  assert.equal(park.junctions.size,129);
+test('The 234 explicit junctions have one shared XYZ and connect the park',()=>{
+  assert.equal(park.junctions.size,234);
   for(const t of park.trails)for(const [i,id] of t.pins){
     const p=park.junctions.get(id);
     close(t.p[i*3],p.x,.000001);close(t.p[i*3+1],p.y,.000001);close(t.p[i*3+2],p.z,.000001);
@@ -71,7 +71,7 @@ test('Only the December Leaping Lizard control line is provisional',()=>{
   assert.equal(lines[0].id,'dec-2026');assert.equal(lines[0].grade,4);
   assert.ok(lines[0].length>640&&lines[0].length<680);
   assert.ok(park.trails.find(t=>t.id==='35654.0').name==='Track 7');
-  assert.equal(park.trails.filter(t=>t.inferred).length,2);
+  assert.equal(park.trails.filter(t=>t.inferred).length,8);
   assert.ok(park.trails.some(t=>t.pendingName));
 });
 
@@ -232,4 +232,55 @@ test('Summit tower feet straddle bare earth and stay off the riding line',async(
     const y=park.dem.height(x+dx,z+dz);
     assert.ok(y>ground-1.6&&y<ground+.35);
   }
+});
+
+test('West Wellington starts resolve on the map and the ridge link works both ways',()=>{
+  for(const entry of park.entries){
+    assert.ok(park.nearest(entry.x,entry.z,1,null,entry.trail),entry.n);
+  }
+  for(const [name,id] of [['Polhill','1121.0'],['Wrights Hill','562.0'],['Zealandia','1190.0']]){
+    const hit=park.search(name,160000,-21000).find(t=>t.trail===id);
+    assert.ok(hit&&hit.area.includes(name),name);
+  }
+  const byId=new Map(park.trails.map(t=>[t.id,t]));
+  const graph=new Map([...park.junctions.keys()].map(id=>[id,new Set()]));
+  for(const t of park.trails){
+    const pins=t.pins.map(p=>p[1]);
+    for(let i=1;i<pins.length;i++){
+      graph.get(pins[i-1]).add(pins[i]);
+      if(['both','unknown'].includes(t.dir))graph.get(pins[i]).add(pins[i-1]);
+    }
+  }
+  for(const [a,b] of [['563.0','1121.0'],['1121.0','563.0'],['563.0','8833.0'],['8833.0','563.0']]){
+    const reached=new Set(byId.get(a).pins.map(p=>p[1]));
+    for(const id of reached)for(const next of graph.get(id))reached.add(next);
+    assert.ok(byId.get(b).pins.some(p=>reached.has(p[1])),a+' to '+b);
+  }
+  for(const t of park.trails.filter(t=>t.paved)){
+    const i=Math.floor(t.count/2)*3;
+    assert.equal(park.surface(t.p[i],t.p[i+2],'tarmac',t.p[i+1]),'tarmac');
+  }
+});
+
+test('Skyline is continuous from the saddle across Kaukau to Erlestoke Crescent',()=>{
+  const get=id=>park.trails.find(t=>t.id===id+'.0');
+  const chain=[1330,1464,1336,9235,7631,9234,32442,32043,1471,8833].map(get);
+  for(const [i,t] of chain.entries()){
+    assert.equal(t.dir,'both');
+    assert.ok(!t.inferred&&!t.provisional);
+    if(i)for(let k=0;k<3;k++)close(t.p[k],chain[i-1].p.at(k-3),1e-6);
+  }
+  close(chain.reduce((sum,t)=>sum+t.length,0),19310.11,.02);
+  close(get(1336).p[1],422.57,.2);
+  for(const [term,number] of [['Mākara Saddle',1330],['Kaukau',1336],['Johnsonville',32041],
+    ['Ohariu Valley',603],['Churton Park',8833],['Erlestoke Crescent',8833]]){
+    const t=get(number),entry=park.search(term,0,0).find(row=>row.trail===t.id);
+    assert.ok(entry,term);
+    if(![8833,603,32041].includes(number))continue;
+    const hit=park.nearest(entry.x,entry.z,1,null,t.id);
+    const {yaw}=park.pose(hit);
+    assert.ok(Math.sin(yaw)*hit.s.dx+Math.cos(yaw)*hit.s.dz<0);
+  }
+  for(const [branch,main] of [[603,32043],[32041,32442],[8834,8833]])
+    assert.deepEqual(get(branch).p.slice(0,3),get(main).p.slice(0,3));
 });

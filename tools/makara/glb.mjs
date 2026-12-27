@@ -26,10 +26,10 @@ export function writeGlb(path,park,bounds,audit){
   const {ox,oz}=bounds;
   const groups=['Terrain','MTB trails','Shared access','Bridges','Trail signs','Provisional'];
   const doc={
-    asset:{version:'2.0',generator:'Humble Racing Sim · Mākara Peak',copyright:audit.credit},
-    scene:0,scenes:[{name:'Mākara Peak MTB Park',nodes:groups.map((_,i)=>i),
+    asset:{version:'2.0',generator:'Humble Racing Sim · Wellington West',copyright:audit.credit},
+    scene:0,scenes:[{name:'Wellington West MTB Trails',nodes:groups.map((_,i)=>i),
       extras:{projection:'+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m',
-        originEast:ox,originNorth:-oz,height:'NZVD2016',axes:'X east, Y up, Z south',date:'2026-12-17',
+        originEast:ox,originNorth:-oz,height:'NZVD2016',axes:'X east, Y up, Z south',
         note:'Interpretive model. Estimated widths, crossfalls, cable sag and abutments. See provisional group.'}}],
     nodes:groups.map(name=>({name,children:[]})),meshes:[],buffers:[],bufferViews:[],accessors:[],
     materials:groups.map(name=>({name,doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.92}}))

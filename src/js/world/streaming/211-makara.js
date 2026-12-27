@@ -26,7 +26,7 @@ function makaraSignMaterial(park){
     ctx.fillStyle='#fffbea';ctx.textAlign='left';ctx.font='bold 31px sans-serif';
     ctx.fillText(r.name,x+90,y+39,277);
     ctx.font='bold 19px sans-serif';ctx.fillStyle='#a6d6ba';
-    const status=r.provisional?'DRAFT LINE':r.dir==='both'?'TWO WAY':r.dir==='unknown'?'MĀKARA PEAK':'ONE WAY';
+    const status=r.provisional?'DRAFT LINE':r.dir==='both'?'TWO WAY':r.dir==='unknown'?'DIRECTION UNKNOWN':'ONE WAY';
     ctx.fillText(status+'   ·   '+Math.round(r.length)+' m',x+90,y+80,277);
   }
   const map=new T.CanvasTexture(canvas);

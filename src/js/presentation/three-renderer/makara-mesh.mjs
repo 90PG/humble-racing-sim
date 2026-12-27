@@ -36,8 +36,9 @@ function beam(buf,a,b,width,depth,tint){
   quad(buf,s[3],s[2],s[1],s[0],tint);quad(buf,...e,tint);
 }
 function soilStrip(buf,s,local){
+  if(s.trail.paved&&!s.trail.offlineRoad)return; // Route overlay only on existing streets.
   const {trail,i}=s,base=buf.pos.length/3;
-  const soil=palette[trail.style],shared=trail.style==='shared';
+  const soil=trail.offlineRoad?[.21,.22,.23]:palette[trail.style],shared=trail.style==='shared';
   for(const k of [i,i+1]){
     const shade=.88+.17*random(trail.index*101+k);
     const dark=.43+.21*random(k*3+5);

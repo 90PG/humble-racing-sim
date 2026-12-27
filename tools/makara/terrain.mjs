@@ -1,5 +1,20 @@
 import {readTerrain,surveyPoint} from './sources.mjs';
 
+// Outside the trail corridors most elevation deltas and canopy cells are
+// constant. Escape byte 255 as a run too so literal bytes remain unambiguous.
+function encodeGrid(bytes){
+  const packed=[];
+  for(let i=0;i<bytes.length;){
+    const v=bytes[i];
+    let n=1;
+    while(n<255&&bytes[i+n]===v)n++;
+    if(v===255||n>=4)packed.push(255,n,v);
+    else for(let j=0;j<n;j++)packed.push(v);
+    i+=n;
+  }
+  return Buffer.from(packed).toString('base64');
+}
+
 // Resample the 1 m survey onto the engine's fine tile lattice. Limit the
 // correction to a corridor around the park. The outer 60 m fades out into
 // the normal country terrain so no rectangular edge can appear in Karori.
@@ -24,33 +39,39 @@ export async function packTerrain(ground,directory,samples,full=false){
       mask[k]=Math.max(mask[k],Math.min(255,Math.round((90-d)*255/60)));
     }
   }
-  // Wellington City 2025 has a rectangular nodata area southeast of Koru.
-  // Clip at whole tile edges 135 m clear of the closest station. Never
-  // interpolate across the survey limit or drape a trail over fake ground.
-  const cut=full?{x:160000,z:-20160}:undefined;
-  if(full)for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-    if(x+i*20<=cut.x||z+j*20<=cut.z)mask[j*cols+i]=255;
+  // Standalone models include a one-tile landscape margin around each
+  // occupied tile, without pulling in the entire city between the ridges.
+  const footprint=full?new Set():null;
+  if(full)for(const p of samples){
+    const ix=Math.floor(p.x/16000),iz=Math.floor(p.z/16000);
+    for(let u=ix-1;u<=ix+1;u++)for(let v=iz-1;v<=iz+1;v++){
+      const i=(u*160-x)/20,j=(v*160-z)/20,key=u+','+v;
+      if(i<1||j<1||i+8>=cols-1||j+8>=rows-1||footprint.has(key))continue;
+      footprint.add(key);
+      for(let k=j;k<=j+8;k++)mask.fill(255,k*cols+i,k*cols+i+9);
+    }
   }
   function active(i,j){
     const row=Math.min(rows-2,Math.floor(j/block)),col=Math.min(cols-2,Math.floor(i/block));
     const k=row*cols+col;
     return mask[k]||mask[k+1]||mask[k+cols]||mask[k+cols+1];
   }
-  const dem=[];
+  const dem=Buffer.alloc(w*h*3);
+  let offset=0;
   for(let j=0;j<h;j++){
     let previous=0;
     for(let i=0;i<w;i++){
       const elev=active(i,j)?Math.round(20*ground(surveyPoint([x+i*step,z+j*step]))):0;
       const delta=elev-previous;
-      if(delta>=-127&&delta<=127)dem.push(delta+127);
-      else dem.push(255,elev&255,elev>>8);
+      if(delta>=-127&&delta<=127)dem[offset++]=delta+127;
+      else {dem[offset++]=255;dem[offset++]=elev&255;dem[offset++]=elev>>8}
       previous=elev;
     }
   }
-  const terrain={x,z,w,h,step,block,cut,weight:mask.toString('base64'),data:Buffer.from(dem).toString('base64')};
+  const terrain={x,z,w,h,step,block,weight:mask.toString('base64'),footprint:full?[...footprint]:undefined,rle:true,data:encodeGrid(dem.subarray(0,offset))};
   // A robust 5 m cover height from the same epoch. Median samples reject
   // isolated power lines. This is canopy evidence, not a survey of individual trees.
-  const surface=await readTerrain(directory,true);
+  const surface=await readTerrain(directory,true,true);
   const cover=Buffer.alloc(((w-1)/2+1)*((h-1)/2+1));
   let next=0;
   for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2){
@@ -62,6 +83,6 @@ export async function packTerrain(ground,directory,samples,full=false){
     }
     next++;
   }
-  terrain.cover=cover.toString('base64');
+  terrain.cover=encodeGrid(cover);
   return {terrain,bounds};
 }
