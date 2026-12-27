@@ -1,0 +1,18 @@
+{
+  "id": "rx8",
+  "sources": [
+    {"scope": "RX-8 2004 北美版", "url": "https://xr793.com/wp-content/uploads/2017/01/2004-Mazda-RX-8.pdf#page=16", "ratio": 16.4, "turns": 3},
+    {"scope": "RX-8 2009–11 标准悬架满油参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=304664&ModelName=RX-8%2CStd.%C2%A0Suspension%2C%28Fuel%C2%A0tank%C2%A0full%29&brand=MAZDA%28NA%29", "casterDeg": 6.33, "camberFrontDeg": -0.05, "toeFrontDeg": 0.18, "camberRearDeg": -0.75, "toeRearDeg": 0.32},
+    {"url": "https://news.mazdausa.com/download/RX-8-Full-line-release-Final.pdf#page=3", "scope": "2004 RX-8 北美版", "assist": "EPS"}
+  ],
+  "estimated": {
+    "lockDeg": 32.927,
+    "mechanicalTrailMm": 31.1,
+    "pneumaticTrailMm": 12.9,
+    "yawKgM2": 1964.2,
+    "frontNPerRad": 94702,
+    "rearNPerRad": 94702,
+    "shaftDampingNms": 0.465
+  },
+  "control": {"driverRate": 28, "peakSlipRatio": 0.96}
+}

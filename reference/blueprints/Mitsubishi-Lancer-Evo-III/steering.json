@@ -1,0 +1,24 @@
+{
+  "id": "evo3",
+  "sources": [
+    {"scope": "Lancer Evolution III", "url": "https://lancerevo-club.com/spec/evo3", "diameterM": 11},
+    {"scope": "同代普通 Lancer 1992–95，非 Evo 专用", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=104112&ModelName=Lancer%281992-1995%29&brand=MITSUBISHI%28EUR%29", "casterDeg": 2.25}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "ratio": 14.4,
+    "turns": 2.489,
+    "lockDeg": 31.112,
+    "mechanicalTrailMm": 10.2,
+    "pneumaticTrailMm": 16.2,
+    "yawKgM2": 1695.8,
+    "frontNPerRad": 105311,
+    "rearNPerRad": 75343,
+    "shaftDampingNms": 0.6004
+  },
+  "control": {"driverRate": 28, "peakSlipRatio": 0.95}
+}

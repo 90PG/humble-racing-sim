@@ -1,0 +1,19 @@
+{
+  "id": "e90",
+  "sources": [
+    {"scope": "E90 323i / 335i 北美后驱，普通转向机", "url": "https://www.e90post.com/forums/attachment.php?attachmentid=1865001&d=1532094233#page=2", "ratio": 16, "diameterM": 11},
+    {"scope": "335i E90 北美运动悬架，323i 借用", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300402&ModelName=3%C2%A0Series%C2%A0%28E90%29%2C335i%C2%A0Sedan%2CSport%C2%A0Suspension&brand=BMW%28%28NA%29", "camberFrontDeg": -0.55, "toeFrontDeg": 0.23, "camberRearDeg": -1.83, "toeRearDeg": 0.3},
+    {"url": "https://www.press.bmwgroup.com/usa/article/detail/T0018045EN_US/the-new-bmw-3-series-usa-press-information", "scope": "2009 美规 E90 标准液压助力，非主动转向", "assist": "HPS"},
+    {"url": "https://ia801005.us.archive.org/11/items/BMWTechnicalTrainingDocuments/ST502%20E90%20Complete%20Vehicle/02_E90%20Suspension%20%26%20Chassis.pdf#page=7", "scope": "BMW ST502 前桥标准轮组，M Sport 借用后倾角及纵向后倾距", "casterDeg": 7.083, "mechanicalTrailMm": 19.8}
+  ],
+  "estimated": {
+    "turns": 3.072,
+    "lockDeg": 34.557,
+    "pneumaticTrailMm": 16.6,
+    "yawKgM2": 2507.1,
+    "frontNPerRad": 117853,
+    "rearNPerRad": 111500,
+    "shaftDampingNms": 0.633
+  },
+  "control": {"driverRate": 24, "peakSlipRatio": 0.96}
+}

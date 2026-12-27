@@ -1,0 +1,21 @@
+{
+  "id": "s2000",
+  "sources": [
+    {"scope": "AP1 2001 北美普通转向版，转弯直径按轮心", "url": "https://hondanews.com/en-US/honda-automobiles/releases/release-1731f2d3f03cd0ad1cb963004c34c89c-2001-honda-s2000-specifications", "ratio": 13.8, "turns": 2.4, "diameterM": 10.79},
+    {"scope": "北美 AP1 2000", "url": "https://charm.li/Honda/2000/S2000%20L4-1997cc%202.0L%20DOHC%20%28VTEC%29%20MFI/Repair%20and%20Diagnosis/Maintenance/Alignment/Specifications/Alignment/", "casterDeg": 6, "toeFrontDeg": 0},
+    {"url": "https://hondanews.com/en-US/honda-automobiles/releases/release-5cde0969c7be1d5f5d0747004c34c86f-honda-s2000-introduction", "scope": "AP1 北美发布资料", "assist": "EPS"}
+  ],
+  "estimated": {
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "lockDeg": 30.363,
+    "mechanicalTrailMm": 28.2,
+    "pneumaticTrailMm": 13.4,
+    "yawKgM2": 1570.9,
+    "frontNPerRad": 89232,
+    "rearNPerRad": 90234,
+    "shaftDampingNms": 0.5088
+  },
+  "control": {"driverRate": 31, "peakSlipRatio": 0.97}
+}

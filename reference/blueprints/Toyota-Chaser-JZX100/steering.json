@@ -1,0 +1,24 @@
+{
+  "id": "tour01",
+  "sources": [
+    {"scope": "JZX100 Tourer V AT", "url": "https://www.carsensor.net/catalog/toyota/chaser/F003/M003G001/", "diameterM": 10.2}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 16.2,
+    "turns": 3.37,
+    "lockDeg": 37.442,
+    "mechanicalTrailMm": 29.2,
+    "pneumaticTrailMm": 17.3,
+    "yawKgM2": 2287.8,
+    "frontNPerRad": 111571,
+    "rearNPerRad": 97977,
+    "shaftDampingNms": 0.622
+  },
+  "control": {"driverRate": 22, "peakSlipRatio": 0.95}
+}

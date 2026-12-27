@@ -1,0 +1,20 @@
+{
+  "id": "taycan",
+  "sources": [
+    {"scope": "Taycan Turbo S 2020 测试，游戏混合版本按前轮等效", "url": "https://www.motortrend.com/reviews/2020-porsche-taycan-turbo-s-first-test-review?galleryImageId=2414393", "ratio": 14.2, "turns": 2.5, "edgeRatio": 9.3, "variable": true},
+    {"scope": "Y1A/B 钢簧 19–21 英寸，行驶超 1000 km", "url": "https://lemon-manuals.la/Porsche/2020/Taycan%204S/Repair%20and%20Diagnosis%20%28Single%20Page%29/Suspension/Wheel%20Alignment/PORSCHE%20Wheel%20Alignment%20Specifications%20-%20TAYCAN/Wheel%20Alignment%20Specifications/TAYCAN%20%5BY1A%2FY1B%5D%204S%2FTurbo%2FTurbo%20S%20Steel%20Spring%20with%2019%2C%2020%2C%2021%20Inch%20Wheels%20%3E%201000km/", "casterDeg": 7.25, "toeFrontDeg": 0.17, "camberRearDeg": -1.42},
+    {"url": "https://newsroom.porsche.com/dam/jcr%3Af0326d9f-b493-4d76-9a74-636daddc97a5/TaycanTechnicalSpecSheet20210304.pdf#page=1", "scope": "Taycan 技术规格", "assist": "EPS"}
+  ],
+  "estimated": {
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "lockDeg": 40.039,
+    "mechanicalTrailMm": 38.4,
+    "pneumaticTrailMm": 16.1,
+    "yawKgM2": 3490.1,
+    "frontNPerRad": 135255,
+    "rearNPerRad": 142485,
+    "shaftDampingNms": 0.8064
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.95}
+}

@@ -1,0 +1,22 @@
+{
+  "id": "fit14",
+  "sources": [
+    {"scope": "GK5 RS", "url": "https://www.carsensor.net/catalog/honda/fit/F003/M006G030/", "diameterM": 10.4},
+    {"scope": "北美 Fit 2015 参考", "url": "https://hondanews.com/en-US/releases/release-b8123c768be84baa92ea619f691d250b-2015-fit-specifications-features", "ratio": 13.06, "turns": 2.51, "assist": "EPS"}
+  ],
+  "estimated": {
+    "casterDeg": 3.5,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "lockDeg": 33.617,
+    "mechanicalTrailMm": 15.9,
+    "pneumaticTrailMm": 15.9,
+    "yawKgM2": 1424.2,
+    "frontNPerRad": 93547,
+    "rearNPerRad": 60804,
+    "shaftDampingNms": 0.6756
+  },
+  "control": {"driverRate": 23, "peakSlipRatio": 0.92}
+}

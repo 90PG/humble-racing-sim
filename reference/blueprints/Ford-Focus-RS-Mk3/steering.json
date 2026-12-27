@@ -1,0 +1,22 @@
+{
+  "id": "focusrs",
+  "sources": [
+    {"scope": "Focus RS Mk3，路缘间", "url": "https://www.fordpresse.be/content/old/2016_pdf_2016-01-25_focus_rs_overview_fr.pdf#page=8", "turns": 2, "diameterM": 11.8},
+    {"url": "https://www.scribd.com/document/782090895/Focus-Rs-2016", "scope": "2016 Focus RS 技术培训", "assist": "EPS"},
+    {"url": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2017-Ford-Focus_RS-Owners-Manual-version-1_EN_US_12_2016N.pdf#page=42", "scope": "北美 2017 Focus RS 同代车主手册", "casterDeg": 4.79},
+    {"url": "https://www.scribd.com/document/661013318/2017-Ford-Focus-RS-Owners-Manual-version-1-EN-US-12-2016N", "scope": "北美 2017 Focus RS 定位表转录", "camberFrontDeg": -1.51, "camberRearDeg": -0.97}
+  ],
+  "estimated": {
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "ratio": 11.8,
+    "lockDeg": 30.516,
+    "mechanicalTrailMm": 22.6,
+    "pneumaticTrailMm": 17.1,
+    "yawKgM2": 2254.8,
+    "frontNPerRad": 126746,
+    "rearNPerRad": 90348,
+    "shaftDampingNms": 0.8874
+  },
+  "control": {"driverRate": 29, "peakSlipRatio": 0.95}
+}

@@ -1,0 +1,20 @@
+{
+  "id": "vipervx",
+  "sources": [
+    {"scope": "2013 SRT Viper GTS", "url": "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2013_SRT_Viper_ViperGTS_SP.pdf#page=2", "ratio": 16.7, "turns": 2.4},
+    {"scope": "SRT Viper 2014 街道定位参考", "url": "https://www.billswebspace.com/2014SRTViperSP.pdf#page=3", "casterDeg": 6.6, "camberFrontDeg": -1.4, "toeRearDeg": 0.24}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeFrontDeg": 0,
+    "camberRearDeg": -1.3,
+    "lockDeg": 25.868,
+    "mechanicalTrailMm": 34.2,
+    "pneumaticTrailMm": 12,
+    "yawKgM2": 2190.0,
+    "frontNPerRad": 113025,
+    "rearNPerRad": 117203,
+    "shaftDampingNms": 0.5296
+  },
+  "control": {"driverRate": 27, "peakSlipRatio": 0.97}
+}

@@ -1,0 +1,23 @@
+{
+  "id": "sq7",
+  "sources": [
+    {"scope": "4M SQ7 标准前轮转向", "url": "https://app.softorio.com/review-audi-4m-sq7-2016-on/", "ratio": 15.8, "diameterM": 12.4}
+  ],
+  "estimated": {
+    "assist": "EPS",
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "turns": 2.909,
+    "lockDeg": 33.142,
+    "mechanicalTrailMm": 34.4,
+    "pneumaticTrailMm": 20.0,
+    "yawKgM2": 4355.2,
+    "frontNPerRad": 175865,
+    "rearNPerRad": 147396,
+    "shaftDampingNms": 0.9875
+  },
+  "control": {"driverRate": 21, "peakSlipRatio": 0.93}
+}

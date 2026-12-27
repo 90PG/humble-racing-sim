@@ -1,0 +1,24 @@
+{
+  "id": "fp1640",
+  "sources": [
+    {"scope": "FUSO NZ 3800 mm 牵引车，路缘间，不含挂车", "url": "https://www.fuso.co.nz/sites/default/files/2025-12/FUSO25_Shogun_FP1640G_FP84HGR2FBA_4x2_3800mm_Spec%20Sheet_1.0.pdf", "diameterM": 12.8}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "casterDeg": 3.5,
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0,
+    "camberFrontDeg": 0,
+    "camberRearDeg": 0,
+    "ratio": 23,
+    "turns": 5.461,
+    "lockDeg": 42.74,
+    "mechanicalTrailMm": 24.9,
+    "pneumaticTrailMm": 42,
+    "yawKgM2": 60606.9,
+    "frontNPerRad": 954933,
+    "rearNPerRad": 1853693,
+    "shaftDampingNms": 3.2884
+  },
+  "control": {"driverRate": 14, "peakSlipRatio": 0.92}
+}

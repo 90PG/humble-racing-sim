@@ -1,0 +1,20 @@
+{
+  "id": "r56",
+  "sources": [
+    {"scope": "Cooper S 2010，电动助力", "url": "https://s3.motoringfile.com/wp-content/uploads/2010/01/MINI_Cooper_S_M_A.pdf#page=1", "diameterM": 10.7, "assist": "EPS"},
+    {"scope": "R56 Cooper S 硬顶", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=305187&ModelName=%28R56%29%C2%A0Cooper%C2%A0S%C2%A0Hardtop&brand=MINI%28NA%29", "camberFrontDeg": -0.5, "toeFrontDeg": 0.2, "camberRearDeg": -1.75, "toeRearDeg": 0.4},
+    {"scope": "2010 北美 Cooper 同平台参考", "url": "https://www.caranddriver.com/mini/cooper/specs/2010/mini_cooper-hardtop-s_mini-cooper-hardtop_2010", "ratio": 14.1}
+  ],
+  "estimated": {
+    "casterDeg": 5,
+    "turns": 2.47,
+    "lockDeg": 31.532,
+    "mechanicalTrailMm": 22.6,
+    "pneumaticTrailMm": 16.0,
+    "yawKgM2": 1416.3,
+    "frontNPerRad": 99050,
+    "rearNPerRad": 63902,
+    "shaftDampingNms": 0.5782
+  },
+  "control": {"driverRate": 28, "peakSlipRatio": 0.94}
+}

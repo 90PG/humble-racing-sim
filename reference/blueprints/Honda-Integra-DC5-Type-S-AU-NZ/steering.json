@@ -1,0 +1,21 @@
+{
+  "id": "dc5saunz",
+  "sources": [
+    {"scope": "澳版 Integra Type S 手册", "url": "https://autocatalogarchive.com/wp-content/uploads/2023/07/Honda-Integra-2006-AU.pdf#page=10", "diameterM": 11.6},
+    {"scope": "Acura RSX 2005–06 参考", "url": "https://lemon-manuals.la/Acura/2004/RSX%20Type%20S/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Suspension%20Service%20Specifications/Suspension/", "casterDeg": 2.883, "camberFrontDeg": -0.5, "toeFrontDeg": 0},
+    {"scope": "北美 2005 RSX 参考", "url": "https://acuranews.com/en-US/releases/2005-acura-rsx-specifications", "ratio": 14.9, "turns": 2.59}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeRearDeg": 0.16,
+    "camberRearDeg": -0.8,
+    "lockDeg": 29.968,
+    "mechanicalTrailMm": 13.1,
+    "pneumaticTrailMm": 15.8,
+    "yawKgM2": 1720.9,
+    "frontNPerRad": 107676,
+    "rearNPerRad": 69988,
+    "shaftDampingNms": 0.6222
+  },
+  "control": {"driverRate": 25, "peakSlipRatio": 0.93}
+}

@@ -1,0 +1,22 @@
+{
+  "id": "f60jcw",
+  "sources": [
+    {"scope": "F60 JCW 同代", "url": "https://www.ultimatespecs.com/car-specs/Mini/108599/Mini-Countryman-%28F60%29-John-Cooper-Works.html", "ratio": 14},
+    {"scope": "F60 16 英寸普通版参考", "url": "https://lemon-manuals.la/Mini/2023/Cooper%20Countryman%20ALL4/Repair%20and%20Diagnosis%20%28Single%20Page%29/Suspension/Wheel%20Alignment/Mini%20Wheel%20Alignment%20Specifications%20-%20Cooper%20Countryman/Wheel%20Alignment%20Specifications/COOPER%20F60%20All%20Models%2016%22%20Wheels%20Countryman/", "toeFrontDeg": 0.2, "camberRearDeg": -1.75}
+  ],
+  "estimated": {
+    "assist": "EPS",
+    "casterDeg": 5,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "turns": 2.451,
+    "lockDeg": 31.513,
+    "mechanicalTrailMm": 25.4,
+    "pneumaticTrailMm": 17.8,
+    "yawKgM2": 2309.3,
+    "frontNPerRad": 125134,
+    "rearNPerRad": 94193,
+    "shaftDampingNms": 0.7902
+  },
+  "control": {"driverRate": 25, "peakSlipRatio": 0.93}
+}

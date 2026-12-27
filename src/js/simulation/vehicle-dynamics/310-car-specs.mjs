@@ -1,3 +1,5 @@
+import {steeringRecords} from './steering-records.mjs';
+import {steeringRack} from './car-steering.mjs';
 import {vehicles,vehicleField} from './vehicle-records.mjs';
 import { lerp, clamp, damp, smooth } from '../math.mjs';
 import {applyFactoryWheels, factoryWheel, wheelSets, wheelChange, rimChoices, rimStyles, rimDesigns, wheelFace} from './wheel-fitment.mjs';
@@ -22,6 +24,10 @@ export function createPowertrain(context){
       // Crank-equivalent estimate (kg m²/L), reflected only with clutch engaged.
       if(!sp.bicycle)sp.engineInertia??=.012*v.engineLab.litres;
       Object.assign(sp,{bike,bodyLength:bike.length,wheelbase:bike.base,axleTracks:[0,0],tw:sp.bicycle?.48:bike.width-.30});
+    }
+    if(!v.bike){
+      sp.steering=steeringRack(steeringRecords[id]);
+      sp.maxSteer=sp.steering.lockRad;
     }
     applyFactoryWheels(sp);
     // Missing alignment angles are neutral simulation defaults, in degrees.

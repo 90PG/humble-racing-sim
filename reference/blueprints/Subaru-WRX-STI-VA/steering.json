@@ -1,0 +1,22 @@
+{
+  "id": "wrxsti",
+  "sources": [
+    {"scope": "WRX STI 2015 北美液压齿条", "url": "https://subarumedia.iconicweb.com/mediasite/specs/2015_WRX_STI_Specs2.pdf#page=2", "ratio": 13, "assist": "HPS"},
+    {"scope": "北美 2014 上一代 WRX / STI 参考", "url": "https://www.jdmfsm.info/Auto/Japan/Subaru/Impreza/2014/USDM%20WRX%20%26%20STi%20FSM%202014/CHASSIS%20SECTION.pdf#page=163", "casterDeg": 6.5}
+  ],
+  "estimated": {
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "turns": 2.483,
+    "lockDeg": 34.377,
+    "mechanicalTrailMm": 30.8,
+    "pneumaticTrailMm": 15.9,
+    "yawKgM2": 2231.0,
+    "frontNPerRad": 123953,
+    "rearNPerRad": 89983,
+    "shaftDampingNms": 0.7795
+  },
+  "control": {"driverRate": 29, "peakSlipRatio": 0.95}
+}

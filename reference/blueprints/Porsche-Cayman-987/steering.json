@@ -1,0 +1,19 @@
+{
+  "id": "cayman98727",
+  "sources": [
+    {"scope": "987 Cayman 系列，液压渐进齿条，中心与大转角", "url": "https://souzaweb.com/caymanregister/downloads/54580-General_Porsche_Repair_%28P001_-_Book_5-07%29.pdf#page=212", "ratio": 17.11, "edgeRatio": 13.76, "variable": true, "assist": "HPS"},
+    {"scope": "987 Cayman S 主动悬架参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=306127&ModelName=%28987%29%C2%A0Cayman%C2%A0S%2Cwith%C2%A0Active%C2%A0Suspension&brand=PORSCHE%28NA%29", "casterDeg": 8, "camberFrontDeg": -0.25, "toeFrontDeg": 0.08, "camberRearDeg": -1.5, "toeRearDeg": 0.17},
+    {"scope": "987 Cayman / S", "url": "https://www.australiancar.reviews/_pdfs/Porsche_Cayman_987-II_Brochure_201003.pdf#page=64", "diameterM": 11.1}
+  ],
+  "estimated": {
+    "turns": 2.508,
+    "lockDeg": 29.595,
+    "mechanicalTrailMm": 39.1,
+    "pneumaticTrailMm": 13.2,
+    "yawKgM2": 1703.9,
+    "frontNPerRad": 88091,
+    "rearNPerRad": 99533,
+    "shaftDampingNms": 0.4143
+  },
+  "control": {"driverRate": 27, "peakSlipRatio": 0.97}
+}

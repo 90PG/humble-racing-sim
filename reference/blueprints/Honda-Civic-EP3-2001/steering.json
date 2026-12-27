@@ -1,0 +1,21 @@
+{
+  "id": "ep3",
+  "sources": [
+    {"scope": "EP3 日规前期", "url": "https://www.carsensor.net/catalog/honda/civic_type_r/F002/M001G001/", "diameterM": 11.4},
+    {"scope": "Civic Type R 2001–05", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=612977&ModelName=Civic%C2%A0%C2%A0%C2%A0Type%C2%A0R&brand=HONDA", "casterDeg": 1.55, "camberFrontDeg": 0, "toeFrontDeg": 0, "camberRearDeg": -0.75, "toeRearDeg": 0.17},
+    {"url": "https://www.honda.co.jp/factbook/auto/civic-r/200110/07.html", "scope": "EP3 2001 日规 EPS 与 VGR", "assist": "EPS", "variable": true}
+  ],
+  "estimated": {
+    "ratio": 15.3,
+    "edgeRatio": 12.24,
+    "turns": 2.309,
+    "lockDeg": 30.559,
+    "mechanicalTrailMm": 7.1,
+    "pneumaticTrailMm": 16.1,
+    "yawKgM2": 1625.8,
+    "frontNPerRad": 104730,
+    "rearNPerRad": 66810,
+    "shaftDampingNms": 0.5782
+  },
+  "control": {"driverRate": 25, "peakSlipRatio": 0.94}
+}

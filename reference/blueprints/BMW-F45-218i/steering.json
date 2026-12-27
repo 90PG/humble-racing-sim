@@ -1,0 +1,23 @@
+{
+  "id": "f45tourer",
+  "sources": [
+    {"scope": "F45 218i 首发规格", "url": "https://www.ausmotive.com/downloads/BMW/2Series-Active-Tourer-Feb2014.pdf#page=28", "ratio": 15.7, "diameterM": 11.3}
+  ],
+  "estimated": {
+    "assist": "EPS",
+    "casterDeg": 5,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "turns": 2.831,
+    "lockDeg": 32.452,
+    "mechanicalTrailMm": 23.6,
+    "pneumaticTrailMm": 19.1,
+    "yawKgM2": 2159.2,
+    "frontNPerRad": 121616,
+    "rearNPerRad": 82042,
+    "shaftDampingNms": 0.7089
+  },
+  "control": {"driverRate": 21, "peakSlipRatio": 0.92}
+}

@@ -1,0 +1,22 @@
+{
+  "id": "van20",
+  "sources": [
+    {"scope": "HiAce ZR 新西兰短轴，车身直径不用于轮迹", "url": "https://www.toyota.co.nz/globalassets/brochures/2019/hiace-zr-brochure-july-2019.pdf#page=2", "turns": 3.69, "assist": "HPS"}
+  ],
+  "estimated": {
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 19.99,
+    "lockDeg": 33.232,
+    "mechanicalTrailMm": 31.1,
+    "pneumaticTrailMm": 25.7,
+    "yawKgM2": 4572.2,
+    "frontNPerRad": 165537,
+    "rearNPerRad": 133883,
+    "shaftDampingNms": 0.7894
+  },
+  "control": {"driverRate": 17, "peakSlipRatio": 0.92}
+}

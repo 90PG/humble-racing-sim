@@ -1,0 +1,20 @@
+{
+  "id": "cl7",
+  "sources": [
+    {"scope": "Accord Euro R CL7", "url": "https://www.carsensor.net/catalog/honda/accord/F004/M003G007/", "diameterM": 10.8},
+    {"scope": "Accord 2003–08 普通版参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=101212&ModelName=Accord%282003-2008%29&brand=HONDA%28EUR%29", "casterDeg": 3.2, "camberFrontDeg": 0, "toeFrontDeg": 0, "camberRearDeg": -1, "toeRearDeg": 0.3},
+    {"scope": "CL7 日规拆车件 SHOWA EPS 控制器", "url": "https://3gspares.co.nz/products/jdm-honda-cl7-accord-euro-r-electric-power-steering-eps-control-unit-02-07", "assist": "EPS"}
+  ],
+  "estimated": {
+    "ratio": 15.0,
+    "turns": 2.847,
+    "lockDeg": 34.167,
+    "mechanicalTrailMm": 14.5,
+    "pneumaticTrailMm": 17.4,
+    "yawKgM2": 2103.2,
+    "frontNPerRad": 117695,
+    "rearNPerRad": 80282,
+    "shaftDampingNms": 0.6576
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.94}
+}

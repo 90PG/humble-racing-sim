@@ -1,0 +1,24 @@
+{
+  "id": "ek9fl",
+  "sources": [
+    {"scope": "EK9 1997 日规，后期及轻量版本沿用基础车型", "url": "https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html", "diameterM": 10.8},
+    {"scope": "北美 96–00 Civic 普通版参考", "url": "https://manuals.plus/m/81e339e700d72b5b5b2c60e890952f1c0497906a71d2274f9c454cc819384edf.pdf#page=13", "casterDeg": 1.667}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "ratio": 14.1,
+    "turns": 2.612,
+    "lockDeg": 33.345,
+    "mechanicalTrailMm": 7.2,
+    "pneumaticTrailMm": 15.4,
+    "yawKgM2": 1507.3,
+    "frontNPerRad": 95474,
+    "rearNPerRad": 59770,
+    "shaftDampingNms": 0.556
+  },
+  "control": {"driverRate": 29, "peakSlipRatio": 0.94}
+}

@@ -1,0 +1,22 @@
+{
+  "id": "fl5",
+  "sources": [
+    {"scope": "FL5 2023 北美版", "url": "https://hondanews.com/en-US/honda-automobiles/releases/release-1503019bd8a757ea08267d79440f3aae-2023-honda-civic-type-r-specifications-features", "turns": 2.1, "assist": "EPS"},
+    {"scope": "FL5 中心与大转角传动比", "url": "https://hondanews.com/en-US/releases/release-907c81858bdfe231c1cc3d0f70179fdc-2023-honda-civic-type-r-press-kit", "ratio": 14.9, "edgeRatio": 11.6, "variable": true}
+  ],
+  "estimated": {
+    "casterDeg": 6,
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "lockDeg": 28.978,
+    "mechanicalTrailMm": 28.1,
+    "pneumaticTrailMm": 14.9,
+    "yawKgM2": 2278.9,
+    "frontNPerRad": 126490,
+    "rearNPerRad": 81489,
+    "shaftDampingNms": 0.6382
+  },
+  "control": {"driverRate": 30, "peakSlipRatio": 0.94}
+}

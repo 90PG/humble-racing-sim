@@ -1,0 +1,21 @@
+{
+  "id": "liftback10",
+  "sources": [
+    {"scope": "ZVW30 S LED 同底盘", "url": "https://www.toyota-prius.jp/article/14350733.html", "diameterM": 10.4},
+    {"scope": "马来西亚 ZVW30", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=400098&ModelName=TOYOTA+PRIUS%28ZVW30%29&brand=MALAYSIA", "casterDeg": 3.17, "toeFrontDeg": 0, "camberRearDeg": -1.5, "toeRearDeg": 0.28}
+  ],
+  "estimated": {
+    "assist": "EPS",
+    "camberFrontDeg": -0.4,
+    "ratio": 16.8,
+    "turns": 3.384,
+    "lockDeg": 36.255,
+    "mechanicalTrailMm": 14.6,
+    "pneumaticTrailMm": 18.9,
+    "yawKgM2": 2084.8,
+    "frontNPerRad": 114413,
+    "rearNPerRad": 80078,
+    "shaftDampingNms": 0.6342
+  },
+  "control": {"driverRate": 20, "peakSlipRatio": 0.92}
+}

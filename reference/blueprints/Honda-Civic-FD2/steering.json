@@ -1,0 +1,22 @@
+{
+  "id": "fd2",
+  "sources": [
+    {"scope": "FD2 日规四门", "url": "https://www.carsensor.net/catalog/honda/civic_type_r/F003/M001G001/", "diameterM": 11.8},
+    {"scope": "海外 Civic Type R 2007–10，车身不同，仅借前桥", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=103928&ModelName=Civic%2CType%C2%A0R%282007-2010%29&brand=HONDA%28EUR%29", "casterDeg": 4.42, "camberFrontDeg": -0.12, "toeFrontDeg": 0}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeRearDeg": 0.16,
+    "camberRearDeg": -1.3,
+    "ratio": 14.1,
+    "turns": 2.428,
+    "lockDeg": 31.001,
+    "mechanicalTrailMm": 20.5,
+    "pneumaticTrailMm": 15.5,
+    "yawKgM2": 1923.3,
+    "frontNPerRad": 111041,
+    "rearNPerRad": 72716,
+    "shaftDampingNms": 0.6214
+  },
+  "control": {"driverRate": 29, "peakSlipRatio": 0.94}
+}

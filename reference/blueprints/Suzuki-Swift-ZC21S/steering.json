@@ -1,0 +1,22 @@
+{
+  "id": "city13",
+  "sources": [
+    {"scope": "ZC21S 1.5 XS", "url": "https://www.carsensor.net/catalog/suzuki/swift/F002/M002G016/", "diameterM": 10.4},
+    {"scope": "Swift 2005–10", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=400085&ModelName=SUZUKI%C2%A0SWIFT&brand=MALAYSIA", "casterDeg": 5, "camberFrontDeg": 0.25, "toeFrontDeg": 0.07}
+  ],
+  "estimated": {
+    "assist": "EPS",
+    "toeRearDeg": 0.16,
+    "camberRearDeg": -0.8,
+    "ratio": 15.9,
+    "turns": 2.792,
+    "lockDeg": 31.611,
+    "mechanicalTrailMm": 21.8,
+    "pneumaticTrailMm": 15.2,
+    "yawKgM2": 1237.1,
+    "frontNPerRad": 89689,
+    "rearNPerRad": 58297,
+    "shaftDampingNms": 0.4998
+  },
+  "control": {"driverRate": 23, "peakSlipRatio": 0.93}
+}

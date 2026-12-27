@@ -1,0 +1,22 @@
+{
+  "id": "dc5",
+  "sources": [
+    {"scope": "DC5 2001 日规 Type R，后期按同代", "url": "https://www.honda.co.jp/factbook/auto/INTEGRA/200107/13.html", "diameterM": 11.4},
+    {"scope": "Acura RSX 2002–04 参考", "url": "https://lemon-manuals.la/Acura/2004/RSX%20Type%20S/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Suspension%20Service%20Specifications/Suspension/", "casterDeg": 1.5, "camberFrontDeg": 0, "toeFrontDeg": 0},
+    {"scope": "DC5 Type R 试车", "url": "https://www.pistonheads.com/features/ph-features-heroes/honda-integra-type-r-dc5--ph-heroes/30260", "turns": 2.6}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeRearDeg": 0.16,
+    "camberRearDeg": -0.8,
+    "ratio": 15.29,
+    "lockDeg": 30.617,
+    "mechanicalTrailMm": 6.8,
+    "pneumaticTrailMm": 15.2,
+    "yawKgM2": 1653.5,
+    "frontNPerRad": 104109,
+    "rearNPerRad": 67166,
+    "shaftDampingNms": 0.5685
+  },
+  "control": {"driverRate": 25, "peakSlipRatio": 0.94}
+}

@@ -1,0 +1,23 @@
+{
+  "id": "tractor",
+  "sources": [
+    {"scope": "BCS Strike 35，厂商确认静液压转向，未获齿比或轮迹", "url": "https://bcsagri.com/en-150/product/strike-35/", "assist": "hydrostatic"}
+  ],
+  "estimated": {
+    "casterDeg": 3,
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0,
+    "camberFrontDeg": 0,
+    "camberRearDeg": 0,
+    "ratio": 23,
+    "turns": 4.027,
+    "lockDeg": 31.513,
+    "mechanicalTrailMm": 18.7,
+    "pneumaticTrailMm": 12,
+    "yawKgM2": 606.0,
+    "frontNPerRad": 69311,
+    "rearNPerRad": 96453,
+    "shaftDampingNms": 0.3214
+  },
+  "control": {"driverRate": 17, "peakSlipRatio": 0.89}
+}

@@ -1,0 +1,19 @@
+{
+  "id": "e87120i",
+  "sources": [
+    {"scope": "E87 120i 同代", "url": "https://tomic.ba/fs/cjenik/E87%20ACEA%20Technik%200307.pdf#page=1", "ratio": 16},
+    {"scope": "E87 Sport 早期车参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=610896&ModelName=1%C2%A0SERIES%C2%A0%28E87%29%C2%A0Sport&brand=BMW+INDIA", "casterDeg": 7.33, "camberFrontDeg": -0.47, "toeFrontDeg": 0.135, "camberRearDeg": -1.67, "toeRearDeg": 0.15},
+    {"url": "https://www.press.bmwgroup.com/united-kingdom/article/attachment/T0014727EN_GB/31236#page=2", "scope": "E87 LCI 五门 EPS", "assist": "EPS"}
+  ],
+  "estimated": {
+    "turns": 3.188,
+    "lockDeg": 35.867,
+    "mechanicalTrailMm": 33.8,
+    "pneumaticTrailMm": 14.2,
+    "yawKgM2": 1879.4,
+    "frontNPerRad": 93839,
+    "rearNPerRad": 92202,
+    "shaftDampingNms": 0.5011
+  },
+  "control": {"driverRate": 25, "peakSlipRatio": 0.96}
+}

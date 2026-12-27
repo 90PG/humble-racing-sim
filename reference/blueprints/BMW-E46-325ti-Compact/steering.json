@@ -1,0 +1,22 @@
+{
+  "id": "e46325ti",
+  "sources": [
+    {"scope": "E46 Compact 325ti", "url": "https://www.engineindetail.com/pa/bmw-325ti-compact-2001", "diameterM": 10.5},
+    {"scope": "E46 330i 普通悬架区间中值，同平台参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300380&ModelName=3%C2%A0Series%C2%A0%28E46%29%2C330i%2CReg.%C2%A0Suspension&brand=BMW%28%28NA%29", "casterDeg": 5.43, "camberFrontDeg": -0.33, "toeRearDeg": 0.27},
+    {"url": "https://www.realoem.com/bmw/enUS/showparts?diagId=32_1169&id=AX13-USA---E46-BMW-325i", "scope": "E46 325i 零件目录，同代液压齿条参考", "assist": "HPS"}
+  ],
+  "estimated": {
+    "toeFrontDeg": 0.08,
+    "camberRearDeg": -0.8,
+    "ratio": 15.6,
+    "turns": 3.12,
+    "lockDeg": 36.002,
+    "mechanicalTrailMm": 25.0,
+    "pneumaticTrailMm": 15.9,
+    "yawKgM2": 2090.3,
+    "frontNPerRad": 103273,
+    "rearNPerRad": 95910,
+    "shaftDampingNms": 0.5779
+  },
+  "control": {"driverRate": 24, "peakSlipRatio": 0.96}
+}

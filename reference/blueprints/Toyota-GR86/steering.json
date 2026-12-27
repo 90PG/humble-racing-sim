@@ -1,0 +1,19 @@
+{
+  "id": "gr86",
+  "sources": [
+    {"scope": "GR86 英国规格，EPS", "url": "https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/220523M-GR86-Press-Kit.pdf#page=8", "ratio": 13.5, "turns": 2.5, "assist": "EPS"},
+    {"scope": "北美 2023 GR86", "url": "https://lemon-manuals.la/Toyota/2023/GR86%20Premium%2C%20Automatic%20Trans/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/TOYOTA%20Wheel%20Alignment%20Specifications%20-%2086/Wheel%20Alignment%20Specifications/86%20All%20Models/", "casterDeg": 5.92, "toeFrontDeg": 0, "toeRearDeg": 0.17}
+  ],
+  "estimated": {
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "lockDeg": 33.333,
+    "mechanicalTrailMm": 27.7,
+    "pneumaticTrailMm": 13.9,
+    "yawKgM2": 1791.8,
+    "frontNPerRad": 96473,
+    "rearNPerRad": 86794,
+    "shaftDampingNms": 0.5864
+  },
+  "control": {"driverRate": 29, "peakSlipRatio": 0.96}
+}

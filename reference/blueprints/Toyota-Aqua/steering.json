@@ -1,0 +1,23 @@
+{
+  "id": "hybrid12",
+  "sources": [
+    {"scope": "NHP10 S 原厂标准轮组", "url": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-AQUA/201112/10073781/", "diameterM": 9.6},
+    {"scope": "北美 Prius c 15 英寸", "url": "https://www.autoblog.com/features/toyota-prices-2012-prius-c-under-19k", "turns": 3.02, "assist": "EPS"}
+  ],
+  "estimated": {
+    "casterDeg": 3.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 14.51,
+    "lockDeg": 37.472,
+    "mechanicalTrailMm": 14.4,
+    "pneumaticTrailMm": 16.5,
+    "yawKgM2": 1449.4,
+    "frontNPerRad": 91024,
+    "rearNPerRad": 63708,
+    "shaftDampingNms": 0.6006
+  },
+  "control": {"driverRate": 21, "peakSlipRatio": 0.92}
+}

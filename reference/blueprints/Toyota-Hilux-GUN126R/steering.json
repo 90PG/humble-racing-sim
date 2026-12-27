@@ -1,0 +1,23 @@
+{
+  "id": "pickup15",
+  "sources": [
+    {"scope": "Hilux 新西兰双排，圈数按同代", "url": "https://www.toyota.co.nz/globalassets/z-archive/cars-pre-tex/hilux/hilux-4wd/specifications/broshure/hilux_4wd_2014.pdf#page=2", "turns": 3.72}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "casterDeg": 2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 20.87,
+    "lockDeg": 32.086,
+    "mechanicalTrailMm": 11.3,
+    "pneumaticTrailMm": 19.1,
+    "yawKgM2": 3963.0,
+    "frontNPerRad": 157431,
+    "rearNPerRad": 131946,
+    "shaftDampingNms": 0.7031
+  },
+  "control": {"driverRate": 17, "peakSlipRatio": 0.92}
+}

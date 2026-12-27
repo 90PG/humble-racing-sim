@@ -181,7 +181,7 @@ export function buildCommercial(parent,type,shape,spec,paint,roof,glass,trim,hea
           block(alloy,.125,.273,.012,side*(half+.19),belt+.25,wind-.257);
           block(dark,.026,.052,.185,side*half,belt-.076,back+.45);
           block(alloy,.022,.024,.14,side*(half+.014),belt-.073,back+.45);
-          block(alloy,.014,belt-shape.sill,.015,side*half,(belt+shape.sill)/2,back+.24);
+          block(alloy,.014,belt-shape.sill,.015,side*half,(belt+shape.sill)/2,back+.21); // Keep the door seam behind the tyre at lock.
           block(dark,.064,.065,.38,side*(half-.011),shape.sill+.055,wind-.255);
           block(dark,.34,.215,.024,side*half*.72,.74,front-.009);
         }

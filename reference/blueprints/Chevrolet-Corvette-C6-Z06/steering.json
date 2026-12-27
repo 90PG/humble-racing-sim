@@ -1,0 +1,20 @@
+{
+  "id": "c6z06",
+  "sources": [
+    {"scope": "C6 Z06 可变助力版", "url": "https://corvettebrotherhood.com/corvettetech/2003-corvette-specs.pdf#page=10", "ratio": 16.1, "turns": 2.46},
+    {"scope": "Z06 2006–07 区间中值", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300960&ModelName=Corvette%2CZ06&brand=CHEVROLET%28NA%29", "casterDeg": 7.6, "camberFrontDeg": -1, "toeFrontDeg": 0.1}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeRearDeg": 0.16,
+    "camberRearDeg": -1.3,
+    "lockDeg": 27.503,
+    "mechanicalTrailMm": 37.7,
+    "pneumaticTrailMm": 12,
+    "yawKgM2": 2181.2,
+    "frontNPerRad": 106040,
+    "rearNPerRad": 104445,
+    "shaftDampingNms": 0.5186
+  },
+  "control": {"driverRate": 27, "peakSlipRatio": 0.97}
+}

@@ -1,0 +1,23 @@
+{
+  "id": "f458italia",
+  "sources": [
+    {"scope": "458 Italia 试车，Speciale 暂借同代", "url": "https://pictures.dealer.com/ferrariofsanfrancisco/4ea739fd0a0d028a009ad8409ece67ad.pdf#page=2", "turns": 2},
+    {"scope": "458 Italia 转向比，Speciale 按同底盘参考", "url": "https://www.autoweek.com/drives/a1998666/2010-ferrari-458-italia-short-drive-fast-car/", "ratio": 11.9}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "casterDeg": 6.8,
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "lockDeg": 30.252,
+    "mechanicalTrailMm": 34.0,
+    "pneumaticTrailMm": 12,
+    "yawKgM2": 2281.4,
+    "frontNPerRad": 91183,
+    "rearNPerRad": 124486,
+    "shaftDampingNms": 0.6082
+  },
+  "control": {"driverRate": 32, "peakSlipRatio": 0.97}
+}

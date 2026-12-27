@@ -1,0 +1,23 @@
+{
+  "id": "eg6",
+  "sources": [
+    {"scope": "EG6 SiR II 同底盘", "url": "https://www.carsensor.net/catalog/honda/civic/F002/M003G010/", "diameterM": 10.6},
+    {"scope": "北美 1993 Civic 普通版参考", "url": "https://charm.li/Honda/1993/Civic%20L4-1590cc%201.6L%20SOHC%20%28VTEC%29/Repair%20and%20Diagnosis/Specifications/Mechanical%20Specifications/Alignment/", "casterDeg": 1.167, "toeFrontDeg": 0}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "ratio": 15.0,
+    "turns": 2.783,
+    "lockDeg": 33.399,
+    "mechanicalTrailMm": 5.0,
+    "pneumaticTrailMm": 14.5,
+    "yawKgM2": 1413.9,
+    "frontNPerRad": 91030,
+    "rearNPerRad": 60506,
+    "shaftDampingNms": 0.5256
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.93}
+}

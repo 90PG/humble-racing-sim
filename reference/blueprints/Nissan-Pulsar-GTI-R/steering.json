@@ -1,0 +1,24 @@
+{
+  "id": "gtir",
+  "sources": [
+    {"scope": "RNN14 1992 同代", "url": "https://gazoo.com/catalog/maker/NISSAN/PULSAR/199008/1502653/", "diameterM": 10.4}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "casterDeg": 2,
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "ratio": 15.0,
+    "turns": 2.673,
+    "lockDeg": 32.076,
+    "mechanicalTrailMm": 8.8,
+    "pneumaticTrailMm": 17.0,
+    "yawKgM2": 1516.8,
+    "frontNPerRad": 104159,
+    "rearNPerRad": 70266,
+    "shaftDampingNms": 0.5949
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.94}
+}

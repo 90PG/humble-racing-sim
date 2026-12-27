@@ -1,3 +1,4 @@
+import {rackTravel,rackSlip,aligningMoment,freeRack} from './car-steering.mjs';
 import {alignmentSlip,bushPreload,camberSlip,wheelLean} from './suspension-assembly.mjs';
 import { clamp, damp, lerp, smooth, wrapA } from '../math.mjs';
 import {stepMountainBike} from './mountain-bike-motion.mjs';
@@ -165,10 +166,11 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
   function kbSteerCommand(car,sp,road,surface,speed,lateral,downMul,raw,step,reversing,digital){
     // 倒车直通；淡入按前轴合速度（<2 m/s 直通泊车满锁，6 m/s 全介入）。松手（raw=0）不直通——
     // 自回正力接管出弯收轮与滑移稳车
+    raw=rackTravel(sp.steering,raw);
     if(reversing)return raw;
     const spd=Math.abs(speed),frontSpd=Math.hypot(speed,lateral);
     const fadeIn=clamp((frontSpd-2)/4,0,1);
-    const wb=sp.wheelbase,lockDeg=sp.maxSteer*KB_RAD2DEG;
+    const wb=sp.wheelbase,lockDeg=sp.steering.lockDeg;
     const inputSign=Math.sign(raw);
     const peakSlip=TIRE_PEAK*road.slide/1.4;
     const peakSlipDeg=Math.atan(peakSlip)*KB_RAD2DEG;
@@ -250,6 +252,9 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const windX=weather?.windX||0,windZ=weather?.windZ||0;
     // 路轮角在固定子步内响应。改变路面或车速时，满舵目标可以变，当前轮角仍连续。
     const rack=manual&&!sp.bike?sp.steering:null;
+    const referenceYaw=(wb*wb+sp.tw*sp.tw)*.15*sp.mass;
+    if(!sp.bike)rb.I[1]=rack?rack.yawKgM2:referenceYaw;
+    const yawScale=rack?rack.yawKgM2/referenceYaw:1;
     const tune=manual?setup.steer??1:1;
     const steerBlend=1-Math.exp(-(rack?.turnInRate??sp.steerRate??24)*tune*FIXED_DT);
     const massRatio=sp.mass/REF_MASS,gravity=9.81,m=sp.mass;
@@ -326,28 +331,26 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // 推进饱和死区（转向彻底失效，实测 β16° 湿面四种输入轨迹逐位相同）
         const slipNow=Math.atan2(lateral-car.yawRate*wb*sp.wdF,speed);
         if(Math.abs(slipNow)>.09&&controls.steer*Math.sign(slipNow)>0)rate*=2;
+        if(rack)rate*=2.8/rack.turns;
         if(Math.abs(reqGap)<.3)rate*=.35+.65*Math.abs(reqGap)/.3;
         car.steerReq=(car.steerReq||0)+clamp(reqGap,-rate*step,rate*step);
       }
       if(sp.bike)rb.bank=rbAttitude(rb.q).roll;
       // The rider balances against available tyre force, including cold or worn rubber.
       const previousSteer=car.steerAngle;
-      let response=steerBlend;
+      const targetAngle=(car.steerReq||0)*sp.maxSteer;
+      // Release hands progressively. Deliberate reversal, tiny motorway
+      // corrections and slide recovery prioritise the active steering path.
+      let free=0;
       if(rack&&controls.steer*previousSteer>=0&&Math.abs(controls.steer)<1&&
-          (controls.steer===0||Math.abs(steerCommand*sp.maxSteer)<Math.abs(previousSteer))){
-        // Free return follows a separate half-life. A tiny motorway trim
-        // settles quickly. An explicit reversal always uses active response.
+          (controls.steer===0||Math.abs(steerCommand*rack.lockRad)<Math.abs(previousSteer))){
         const travel=smooth((Math.abs(previousSteer)-.032)/.036);
-        const rolling=smooth(Math.abs(speed)/28);
-        const halfLife=rack.returnHalfMs*.001*lerp(1.45,.72,rolling);
-        const passive=1-Math.exp(-Math.LN2*tune*step/halfLife);
         const catchSlide=smooth((Math.abs(car.kbSelf||0)-.025)/.14);
-        const released=1-smooth((Math.abs(controls.steer)-.72)/.28);
-        response=lerp(steerBlend,passive,travel*released*(1-catchSlide));
+        free=travel*(1-smooth((Math.abs(controls.steer)-.72)/.28))*(1-catchSlide);
       }
       const steer=sp.bike?riderSteer(car,car.steerReq||0,speed,lateral,
         tireGrip(sp,surface)*(tyreOpt?1:tyreAvgFac(car)),manual,step,braking?brake:0):
-        car.steerAngle=lerp(car.steerAngle,(car.steerReq||0)*sp.maxSteer,response);
+        car.steerAngle=lerp(previousSteer,targetAngle,steerBlend*(1-free));
       let push=0;
       if(escEnabled){
         const maxYaw=tireGrip(sp,surface)*gravity*downMul/speed*(tyreOpt?1:tyreAvgFac(car));
@@ -356,7 +359,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         rb.escCorrection=rb.escPush=rb.slipRate=0;
         rb.prevRear=null;
       }
-      const correction=rb.escCorrection;
+      // Apply the same requested yaw acceleration to the calibrated inertia.
+      const correction=clamp(rb.escCorrection*yawScale,-1,1);
       const escCut=escEnabled&&drive>0?Math.min(escT.cutCap,Math.abs(correction)*escT.cut+Math.abs(push)*1.5):0;
       // Walking the bike backwards uses the rider's feet at very low speed.
       const reverseAccel=sp.bike?1.5*smooth((speed+1.4)/.55):7.5;
@@ -512,7 +516,7 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         const turn=Math.abs(car.yawRate)*sp.tw;
         kpcN=sp.kpcMaxN*smooth((Math.min(dv,turn)*speed/sp.tw-1.5)/5)*(1-smooth((dv-turn-.3)/.8));
       }
-      let tireLong=0,tireLat=0,frontBrakeForce=0;
+      let tireLong=0,tireLat=0,frontBrakeForce=0,rackMoment=0;
       for(let wi=0;wi<4;wi++){
         const wheel=wheels[wi],isFront=wheel.front,rs=mounts[wi],gnd=gnds[wi],Fz=fzs[wi];
         const R=isFront?RF:RR,wheelInertia=isFront?inertiaF:inertiaR;
@@ -527,7 +531,8 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         // 承载轮上不对称兑现：前外束 → 转向更锐（GT 同款手感），后内束 → 尾部更稳。滑移曲线/组合滑移/生热
         // 全部沿用既有逐轮模型自然涌现，这里只加偏置这一行
         const setupToe=isFront?sp.toeF||0:sp.toeR||0;
-        const toe=sp.bike?0:setupToe+(sp.assembly?.toe[wi]??0);
+        const staticToe=rack?(isFront?rack.toeFrontDeg:rack.toeRearDeg)/2:0;
+        const toe=sp.bike?0:staticToe+setupToe+(sp.assembly?.toe[wi]??0);
         const angle=(isFront?steer:0)+(wheels[wi].x<0?1:-1)*toe*Math.PI/180,sin=Math.sin(angle),cos=Math.cos(angle);
         // 胎面系：车体前向绕 up 转 steer，投影到接地平面
         let t=qRot(rb.q,[sin,0,cos]);
@@ -552,15 +557,18 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         const stability=isFront?correction:push;
         const stabilityBrake=stability*wheel.x>0?Math.abs(stability)*grip/m:0;
         // 逐轮外倾推力按有符号等效侧偏进入摩擦圆。静态车高为压缩增益的零点。
-        const cam=isFront?sp.camF:sp.camR,gain=isFront?sp.camGainF:sp.camGainR;
-        const caster=isFront?sp.casterF:0;
+        const staticCam=rack?(isFront?rack.camberFrontDeg:rack.camberRearDeg):0;
+        const cam=staticCam+((isFront?sp.camF:sp.camR)||0),gain=isFront?sp.camGainF:sp.camGainR;
+        const caster=isFront?(rack?.casterDeg??sp.casterF):0;
         const lean=sp.bike||!(cam||gain||caster)?0:wheelLean(wheel.x<0?-1:1,
           (cam||0)+(gain||0)*(rb.travel[wi]-(isFront?sagF:sagR)),caster,steer);
         const thrust=riding?camberThrust(v3Dot(up,lt),wheelForward):0;
-        const slip=wheelSide/Math.max(3,Math.abs(wheelForward))-(lean?camberSlip(lean,wheelForward):thrust)-
+        const sideSlip=wheelSide/Math.max(3,Math.abs(wheelForward))-(lean?camberSlip(lean,wheelForward):thrust)-
           (sp.assembly?alignmentSlip(sp.assembly,wi,steer,wheelForward):0);
         // —— 轮胎：侧向与纵向需求各自归一化到峰值 ±1，再一起投到同一个摩擦圆上 ——
         const tyre=wheel.road;
+        const slip=rack?rackSlip(sideSlip,TIRE_PEAK*tyre.slide/1.4,
+          isFront?rack.frontNPerRad:rack.rearNPerRad,m*gravity*(isFront?sp.wdF:1-sp.wdF)):sideSlip;
         const latDemand=tireShape(1.4*slip/tyre.slide,tyre.slideGrip);
         // —— 车轮转动动力学：驱动/制动力矩改变轮速，滑移率 κ 决定纵向力 ——
         const uRef=Math.max(2.5,Math.abs(wheelForward));
@@ -582,8 +590,10 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
           fLong+=(slidingForce*kappa-fLong)*slide;
           fSide+=(-slidingForce*slip-fSide)*slide;
         }
+        if(isFront&&rack)rackMoment+=aligningMoment(rack,fSide,rho/TIRE_PEAK);
         // 纵向接地损失关于倾斜方向对称，二次近似沿用 3° 时 2.7% 的估值。
-        if(lean)fLong*=Math.max(0,1-.003*lean*lean);
+        // Factory straight-line grip already includes the static alignment.
+        if(lean)fLong*=Math.max(0,1-.003*Math.max(0,lean*lean-staticCam*staticCam));
         // 滑移峰值与 k0 成正比，分离路面先按各轮路面换算，再按机械连接关系合并。
         let driveTorque=driveRequest*m*sp.wheelR*driveShare*.5;
         // 倒挡扭矩不经过发动机模型（上面的 reverseAccel 是合成请求，stepPowertrain 在倒挡返回 0），
@@ -676,6 +686,12 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
         T[0]+=rC[1]*ft[2]-rC[2]*ft[1];T[1]+=rC[2]*ft[0]-rC[0]*ft[2];T[2]+=rC[0]*ft[1]-rC[1]*ft[0];
         // 契约累计：本体系纵向/侧向轮胎加速度（loadAx/loadAy 语义与旧模型一致，仅轮胎力）
         tireLong+=fLong*cos-fSide*sin;tireLat+=fLong*sin+fSide*cos;
+      }
+      // Use the forces just solved for this substep. No cached torque across
+      // reset, airborne intervals or a transition between player and AI.
+      if(free>0){
+        const passive=freeRack(rack,previousSteer,targetAngle,speed,rackMoment,step*tune);
+        car.steerAngle=clamp(steer+free*(passive-previousSteer),-rack.lockRad,rack.lockRad);
       }
       // 机械连接的一组驱动轮只能同时削扭；开式差速器按单轮限扭。使用最终轮端扭矩
       // 计算整车削减比例，避免一个内侧车轮卸载就显示整车断油。

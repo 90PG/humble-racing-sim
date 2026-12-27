@@ -1,0 +1,18 @@
+{
+  "id": "e46m3cab",
+  "sources": [
+    {"scope": "E46 M3 美规标准齿条，双门及敞篷", "url": "https://www.press.bmwgroup.com/usa/article/attachment/T0022127EN_US/41385#page=4", "ratio": 15.4, "turns": 3, "diameterM": 11.003},
+    {"scope": "E46 M3 欧规定位区间中值", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=100336&ModelName=3%C2%A0Series%C2%A0%28E46%29%2CM3&brand=BMW%28EUR%29", "casterDeg": 7.67, "camberFrontDeg": -1, "toeFrontDeg": 0.27, "camberRearDeg": -1.75, "toeRearDeg": 0.37}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "lockDeg": 34.179,
+    "mechanicalTrailMm": 37.0,
+    "pneumaticTrailMm": 15.9,
+    "yawKgM2": 2422.5,
+    "frontNPerRad": 113840,
+    "rearNPerRad": 111173,
+    "shaftDampingNms": 0.6189
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.97}
+}

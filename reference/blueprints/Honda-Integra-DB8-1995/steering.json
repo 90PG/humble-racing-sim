@@ -1,0 +1,19 @@
+{
+  "id": "db8r96",
+  "sources": [
+    {"scope": "1995 日规四门 Type R", "url": "https://www.honda.co.jp/factbook/auto/INTEGRA/19950824/in95-012.html", "diameterM": 10.8},
+    {"scope": "Acura Integra Type R 1998–2001，日规及四门参考", "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=300018&ModelName=Integra%2CType%C2%A0R&brand=ACURA%28NA%29", "casterDeg": 1.17, "camberFrontDeg": -0.5, "toeFrontDeg": 0, "camberRearDeg": -1, "toeRearDeg": 0.2},
+    {"scope": "美规 Acura 1998 Type R 齿条参考", "url": "https://acuranews.com/en-US/releases/release-4daa514515b060f1fb5e0e004c34c986-1998-acura-integra-type-r-specifications", "ratio": 16.1, "turns": 2.98}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "lockDeg": 33.345,
+    "mechanicalTrailMm": 5.1,
+    "pneumaticTrailMm": 15.4,
+    "yawKgM2": 1588.0,
+    "frontNPerRad": 95773,
+    "rearNPerRad": 63422,
+    "shaftDampingNms": 0.4858
+  },
+  "control": {"driverRate": 27, "peakSlipRatio": 0.94}
+}

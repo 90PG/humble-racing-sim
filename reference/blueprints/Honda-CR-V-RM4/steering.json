@@ -1,0 +1,20 @@
+{
+  "id": "crv",
+  "sources": [
+    {"scope": "CR-V 2012 欧洲版", "url": "https://hondanews.eu/gb/en/cars/media/pressreleases/3537/2012-honda-cr-v-press-kit", "ratio": 16.8, "turns": 3.16, "assist": "EPS"},
+    {"scope": "北美 CR-V AWD 参考", "url": "https://lemon.dogeware.me/Honda/2012/CR-V%20EX%2C%202.4L%20Eng%20VIN%203%2C%20Trans%20Mfr%20CD%20B5SA/Repair%20and%20Diagnosis%20%28Single%20Page%29/Suspension/Front%20Suspension/Suspension%20Service%20Specifications/Suspension/", "casterDeg": 2.633, "toeFrontDeg": 0}
+  ],
+  "estimated": {
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "lockDeg": 33.857,
+    "mechanicalTrailMm": 14.2,
+    "pneumaticTrailMm": 17.6,
+    "yawKgM2": 2472.7,
+    "frontNPerRad": 124423,
+    "rearNPerRad": 93658,
+    "shaftDampingNms": 0.6972
+  },
+  "control": {"driverRate": 19, "peakSlipRatio": 0.92}
+}

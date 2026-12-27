@@ -1,0 +1,23 @@
+{
+  "id": "x6mf96",
+  "sources": [
+    {"scope": "X6 M Competition 2023 可变运动转向", "url": "https://www.press.bmwgroup.com/czech/article/attachment/T0409470CS/574948#page=1", "ratio": 16.2, "variable": true, "assist": "EPS"}
+  ],
+  "estimated": {
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "edgeRatio": 12.96,
+    "turns": 2.521,
+    "lockDeg": 31.513,
+    "mechanicalTrailMm": 33.8,
+    "pneumaticTrailMm": 18.9,
+    "yawKgM2": 4367.2,
+    "frontNPerRad": 173510,
+    "rearNPerRad": 157336,
+    "shaftDampingNms": 0.8854
+  },
+  "control": {"driverRate": 24, "peakSlipRatio": 0.94}
+}

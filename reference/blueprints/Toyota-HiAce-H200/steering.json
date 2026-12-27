@@ -1,0 +1,24 @@
+{
+  "id": "hiace200",
+  "sources": [
+    {"scope": "H200 标准车身 2WD", "url": "https://easycars.jp/wp-content/uploads/2020/02/hiacevan_main_201910.pdf#page=40", "diameterM": 10}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 17.4,
+    "turns": 3.468,
+    "lockDeg": 35.872,
+    "mechanicalTrailMm": 32.0,
+    "pneumaticTrailMm": 24.2,
+    "yawKgM2": 2754.1,
+    "frontNPerRad": 142370,
+    "rearNPerRad": 119324,
+    "shaftDampingNms": 0.8027
+  },
+  "control": {"driverRate": 18, "peakSlipRatio": 0.93}
+}

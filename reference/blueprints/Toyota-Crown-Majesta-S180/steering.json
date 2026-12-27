@@ -1,0 +1,24 @@
+{
+  "id": "majesta04",
+  "sources": [
+    {"scope": "UZS186 4.3 C 型", "url": "https://www.carsensor.net/catalog/toyota/crown_majesta/F004/M001G001/", "diameterM": 10.4}
+  ],
+  "estimated": {
+    "assist": "EPS",
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 17.4,
+    "turns": 3.722,
+    "lockDeg": 38.508,
+    "mechanicalTrailMm": 30.7,
+    "pneumaticTrailMm": 18.9,
+    "yawKgM2": 2839.1,
+    "frontNPerRad": 126109,
+    "rearNPerRad": 109513,
+    "shaftDampingNms": 0.7059
+  },
+  "control": {"driverRate": 18, "peakSlipRatio": 0.94}
+}

@@ -1,0 +1,22 @@
+{
+  "id": "x7g07",
+  "sources": [
+    {"scope": "X7 xDrive30d 2018 首发规格", "url": "https://www.press.bmwgroup.com/global/article/attachment/T0378353EN/555263#page=5", "ratio": 17.6, "assist": "EPS"}
+  ],
+  "estimated": {
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "turns": 3.249,
+    "lockDeg": 33.232,
+    "mechanicalTrailMm": 35.5,
+    "pneumaticTrailMm": 19.8,
+    "yawKgM2": 4673.3,
+    "frontNPerRad": 168622,
+    "rearNPerRad": 158265,
+    "shaftDampingNms": 0.8642
+  },
+  "control": {"driverRate": 19, "peakSlipRatio": 0.93}
+}

@@ -27,7 +27,6 @@
     "axleTracks": [1.47, 1.51],
     "brakeForce": 17500,
     "brakeBias": 0.62,
-    "steering": {"turnInRate": 31, "returnHalfMs": 142, "peakSlipRatio": 0.97},
     "maxSteer": 0.49,
     "rollF": 0.48,
     "bal": 0.04,

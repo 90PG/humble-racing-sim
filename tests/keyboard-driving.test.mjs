@@ -250,7 +250,7 @@ test('each car has a steering profile and unwinds smoothly on dry and wet roads'
   for(const sp of Object.values(sim.CAR_SPECS)){
     if(sp.bike)continue;
     const rack=sp.steering;
-    assert.ok(rack?.turnInRate>0&&rack.returnHalfMs>0&&rack.peakSlipRatio>0&&rack.peakSlipRatio<=1,sp.id);
+    assert.ok(rack?.turnInRate>0&&rack.shaftDampingNms>0&&rack.peakSlipRatio>0&&rack.peakSlipRatio<=1,sp.id);
     for(const digitalSteer of [true,false])for(const surface of ['tarmac','wet']){
       const label=[sp.id,surface,digitalSteer?'keys':'stick'].join(' ');
       const car=sim.planCar(sp),wheels=sim.vehicleWheels(sp,()=>surface);

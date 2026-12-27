@@ -1,0 +1,22 @@
+{
+  "id": "f56",
+  "sources": [
+    {"scope": "F56 2014 发布资料", "url": "https://www.ausmotive.com/downloads/MINI/F56-5-door-press-kit-June2014.pdf#page=16", "ratio": 14.2},
+    {"scope": "F56 17 英寸非 JCW 同代参考", "url": "https://lemon-manuals.la/Mini/2023/Cooper%20Base%2C%202D%20Convertible%2C%20Automatic%20DCT%20Trans/Repair%20and%20Diagnosis/Suspension/Wheel%20Alignment/Mini%20Wheel%20Alignment%20Specifications%20-%20Cooper/Wheel%20Alignment%20Specifications/COOPER%20F56%20All%20Models%2017%22%20Wheels%20Hatchback%20w%2Fo%20JCW%20Wheel%20Arch/", "toeFrontDeg": 0.2, "toeRearDeg": 0.23},
+    {"url": "https://www.press.bmwgroup.com/global/article/attachment/T0181742EN/268992#page=12", "scope": "2014 MINI 同代电动转向", "assist": "EPS"}
+  ],
+  "estimated": {
+    "casterDeg": 5.2,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "turns": 2.644,
+    "lockDeg": 33.518,
+    "mechanicalTrailMm": 23.5,
+    "pneumaticTrailMm": 16.3,
+    "yawKgM2": 1502.9,
+    "frontNPerRad": 100356,
+    "rearNPerRad": 66457,
+    "shaftDampingNms": 0.5926
+  },
+  "control": {"driverRate": 27, "peakSlipRatio": 0.93}
+}

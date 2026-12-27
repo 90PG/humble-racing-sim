@@ -1,0 +1,24 @@
+{
+  "id": "sport95",
+  "sources": [
+    {"scope": "BCNR33 含 HICAS 的整车数据，仅作等效参考", "url": "https://gazoo.com/catalog/maker/NISSAN/SKYLINE/199308/1501496/", "diameterM": 11.4},
+    {"scope": "BCNR33 维修数据转录", "url": "https://www.gtrusablog.com/2016/09/how-much-maintenance-does-stock-r32-need.html", "casterDeg": 3.917},
+    {"scope": "R32 齿条资料，后代仅作估算参考", "url": "https://www.gtrusablog.com/2017/05/nissan-skyline-power-steering-system.html", "turns": 2.6}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 14.4,
+    "lockDeg": 32.502,
+    "mechanicalTrailMm": 18.6,
+    "pneumaticTrailMm": 15.5,
+    "yawKgM2": 2345.7,
+    "frontNPerRad": 121182,
+    "rearNPerRad": 98010,
+    "shaftDampingNms": 0.7475
+  },
+  "control": {"driverRate": 23, "peakSlipRatio": 0.94}
+}

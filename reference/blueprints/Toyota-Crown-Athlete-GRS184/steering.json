@@ -1,0 +1,24 @@
+{
+  "id": "grs184",
+  "sources": [
+    {"scope": "GRS184 3.5 G Package", "url": "https://www.carsensor.net/catalog/toyota/crown_athlete/F002/M003G001/", "diameterM": 10.4}
+  ],
+  "estimated": {
+    "assist": "EPS",
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 16.2,
+    "turns": 3.462,
+    "lockDeg": 38.469,
+    "mechanicalTrailMm": 30.5,
+    "pneumaticTrailMm": 17.2,
+    "yawKgM2": 2725.9,
+    "frontNPerRad": 121477,
+    "rearNPerRad": 109289,
+    "shaftDampingNms": 0.6717
+  },
+  "control": {"driverRate": 22, "peakSlipRatio": 0.95}
+}

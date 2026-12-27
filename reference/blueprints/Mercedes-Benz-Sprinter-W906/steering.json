@@ -1,0 +1,24 @@
+{
+  "id": "campervan",
+  "sources": [
+    {"scope": "Sprinter 313 CDI 长轴，房车改装前底盘", "url": "https://xr793.com/wp-content/uploads/2023/10/2014-Mercedes-Benz-Sprinter-AUS.pdf#page=17", "diameterM": 15.3}
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "casterDeg": 6.2,
+    "toeFrontDeg": 0.08,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.4,
+    "camberRearDeg": -0.8,
+    "ratio": 18.3,
+    "turns": 3.905,
+    "lockDeg": 38.409,
+    "mechanicalTrailMm": 32.9,
+    "pneumaticTrailMm": 27.1,
+    "yawKgM2": 10402.1,
+    "frontNPerRad": 190138,
+    "rearNPerRad": 214411,
+    "shaftDampingNms": 1.0796
+  },
+  "control": {"driverRate": 15, "peakSlipRatio": 0.91}
+}

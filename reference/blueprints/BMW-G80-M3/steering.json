@@ -1,0 +1,23 @@
+{
+  "id": "m3g80",
+  "sources": [
+    {"scope": "G80 M3 Competition 可变运动转向", "url": "https://nd-mediagallery2-public-production.s3.amazonaws.com/b517c6af956abd68d02226264cbfaec8/dane_techniczne_bmw_m3_limuzyna_g80.pdf#page=3", "ratio": 15, "variable": true, "assist": "EPS"}
+  ],
+  "estimated": {
+    "casterDeg": 6.8,
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "edgeRatio": 12.0,
+    "turns": 2.631,
+    "lockDeg": 35.523,
+    "mechanicalTrailMm": 34.4,
+    "pneumaticTrailMm": 14.5,
+    "yawKgM2": 2940.8,
+    "frontNPerRad": 128259,
+    "rearNPerRad": 120049,
+    "shaftDampingNms": 0.6694
+  },
+  "control": {"driverRate": 28, "peakSlipRatio": 0.97}
+}
