@@ -30,3 +30,13 @@
 - [Thermosash 的 Vogel House 项目相册](https://www.thermosash.co.nz/project-gallery/office/vogel-house/)中，01 可见塔楼深色转角与白色横带，02、03 可见 Thistle Inn 旁的内凹窗和转角玻璃，04 为中庭采光顶，05、06 为浅色外框和窗下板。东侧裙楼覆盖原地图中心为 (259, −1042) 的楼块，东南角避开独立的 Thistle Inn。
 - [45 Pipitea Street 入口实拍](https://imagenesyogonet.b-cdn.net/data/imagenes/2025/09/29/80075/1759151726-department-internal-affairs-new-zealand.jpg)可核对塔楼成对窗、跨层窗格、中央深色玻璃、退台、圆柱、雨棚和门牌。按 LINZ 地形，北侧入口约比南侧高 3 米。南、侧立面未取得同等清晰的实拍，窗格按楼层和轮廓近似。
 - 六视图采用项目的 Three.js 模型和简化地平面。上方街区图用于检查楼间距，两者均未加载完整游戏道路场景。
+
+## Mulgrave Street 两处转角
+
+![Te Rua 西北、东南与屋顶，Thistle Inn 街角、后侧与入口](wellington-archive-inn.png)
+
+- [Te Rua 新馆](https://www.dexus.com/what-we-do/developments/portfolio/te-rua-archives-new-zealand.html)位于 2–12 Aitken Street。[入口实拍](https://www.architecturalrecord.com/ext/resources/Issues/2025/10-October/Te-Rua-Archives-01.webp?t=1760060100)用于核对折线下沿、退入的玻璃大厅和柱列，[屋顶航拍](https://www.rooflogic.co.nz/wp-content/uploads/DJI_0777-scaled.jpg)用于核对上层窗带、屋面设备和西侧连廊。金属板色差和板缝由几何近似，未逐孔还原。
+- [Thistle Inn 建筑遗产报告](https://wellingtoncityheritage.org.nz/~/media/heritage/buildings/pdf-reports/222-mulgrave-street-cnr-sydney-street-east-thistle-inn-public-report-2022.ashx)及[街角照片](https://hnzptlistonlineproduction.azurewebsites.net/list/image/1439a_lg.jpg)用于核对斜角门、两侧窗列、木挂板及屋顶。[内院照片](https://nzvenues.co.nz/img/thumb/venue/704/pdpm5KZTC10rWJ0FXOwrNX1Ytbd424B7Ce4VHJLM.jpeg?m=1693910863)可见透光顶棚，背街墙面和附房尺寸按航拍简化。
+- 两处替换既有建筑块。合并预览仅显示街区模型，未加载道路地形。
+
+![图书馆连廊、档案馆、司法中心和酒馆的相对位置](wellington-mulgrave.png)

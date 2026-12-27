@@ -7097,6 +7097,145 @@ function wellingtonKateSheppard(add,box){
   box(19,1.4,14.19,7.6,3.3,.4,iron);
 }
 
+// Te Rua, 2–12 Aitken Street. Local +Z is the public elevation.
+// The bronze screens end above the inset entrance; the top three levels
+// are glazed. Keep the facade joints as triangles rather than separate boxes.
+function wellingtonTeRua(add,box){
+  const bronze=0xab8967,shadow=0x493b34,glass=0x314658,frame=0x242e34,
+    roof=0xd4d1c7,light=0xffcb73;
+  box(0,-1.4,0,67.8,3,38.7,0x948d80);
+  box(0,2.3,-1.6,60,4.5,32,frame);
+  box(0,2.28,14.53,57,4.26,.17,glass);
+  for(let i=-10;i<=10;i++)box(i*2.7,2.3,14.69,.095,4.4,.12,frame);
+  for(const x of [-30,-20,-10,10,20,30])
+    add(new T.CylinderGeometry(.83,.83,4.48,16),bronze,x,2.31,16.95);
+  for(const x of [-2.5,0,2.5]){
+    box(x,1.86,14.85,2.46,3.6,.19,bronze);
+    box(x,1.82,14.97,2.21,3.38,.09,frame);
+  }
+  box(0,15.43,-1.45,67.82,21.94,35.94,shadow);
+  box(0,6.62,16.91,67.8,4.32,.82,bronze);
+  const palette=[0xb59879,0xbba084,0xa98970,0xb09378,0xc1a88a,0xb4977c];
+  const panels=palette.map(()=>[]);
+  for(const side of [false,true])for(const s of [-1,1]){
+    const span=side?39:68,count=side?36:64,pitch=span/count;
+    const point=(u,y)=>side?[s*34,y,u]:[u,y,s*19.5];
+    // The illuminated lower edge of the projecting south wall drops at centre.
+    const sill=u=>side?4.5+4.1*Math.max(0,(u-16.6)/2.9):s===1?4.5+4.1*Math.abs(u)/34:4.5;
+    for(let j=0;j<count;j++){
+      const u=j*pitch-span/2+.012,v=u+pitch-.024;
+      for(let k=0;k<5;k++){
+        const y=4.5+4.38*k;
+        const a=point(u,k?y+.026:sill(u)),b=point(v,k?y+.026:sill(v));
+        const c=point(v,y+4.354),d=point(u,y+4.354);
+        panels[(j*17+k*7+Math.floor(j/3)*k)%palette.length].push(...a,...b,...c,...a,...c,...d);
+      }
+    }
+  }
+  panels.forEach((vertices,i)=>{
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    g.computeVertexNormals();
+    add(g,palette[i]);
+  });
+  for(const s of [-1,1]){
+    // Close the underside of the upper wall and the folded return.
+    const slope=s*Math.atan2(4.1,34);
+    add(new T.BoxGeometry(34.23,.16,2.34).rotateZ(slope),shadow,17*s,6.55,18.38);
+    add(new T.BoxGeometry(34.25,.14,.16).rotateZ(slope),light,17*s,6.55,19.53);
+  }
+  box(0,4.46,-1.45,67.99,.09,36.08,bronze);
+  box(0,17.6,17.98,67.85,17.64,2.84,shadow);
+  // Te Puna bridge abutment at Guthrie Street. Align with the library's
+  // separate local datum and yaw, leaving the service road below clear.
+  box(-34.91,13.52,-5.45,2.14,9.38,9.15,frame);
+  box(-35.01,11.27,-5.45,2.19,4.4,9.24,glass);
+  box(0,32.52,0,67.94,12.24,38.96,0x47667d);
+  for(const s of [-1,1]){
+    for(let i=0;i<3;i++){
+      const y=26.86+i*4.08;
+      box(0,y,s*19.52,68,.92,.16,frame);
+      box(s*34.02,y,0,.16,.92,39,frame);
+    }
+    for(let i=-16;i<=16;i++)box(i*2,32.5,s*19.59,.07,12.24,.12,frame);
+    for(let i=-9;i<=9;i++)box(s*34.09,32.5,i*2,.12,12.24,.07,frame);
+  }
+  box(-26,36.56,-19.64,16,4.1,.17,bronze);
+  box(0,38.76,0,68.26,.31,39.24,roof);
+  box(-19,40.37,-1,15,3,9,frame);
+  box(-19,41.98,-1,15.3,.34,9.3,roof);
+  for(const x of [-30,-26,-22])for(const z of [-16,-12]){
+    box(x,39.57,z,3.6,1.36,3.6,0x92938e);
+    add(new T.CylinderGeometry(1.32,1.32,.25,12),frame,x,40.35,z);
+  }
+}
+
+// Thistle Inn, 3 Mulgrave Street. WCC heritage inventory 222.
+// The three-bay wall faces Kate Sheppard Place, the longer one Mulgrave.
+function wellingtonThistleInn(add,box){
+  const cream=0xe5dfd0,white=0xf9f7ef,iron=0x414141,stone=0x625f55,
+    window=0x20272b,blind=0x907553;
+  const plan=[[-2.8,-7],[8,-7],[8,4.4],[6.4,6],[-2.8,6]];
+  wellingtonFootprint(add,[[-9.7,-7.3],[9.7,-7.3],[9.7,5.15],[7.65,7.2],[-9.7,7.2]],-2,.05,stone);
+  wellingtonFootprint(add,plan,.05,8.41,cream);
+  function corner(y,w,h,d,c){
+    add(new T.BoxGeometry(w,h,d).rotateY(Math.PI/4),c,7.2,y,5.2);
+  }
+  corner(1.64,1.54,3.2,.14,window);
+  corner(5.96,1.28,2.65,.2,white);
+  for(const [y,r,c] of [[6.24,.2,0x816382],[5.94,.17,0x54624d]])
+    add(new T.CylinderGeometry(r,r*.55,.29,8),c,7.38,y,5.38);
+  for(const y of [.52,.94])
+    add(new T.BoxGeometry(3.18,.084,.1).rotateY(Math.PI/4),white,7.74,y,5.74);
+  for(const east of [false,true]){
+    const mid=east?-1.3:1.8,width=east?11.4:9.2;
+    function strip(u,y,w,h,d,out,c){
+      if(east)box(8+out,y,u,d,h,w,c);
+      else box(u,y,6+out,w,h,d,c);
+    }
+    for(let i=1;i<36;i++)strip(mid,i*.23,width,.019,.023,.012,0xbeb9ae);
+    for(const [y,h,d] of [[.26,.18,.16],[3.95,.17,.21],[8.08,.15,.27],[8.39,.24,.39]])
+      strip(mid,y,width+.18,h,d,d*.4,white);
+    for(const u of [mid-width/2+.13,mid+width/2-.13])strip(u,4.1,.22,8.1,.13,.06,white);
+    const bays=east?[-5.94,-3.96,-1.98,0,1.98,3.52]:[-1.03,1.8,4.63];
+    for(const [i,u] of bays.entries()){
+      for(const upper of [false,true]){
+        const door=!upper&&(east?i===0||i===3:i===1);
+        const y=upper?5.91:door?1.61:2.09,h=door?3.14:2.24;
+        strip(u,y,1.19,h+.2,.15,.09,white);
+        strip(u,y,1,h,.11,.2,window);
+        strip(u,y+.28,1,.055,.09,.28,white);
+        if(upper)strip(u,y+.73,.96,.69,.04,.28,blind);
+        strip(u,y+h/2+.12,1.34,.1,.24,.18,white);
+      }
+    }
+    strip(mid,.94,width,.09,.1,1.08,white);
+    strip(mid,.52,width,.07,.08,1.08,white);
+    for(let i=0;i<=5;i++)strip(mid-width/2+i*width/5,.54,.09,1,.09,1.08,white);
+  }
+  for(const y of [3.95,8.08,8.39])corner(y,2.55,.19,.41,white);
+  // Hipped roof with a short north–south ridge, behind the cornice.
+  const vertices=[],a=[2.6,10.22,-2],b=[2.6,10.22,1];
+  const rim=plan.map(([x,z])=>[x,8.4,z]);
+  for(let i=0;i<rim.length;i++)
+    vertices.push(...rim[i],...(i===0?a:b),...rim[(i+1)%rim.length]);
+  vertices.push(...rim[1],...a,...b,...rim[0],...b,...a);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.computeVertexNormals();
+  add(g,iron);
+  box(-5.96,2.04,-.48,6.32,4,12.9,0x445154);
+  // Glazed courtyard cover behind the original street frontage.
+  box(-5.96,4.14,-.48,6.58,.23,13.17,0xa4b4b9);
+  for(let i=0;i<=7;i++)box(-5.96,4.31,-6.93+i*1.84,6.64,.15,.1,white);
+  for(const x of [-9.17,-5.96,-2.75])box(x,4.32,-.48,.14,.18,13.19,white);
+  for(let i=0;i<=6;i++)box(-9.18,2,-6.8+i*2.08,.13,4,.13,white);
+  for(const y of [.25,3.83])box(-9.18,y,-.48,.19,.22,12.85,cream);
+  for(let i=0;i<5;i++)box(-8.8+i*1.41,2.04,6.03,.1,4,.14,white);
+  box(-1.18,9.18,-4.4,1.24,2.1,.96,cream);
+  box(-1.18,10.24,-4.4,1.4,.18,1.12,iron);
+}
+
 // Justice Centre, 19 Aitken St. Origin on the high-rise footprint.
 // The lower west wing ends at the paved court, not at the Court of Appeal.
 function wellingtonJusticeCentre(add,box){
@@ -7511,6 +7650,13 @@ const WELLINGTON_SHOPS=[
   {n:'Kate Sheppard Apartments and Backbencher',x:155,z:-995,yaw:-.38,datumY:10,
     blocks:[[118,-1004],[124,-991],[137,-995],[167,-995],[186,-995]],model:wellingtonKateSheppard,
     signs:[{text:'BACKBENCHER',x:-39.36,y:4.18,z:3,w:7.4,h:.56,yaw:-Math.PI/2,paint:0x333938}]},
+  {n:'Te Rua Archives New Zealand',x:239,z:-1090,yaw:-.46,datumY:11.85,
+    blocks:[[239,-1090]],model:wellingtonTeRua},
+  {n:'The Thistle Inn',x:263,z:-988,yaw:-.66,datumY:7.87,blocks:[[263,-988]],model:wellingtonThistleInn,
+    signs:[{text:'THE THISTLE INN',x:8.08,y:7.64,z:-1.3,w:7.32,h:.69,yaw:Math.PI/2,ink:0x212326},
+      {text:'THE THISTLE INN',x:1.8,y:7.64,z:6.08,w:6.78,h:.66,ink:0x212326},
+      {text:'THE',x:7.3,y:6.77,z:5.3,w:.96,h:.41,yaw:Math.PI/4,ink:0x212326},
+      {text:'INN',x:7.3,y:5.15,z:5.3,w:.96,h:.41,yaw:Math.PI/4,ink:0x212326}]},
   {n:'Justice Centre',x:224,z:-1034,yaw:-.45,datumY:10.7,
     blocks:[[195,-1034],[224,-1034],[230,-1006],[259,-1042]],model:wellingtonJusticeCentre},
   {n:'New Zealand Rugby House',x:143,z:-1184,yaw:-.34,datumY:18.3,

@@ -110,3 +110,37 @@ test('Justice Centre keeps the inn clear and St Paul’s Square has a walkable e
     assert.ok(clearance>3&&clearance<4);
   }
 });
+
+test('Te Rua meets the library bridge and the Thistle Inn fits beside the Justice Centre',()=>{
+  const names=['Te Rua Archives New Zealand','The Thistle Inn','Justice Centre'];
+  const nearby=shops.filter(s=>names.includes(s.n));
+  const group=new T.Group();
+  build({root:group,shops:nearby,terrain:()=>0,toWorld:(x,z)=>({x,z,yaw:0})});
+  group.updateMatrixWorld(true);
+  const [archive,inn,justice]=names.map(n=>group.getObjectByName(n));
+  for(const mesh of [archive,inn]){
+    const site=nearby.find(s=>s.n===mesh.name);
+    assert.ok(map.buildings.some(([x,z])=>site.x===x&&site.z===z));
+    assert.deepEqual(site.blocks,[[site.x,site.z]]);
+    for(const attr of Object.values(mesh.geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
+  }
+  const library=group.getObjectByName('新西兰国家图书馆');
+  const underside=(mesh,x,z)=>new T.Raycaster(new T.Vector3(x,12.4,z),new T.Vector3(0,1,0))
+    .intersectObject(mesh,false)[0]?.distance??Infinity;
+  for(const z of [-1099,-1096,-1093]){
+    assert.ok(underside(library,203.25,z)<9&&underside(archive,203.25,z)<9);
+    assert.equal(underside(archive,200.4,z),Infinity);
+  }
+  const a=new T.Box3().setFromObject(archive),b=new T.Box3().setFromObject(inn);
+  assert.ok(a.max.z< -1068&&a.max.x<275);
+  assert.ok(b.max.z< -978&&b.max.x<274);
+  for(const x of [254,263,272])for(const z of [-995,-988,-981]){
+    assert.equal(underside(justice,x,z),Infinity);
+  }
+  // The raised pavement extends beyond the walls. Sample the pitched roof
+  // and lower courtyard roof independently from above.
+  const height=x=>30-new T.Raycaster(new T.Vector3(x,30,-988),new T.Vector3(0,-1,0))
+    .intersectObject(inn,false)[0].distance;
+  assert.ok(height(265)>17&&height(265)<19);
+  assert.ok(height(257)>11&&height(257)<13);
+});
