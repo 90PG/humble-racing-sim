@@ -7375,25 +7375,157 @@ function wellingtonKateSheppard(add,box){
 }
 
 // Murphy Street and Pipitea Street. Photo register and limits in reference/thorndon.md.
+const THORNDON_LOWER=-4.55;
 function thorndonParking(strip){
-  strip(-43,29,40,93,0x69696c);
-  for(const z of [54,59,71,76,89]){
-    if(z!==59&&z!==76)strip(-30,22,z+2.4,z+2.5,0xe5e3da,.018);
-    for(let i=0;i<=20;i++)strip(-30+i*2.6,-29.9+i*2.6,z-2.5,z+2.5,0xe5e3da,.017);
+  strip(-43,26,37,93,0x69696c);
+  for(const z of [61,66,79,84]){
+    if(z===61||z===79)strip(-29,17.8,z+2.4,z+2.5,0xe5e3da,.018);
+    for(let i=0;i<=18;i++)strip(-29+i*2.6,-28.9+i*2.6,z-2.5,z+2.5,0xe5e3da,.017);
   }
 }
 function thorndonCars(){
   const cars=[];
-  for(const z of [54,59,71,76,89])for(let i=0;i<20;i++){
-    const k=i*7+z;
-    if(k%5>1)cars.push([['fit14','crv','gti7','nhw20'][k%4],k%11/11,-28.7+i*2.6,z,k%2*180]);
+  for(const [level,rows] of [[0,[61,66,79,84]],[THORNDON_LOWER,[47,52,63,82]]]){
+    for(const z of rows)for(let i=0;i<18;i++){
+      const k=i*7+z;
+      if(k%5>1)cars.push([['fit14','crv','gti7','nhw20'][k%4],k%11/11,-27.7+i*2.6,z,k%2*180,false,level]);
+    }
   }
   return cars;
+}
+
+// Local +X leads from Molesworth to the bend. Both tangents are graded,
+// leaving a gentler arc and a horizontal transition at each parking aisle.
+function thorndonLayout(){
+  const low=THORNDON_LOWER,parts=[],edges=[],triangles=[];
+  const concrete=0xb6b4aa,asphalt=0x656568;
+  function slab(kind,x0,x1,z0,z1,y,h,color){
+    parts.push({kind,x:(x0+x1)/2,z:(z0+z1)/2,y:y+h/2,w:x1-x0,d:z1-z0,h,color,slope:0});
+  }
+  slab('floor',-43,26,37,93,-.36,.36,concrete);
+  slab('floor',-38,26,32,93,low-.32,.32,asphalt);
+  slab('floor',26,35,69,76,low-.32,.32,asphalt);
+  slab('floor',-48.2,-43,48,58,-.35,.35,asphalt);
+  for(const [y,left,north,opening] of [[0,-43,37,53],[low,-38,32,37]]){
+    const h=y===0?1:4.19;
+    const wall=(a,b,c,d)=>slab('wall',a,b,c,d,y,h,concrete);
+    wall(left,26,92.7,93);
+    wall(left,26,north,north+.3);
+    if(y===0){
+      wall(left,left+.3,north,48);
+      wall(left,left+.3,58,93);
+    }else wall(left,left+.3,north,93);
+    wall(25.7,26,north,opening-3.25);
+    wall(25.7,26,opening+3.25,y===0?93:69);
+    if(y===low)wall(25.7,26,76,93);
+  }
+  for(const x of [-29,-13.4,2.2,17.8])for(const z of [49.5,65.9,85]){
+    slab('wall',x-.24,x+.24,z-.25,z+.25,low,4.19,concrete);
+    slab('paint',x-.26,x+.26,z-.27,z+.27,low+.8,.32,0xeeb539);
+  }
+  for(const z of [47,52,63,82]){
+    for(let i=0;i<=18;i++)slab('paint',-29+i*2.6,-28.9+i*2.6,z-2.5,z+2.5,low,.014,0xeae4ce);
+    slab('light',-32,22,z-.12,z+.12,-.44,.08,0xfff5cf);
+  }
+  for(const [,,x,z,,,y] of thorndonCars())slab('car',x-.86,x+.86,z-1.98,z+1.98,y,1.42,0);
+  const arc=8*Math.PI,total=20+arc;
+  function section(t,r){
+    const a=(t-10)/8;
+    const x=t<=10?26+t:t>=10+arc?26+total-t:36+r*Math.sin(a);
+    const z=t<=10?45+r:t>=10+arc?45-r:45+r*Math.cos(a);
+    const q=t<4?t*t/8:t>total-4?total-4-(total-t)**2/8:t-2;
+    return [x,low*q/(total-4),z];
+  }
+  const stations=[...Array.from({length:10},(_,i)=>i),
+    ...Array.from({length:41},(_,i)=>10+i*arc/40),...Array.from({length:10},(_,i)=>total-9+i)];
+  for(let i=1;i<stations.length;i++){
+    const pair=t=>[section(t,4.75),section(t,11.25)];
+    const [a,b]=pair(stations[i-1]),[d,c]=pair(stations[i]);
+    triangles.push([a,b,c],[a,c,d]);
+    edges.push([a,d],[b,c]);
+  }
+  return {parts,edges,triangles};
+}
+
+function thorndonContact(origin,yaw,base){
+  const {parts,edges,triangles}=thorndonLayout();
+  const garage=wellingtonGarageContact(origin,yaw,base,parts,THORNDON_LOWER);
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  for(const [[x,y,z],[u,v,w]] of edges){
+    const dx=(u-x)/2,dz=(w-z)/2;
+    garage.obstacles.push({x:origin.x+c*(x+dx)+s*(z+dz),z:origin.z+c*(z+dz)-s*(x+dx),
+      y:base+(y+v)/2,r:.15,label:'Thorndon',rail:{x:c*dx+s*dz,y:(v-y)/2,z:c*dz-s*dx,height:1}});
+  }
+  const floor=garage.height;
+  garage.height=(x,z,ref)=>{
+    const dx=x-origin.x,dz=z-origin.z,u=c*dx-s*dz,v=s*dx+c*dz;
+    if(ref!=null&&u>=26&&u<48&&v>=33&&v<=57){
+      for(const [[a,h,b],[l,k,m],[p,q,r]] of triangles){
+        const det=(l-a)*(r-b)-(m-b)*(p-a);
+        const f=((u-a)*(r-b)-(v-b)*(p-a))/det,g=((l-a)*(v-b)-(m-b)*(u-a))/det;
+        if(f< -1e-7||g< -1e-7||f+g>1.0000001)continue;
+        const y=base+h+f*(k-h)+g*(q-h);
+        if(y<=ref+.5)return y;
+      }
+    }
+    return floor(x,z,ref);
+  };
+  return garage;
+}
+
+function thorndonGeometry(triangles){
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(triangles.flat(2),3));
+  geo.computeVertexNormals();
+  return geo;
+}
+function thorndonBed(mesh){
+  const {parts,triangles}=thorndonLayout();
+  for(const p of parts.filter(p=>p.kind==='floor')){
+    const pt=(a,b)=>[p.x+a*p.w/2,p.y+p.h/2,p.z+b*p.d/2];
+    const a=pt(-1,-1),b=pt(-1,1),c=pt(1,1),d=pt(1,-1);
+    triangles.push([a,b,c],[a,c,d]);
+  }
+  const geo=thorndonGeometry(triangles),bed=wellingtonLotBed(mesh,[geo]);
+  geo.dispose();
+  return bed;
+}
+function thorndonGarage(add,box){
+  const {parts,edges,triangles}=thorndonLayout();
+  for(const p of parts)if(p.kind!=='car')box(p.x,p.y,p.z,p.w,p.h,p.d,p.color);
+  add(thorndonGeometry(triangles),0x6e7072);
+  // Painted arrows stop before the tangent so they remain on the slab.
+  for(const [x,y,z] of [[19,0,51.5],[19,THORNDON_LOWER,38.5],[19,THORNDON_LOWER,71]]){
+    box(x,y+.038,z,3,.012,.2,0xfff2bf);
+    for(const side of [-1,1])add(new T.BoxGeometry(1.4,.012,.22).rotateY(side*.59),
+      0xfff2bf,x+1,y+.038,z+side*.38);
+  }
+  for(const [y,z] of [[0,53],[THORNDON_LOWER,37],[THORNDON_LOWER,72.5]]){
+    box(25.8,y+3.25,z,.23,.87,7,0x194458);
+    for(const side of [-1,1])box(25.8,y+1.6,z+side*3.35,.27,3.2,.19,0xe2ae3b);
+  }
+  const faces=[];
+  for(const [[x,y,z],[u,v,w]] of edges){
+    const length=Math.hypot(u-x,w-z);
+    const a=[x,y,z],b=[u,v,w],d=[x,-5.2,z],e=[u,-5.2,w];
+    faces.push([a,b,d],[b,e,d]);
+    add(new T.BoxGeometry(length+.04,1,.28).rotateZ(Math.atan2(v-y,length)).rotateY(Math.atan2(z-w,u-x)),
+      0xd6d2bf,(x+u)/2,(y+v)/2+.48,(z+w)/2);
+  }
+  for(let i=0;i<edges.length;i+=4){
+    const [[a,b],[c,d]]=edges.slice(i,i+2);
+    const mid=(p,q)=>p.map((v,j)=>(v+q[j])/2+(j===1?.04:0));
+    const [x,y,z]=mid(a,c),[u,v,w]=mid(b,d);
+    const length=Math.hypot(u-x,w-z);
+    add(new T.BoxGeometry(length,.018,.12).rotateZ(Math.atan2(v-y,length)).rotateY(Math.atan2(z-w,u-x)),
+      0xffda67,(x+u)/2,(y+v)/2,(z+w)/2);
+  }
+  add(thorndonGeometry(faces),0xa4a095);
 }
 function wellingtonThorndonStore(add,box){
   const ivory=0xe1d6bf,red=0xb21f28,glass=0x344651,roof=0xeeeae1,brick=0xa54c33,trim=0xf3d39c;
   const outline=[[-42,-18],[22,-20],[39,14],[17,24],[0,37],[-42,37]];
-  wellingtonFootprint(add,outline,-5,8.7,ivory);
+  wellingtonFootprint(add,outline,-.35,8.7,ivory);
   wellingtonFootprint(add,outline,8.7,9.1,roof);
   box(-27,3,-31,29,12,27,ivory);
   for(const [x,z,w,d] of [[-27,-32,26,23],[-14,12,43,28],[12,-12,16,9]])
@@ -7419,7 +7551,7 @@ function wellingtonThorndonStore(add,box){
   function part(x,y,z,w,h,d,col,geo=new T.BoxGeometry(w,h,d)){
     add(geo.rotateY(a),col,13+c*x+s*z,y,29-s*x+c*z);
   }
-  part(0,7,0,15,21,25,brick);
+  part(0,8.6,0,15,17.8,25,brick);
   for(const y of [5,9,13.1,17.5,18])part(0,y,0,15.8,.36,25.8,trim);
   for(const side of [-1,1]){
     for(let i=-3;i<=3;i++)part(i*2.44,11,side*12.56,.34,13.4,.4,trim);
@@ -7441,12 +7573,7 @@ function wellingtonThorndonStore(add,box){
   part(0,18.9,5,3,2,3,glass);
   part(0,20,5,4,.34,4,0x433632);
   part(0,20.9,5,.2,2,.2,glass);
-  // Curved parking retaining wall, open towards the west aisle.
-  for(let i=-13;i<=13;i++){
-    const t=i*.18;
-    for(const [r,y,h,w,col] of [[11,-1.92,5,.48,ivory],[8,-2.55,5,5.7,0x858280],[5,-2,5,.35,ivory]])
-      add(new T.BoxGeometry(w,h,r*.202+.3).rotateY(-t),col,38.6+r*Math.cos(t),y,45.4+r*Math.sin(t));
-  }
+  thorndonGarage(add,box);
 }
 
 function wellingtonThorndonPool(add,box){
@@ -8065,11 +8192,15 @@ const WELLINGTON_SHOPS=[
     model:wellingtonSacredHeartSchool},
   {n:"St Mary's College Wellington",x:-44,z:-1196,datumY:31.9,model:wellingtonStMarysCollege,
     blocks:[[-44,-1196],[-81,-1198],[-42,-1232],[-23,-1212],[-85,-1263],[-102,-1229]]},
-  {n:'New World Thorndon',x:156,z:-1379,datumY:18.35,model:wellingtonThorndonStore,
+  {n:'New World Thorndon',x:156,z:-1379,yaw:0,parkingContact:thorndonContact,datumY:18.35,model:wellingtonThorndonStore,
     blocks:[[156,-1379],[169,-1350],[166,-1340],[186,-1349],[128,-1419],[118,-1303]],
-    lot:{name:'Thorndon supermarket parking',paint:thorndonParking,cars:thorndonCars,
-      clear:(x,z)=>x>=-43&&x<=29&&z>=40&&z<=93},
-    signs:[{text:'NEW WORLD',x:-21,y:7.5,z:37.69,w:16,h:2.5,ink:0xd72525,paint:0xf7eee2},
+    lot:{name:'Thorndon supermarket parking',flat:true,bed:thorndonBed,paint:thorndonParking,cars:thorndonCars,
+      clear:(x,z)=>x>=-48&&x<=48&&z>=32&&z<=93},
+    signs:[{text:'P   DOWN TO B1',x:25.66,y:3.25,z:53,w:6,h:.76,yaw:-Math.PI/2},
+      {text:'UP TO STORE',x:25.66,y:-1.3,z:37,w:6,h:.76,yaw:-Math.PI/2},
+      {text:'EXIT   →',x:25.66,y:-1.3,z:72.5,w:5,h:.76,yaw:-Math.PI/2},
+      {text:'P   B1',x:25.94,y:-1.3,z:72.5,w:4,h:.76,yaw:Math.PI/2},
+      {text:'NEW WORLD',x:-21,y:7.5,z:37.69,w:16,h:2.5,ink:0xd72525,paint:0xf7eee2},
       {text:'NEW WORLD',x:-43.31,y:7.8,z:42,w:4.8,h:1,yaw:-Math.PI/2,paint:0xb51029}]},
   {n:'Thorndon Pool',x:266,z:-1337,yaw:24.7,datumY:12.2,model:wellingtonThorndonPool,
     blocks:[[257,-1353],[269,-1358]]},
@@ -8724,7 +8855,7 @@ function wellingtonLotBed(store,parts){
   };
 }
 
-function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear){
+function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear,makeBed=wellingtonLotBed){
   const paving=[];
   const c=Math.cos(store.rotation.y),s=Math.sin(store.rotation.y);
   const origin=store.position,heights=new Map(),parts=[];
@@ -8790,7 +8921,7 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear){
   }
   paint(strip);
   if(lotBeds){
-    const bed=wellingtonLotBed(store,paving);
+    const bed=makeBed(store,paving);
     if(clear)bed.clearTree=(x,z)=>{
       const dx=x-origin.x,dz=z-origin.z;
       return Math.abs(dx)<160&&Math.abs(dz)<160&&clear(c*dx-s*dz,s*dx+c*dz);
@@ -8997,7 +9128,8 @@ function buildWellingtonLandmarks(options){
     }
     if(landmark.lot){
       const {name,paint}=landmark.lot;
-      wellingtonGradedLot(mesh,options.yardSurface??options.terrain??(()=>terrain),name,paint,options.lotBeds,landmark.lot.clear);
+      const sample=landmark.lot.flat?()=>terrain+.004:options.yardSurface??options.terrain??(()=>terrain);
+      wellingtonGradedLot(mesh,sample,name,paint,options.lotBeds,landmark.lot.clear,landmark.lot.bed);
       landmark.lot.furnish?.(mesh);
     }
     if(landmark.model===wellingtonBMW||landmark.showroom){

@@ -4,6 +4,14 @@
 
 The local model previews use level ground and omit traffic. The lower right view exposes the lower garage level. Placement follows the supplied satellite view, Esri World Imagery at zoom 19 (columns 516682–516686, rows 328247–328251), the Wellington building centres and the project DEM.
 
-* New World — [Molesworth frontage](https://cloudfront-ap-southeast-2.images.arcpublishing.com/nzme/TUHB7J7YC5BXJIARTPY5GG4DLY.JPG), [shop entrance and brewery tower](https://static.givealittle.co.nz/assets/hero/b77580c8-3635-42ca-b398-ab4100be8f78-800), [Heritage NZ record](https://www.heritage.org.nz/list-details/4426/4426). The brick tower follows Murphy Street. The curved car park wall is scenery only. The loading wing and roof plant are simplified.
+* New World — [Molesworth frontage](https://cloudfront-ap-southeast-2.images.arcpublishing.com/nzme/TUHB7J7YC5BXJIARTPY5GG4DLY.JPG), [shop entrance and brewery tower](https://static.givealittle.co.nz/assets/hero/b77580c8-3635-42ca-b398-ab4100be8f78-800), [Heritage NZ record](https://www.heritage.org.nz/list-details/4426/4426). The brick tower follows Murphy Street. See the two-level driving layout below. The loading wing and roof plant are simplified.
 * Thorndon Pool — [deck photograph](https://4.bp.blogspot.com/_-SCRhq2IiG8/S91I_ssGumI/AAAAAAAADvo/jDL2mcppNpA/s1600/ThorndonSummerPool.JPG) and [pool dimensions](https://www.thorndon.org.nz/future-of-our-summer-pool/). The long axis follows the aerial outline. The changing bays and seating are schematic.
 * High Commission of India — [project](https://www.mckeefehl.co.nz/our-projects/74-pipitea-street/), [Pipitea entrance](https://upload.wikimedia.org/wikipedia/commons/8/86/High_Commission_of_India_in_Wellington.jpg), [garage elevation](https://www.thermosash.co.nz/media/c1vnhgor/high-commission-of-india-wlg-002.jpg?anchor=center&height=990&mode=crop&rnd=133052857035870000&width=1600), [courtyard](https://www.hciwellington.gov.in/content/1636351012_245928842_4545352645532589_3923597742825005987_n.jpg). The louvres use repeated straight fins. Heights, hidden wall finishes and rooftop setbacks are approximate.
+
+## New World parking
+
+![Upper entrance, turn and basement aisle views](thorndon-garage.png)
+
+A [parking listing at 150 Molesworth](https://www.sharedspace.co.nz/listings/detail/car-park-space/wellington/15505/underground-covered-car-park-%2485/week) confirms covered underground parking. The B1 layout, signage and two-way circulation are game design estimates. The model uses the aerial bend and adjoining game road elevations. It does not establish real-world access rules.
+
+Enter from Molesworth on the upper level, follow the aisle east and take the marked bend to B1. Drive west past the ramp, use the west cross aisle and take the east exit along the central aisle. Both the upper and lower aisles allow a return trip. In local coordinates the portals are at (-48.2,53) and (35,72.5). The 6.5 m wide ramp descends 4.55 m over two tangents and an 8 m radius semicircle. Surface and wheel contact share the same triangles.

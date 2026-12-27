@@ -42,3 +42,62 @@ test('Pipitea and Little Pipitea stay clear of the mission and supermarket parki
   const lot=sites.find(s=>s.n===store.name).lot;
   for(const [,,x,z] of lot.cars())assert.ok(lot.clear(x,z));
 });
+
+const supermarket=sites.find(s=>s.n===names[0]);
+const base=supermarket.datumY,origin={x:105555,z:-23205},yaw=.47;
+const garage=supermarket.parkingContact(origin,yaw,base);
+function point(x,z){
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  return [origin.x+c*x+s*z,origin.z+c*z-s*x];
+}
+const height=(x,z,ref)=>garage.height(...point(x,z),ref);
+test('Thorndon two levels stay distinct from street to street and camera clears ceiling',()=>{
+  for(let x=-47;x<26;x++)assert.equal(height(x,53,base),base);
+  for(let x=-33;x<=35;x++)assert.ok(Math.abs(height(x,72.5,13.8)-13.8)<1e-6);
+  assert.equal(height(0,72.5,base),base);
+  const [x,z]=point(0,72.5);
+  assert.ok(garage.cameraDistance({x,z,y:15},{x:0,y:6,z:0},6,.2)<3);
+});
+
+test('Both directions on Thorndon bend keep wheel contact on visible triangles and clear the rails',()=>{
+  const store=root.getObjectByName(names[0]);
+  for(const direction of [1,-1]){
+    let ref=direction===1?base:13.8;
+    for(let i=0;i<=480;i++){
+      const t=(direction===1?i:480-i)/480*(24+8*Math.PI)-12;
+      const a=Math.max(0,Math.min(Math.PI,t/8)),dx=Math.cos(a),dz=-Math.sin(a);
+      const x=36+8*Math.sin(a)+Math.min(t,0)-Math.max(0,t-8*Math.PI),z=45+8*Math.cos(a);
+      const y=height(x,z,ref);
+      assert.ok(Math.abs(y-ref)<.03,[x,z,y,ref].join());
+      ref=y;
+      for(const f of [-1.4,1.4])for(const r of [-.85,.85]){
+        const u=x+dx*f-dz*r,v=z+dz*f+dx*r;
+        const wheel=height(u,v,y);
+        assert.ok(Math.abs(wheel-y)<.34);
+        if(i%12===0){
+          const p=store.localToWorld(new T.Vector3(u,wheel-base+.4,v));
+          const hit=new T.Raycaster(p,new T.Vector3(0,-1,0)).intersectObject(store,false)[0];
+          assert.ok(Math.abs(hit?.distance-.4)<.002,[u,v,wheel,hit?.distance].join());
+        }
+      }
+      const [px,pz]=point(x,z);
+      for(const o of garage.obstacles){
+        const {rail:h}=o;
+        if(o.y>y+1.6||o.y+h.height<y-.75)continue;
+        const u=px-o.x,v=pz-o.z;
+        const k=Math.max(-1,Math.min(1,(u*h.x+v*h.z)/(h.x*h.x+h.z*h.z)));
+        assert.ok(Math.hypot(u-h.x*k,v-h.z*k)>1.3+o.r);
+      }
+    }
+    assert.ok(Math.abs(ref-(direction===1?13.8:base))<.001);
+  }
+});
+
+test('Thorndon garage excavates the lower aisle and ramp without dropping the upper entry',()=>{
+  const bed=supermarket.lot.bed(root.getObjectByName(names[0]));
+  for(const [x,z,y] of [[0,72.5,13.8],[44,45,base-2.275],[-46,53,base]]){
+    const pos=[0,19,0,0,19,1,1,19,0];
+    const cut=bed(156+x-.25,-1379+z-.25,2,pos,[0,1,2]);
+    assert.ok(cut[1]<y&&cut[1]>y-.3);
+  }
+});
