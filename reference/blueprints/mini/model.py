@@ -147,7 +147,7 @@ def build(code, profile, parts):
     # Cross sections at the front axle, inner valley, and lamp crest.
     # The inboard fold intersects the grille above its chrome rim.
     sy,sz = choose((.853,.451),(.78,.307),(.797,.34))
-    pitch,sweep = choose((.81,.437),(.724,.66),(.793,.713))
+    pitch,sweep = choose((.814,.465),(.724,.66),(.793,.713))
     peak = choose(.914,.898,.921)
     low = choose(.864,.856,.881)
     ridge_x = choose(.684,.69,.688)
@@ -161,8 +161,8 @@ def build(code, profile, parts):
     # The R53 lamp recess begins above the bumper. The skirt under the
     # lamp slopes down to the separate lower grille parting line.
     seat_y = .552 if first else edge_y
-    turn = choose(.62,.89,1.01)
-    origin_z = foot[2]-choose(-.004,.032,.022)
+    turn = choose(.54,.89,1.01)
+    origin_z = foot[2]-choose(-.003,.032,.022)
     def seat(x,y):
         d = pitch*(y-seat_y)+sweep*(min(x,bend)-flat)+turn*max(0,x-bend)
         return x,y,origin_z-d
@@ -299,12 +299,12 @@ def build(code, profile, parts):
     deck = profile['roofline'][3][1]
     upper = {p for g,t in faces if g=='roof' for p in t if p[0]>0}
     remap = {}
-    for i,(new_z,drop) in enumerate([(choose(.306,.295,.285),.012),
+    for i,(new_z,drop) in enumerate([(choose(.341,.295,.285),.012),
                                      (profile['roofline'][3][0],0),
                                      (choose(-1.106,-1.102,-1.153),.01)]):
         z = profile['roofline'][i+2][0]
         old = next(p for p in upper if p[2]==z)
-        x = choose(.367,.42,.453) - (.025 if i==1 else 0)
+        x = choose(.324,.42,.453) - (.025 if i==1 else 0)
         point = (x,deck-drop,new_z)
         remap[old],remap[flip(old)] = point,flip(point)
         profile['roofline'][i+2] = [new_z,round(deck-drop,3)]
@@ -464,9 +464,9 @@ def build(code, profile, parts):
     # The short wing follows the contrasting roof. The root overlaps the
     # header, leaving the whole roof and backlight intact when removed.
     za,ya = profile['roofline'][-2]
-    span,chord = choose((.51,.192),(.575,.225),(.616,.237))
+    span,chord = choose((.505,.172),(.575,.225),(.616,.237))
     if first:
-        ya -= .025
+        ya -= .038
     tip = ya+choose(.041,.061,.07)
     points = [(span,ya-.023,za+.051),(span,ya+.017,za+.051),
               (span-.041,tip,za-chord),(span-.041,tip-.025,za-chord)]
@@ -538,12 +538,12 @@ def build(code, profile, parts):
                 w -= max(0,z-1.443)*choose(.095,.116,.075)
         if y>1.20 and tag in ('glass','roof','frame','hardtop'):
             if first and w>.55:
-                w -= .04
-                y -= .031
+                w -= .054 if w>.62 else .046
+                y -= .025
             if w==0 and z>.4:
-                y=choose(1.296,1.321,1.322)
+                y=choose(1.315,1.321,1.322)
             if w==0 and z< -1.17:
-                y=choose(1.323,1.322,1.327)
+                y=choose(1.315,1.322,1.327)
         return (math.copysign(w,x),y,z)
 
     faces = [(tag,tuple(sculpt(tag,p) for p in t)) for tag,t in faces]
@@ -824,12 +824,12 @@ def build(code, profile, parts):
         assert poly.area>1e-10,(code,tag,poly.index,faces[poly.index])
         result.setdefault(tag,[]).extend(poly.vertices)
     if first:
-        profile["sideGlass"][1:3] = [[.314,1.304],[-1.19,1.31]]
-        profile["cabin"][1][1] -= .04
-        profile["cabin"][1][4] = .55
-        profile["cabin"][1][5] -= .031
+        profile["sideGlass"][1:3] = [[.314,1.31],[-1.19,1.316]]
+        profile["cabin"][1][1] = .553
+        profile["cabin"][1][4] = .536
+        profile["cabin"][1][5] -= .025
         for i in (1,-2):
-            profile["roofline"][i][1] = round(profile["roofline"][i][1]-.031,3)
+            profile["roofline"][i][1] = round(profile["roofline"][i][1]-.025,3)
     record = {key:profile[key] for key in ('sill','body','cabin','roofline','sideGlass')}
     record['mesh'] = result
     print(code,len(polys),Counter(groups))

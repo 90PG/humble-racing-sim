@@ -2207,9 +2207,18 @@ test('R53 follows the outer BMW lens seam in plan and tucks the roof under the s
   const mesh=CAR_SHAPES.r53.mesh;
   const vertex=i=>mesh.xyz.slice(3*i,3*i+3);
   const span=part=>Math.max(...mesh[part].map(i=>Math.abs(vertex(i)[0])));
-  assert.ok(Math.abs(span('roof')-565)<10);
-  assert.ok(Math.abs(span('hardtop')-590)<10);
+  assert.ok(Math.abs(span('roof')-555)<10);
+  assert.ok(Math.abs(span('hardtop')-570)<10);
   for(const sign of [-1,1]){
+    // MINI owner’s manual, printed p. 141. Sample the projected roof across the car.
+    for(const [u,height] of [[0,1416],[300,1410],[450,1385],[520,1360]]){
+      let top=-Infinity;
+      for(const [i,index] of mesh.roof.entries()){
+        const [x,y]=vertex(index),[b,c]=vertex(mesh.roof[i%3===2?i-2:i+1]);
+        if((x>u*sign)!==(b>u*sign))top=Math.max(top,y+(c-y)*(u*sign-x)/(b-x));
+      }
+      assert.ok(Math.abs(top-height)<15,'R53 roof at x='+u*sign+' mm');
+    }
     // Rear and front limits of the outer oval, not the inner reflector.
     for(const [u,rear,front] of [[520,1580,1705],[540,1555,1720],[580,1525,1730],
         [620,1510,1725],[660,1510,1715],[700,1515,1685],[740,1555,1640]]){
@@ -2511,7 +2520,7 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     // R53 combines the 2003 end views with BMW's side and plan outlines.
     // R56 rear corners use the outer lens seam, excluding the hatch cut.
     r53:     [[[610,540,730,1645,1730],[665,510,750,1580,1700],[765,515,710,1520,1620]],
-              [[620,580,720,1595,1680],[700,580,730,1570,1655],[795,605,710,1545,1640]]],
+              [[650,555,700,1600,1675],[700,555,705,1580,1660],[795,580,700,1565,1630]]],
     r56:     [[[640,535,705,1615,1730],[730,505,750,1510,1685],[808,545,710,1495,1605]],
               [[700,550,740,1557,1638],[795,569,731,1526,1621],[878,590,708,1505,1591]]],
     f56:     [[[665,530,730,1640,1800],[730,510,765,1555,1760],[839,560,720,1510,1640]],

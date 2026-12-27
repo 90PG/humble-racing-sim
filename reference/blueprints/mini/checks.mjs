@@ -37,7 +37,7 @@ function outline(mesh,part){
   return [...edges.values()];
 }
 
-async function render({object,views,cooper,head,tail,offset}){
+async function render({object,views,sport,cooper,head,tail,offset}){
   const T=window.THREE;
   // Front, rear and plan crops need not be centred in their files. Check
   // the drawing alone before laying the assembly over it, never move it.
@@ -85,7 +85,7 @@ async function render({object,views,cooper,head,tail,offset}){
     ctx.scale(2,2);
     return ctx;
   };
-  const model=layer(),drawing=layer(),alt=layer(),lamps=layer();
+  const model=layer(),drawing=layer(),sportLayer=layer(),alt=layer(),lamps=layer();
   const cells=[[0,0,450,330],[0,372,450,330],[450,0,770,330],[450,330,770,414]];
   for(const [i,[left,top,w,h]] of cells.entries()){
     const span=i<2?2.32:4.32,scale=w/span;
@@ -125,10 +125,12 @@ async function render({object,views,cooper,head,tail,offset}){
       ctx.restore();
     }
     await plate(drawing,views[i]);
-    if(cooper.length)await plate(alt,cooper[i-2]??views[i]);
+    if(sport.length)await plate(sportLayer,sport[i]);
+    if(cooper.length)await plate(alt,cooper[i-2]??sport[i]??views[i]);
   }
   renderer.dispose();
   const layers={assembly:model,drawing,lamps};
+  if(sport.length)layers.sport=sportLayer;
   if(cooper.length)layers.cooper=alt;
   return Object.fromEntries(Object.entries(layers).map(([name,ctx])=>[name,ctx.canvas.toDataURL().split(',')[1]]));
 }
@@ -140,7 +142,7 @@ const browser=await chromium.launch({
 try{
   const page=await browser.newPage();
   await page.addScriptTag({content:three});
-  for(const [id,{views,cooper}] of Object.entries(calibration)){
+  for(const [id,{views,cooper,sport=[]}] of Object.entries(calibration)){
     const {mesh,body}=CAR_SHAPES[id];
     const {shell,wheelsGroup,factoryWing}=makeCar(id,true).models[id];
     const count=node=>(node.geometry.index??node.geometry.attributes.position).count/3;
@@ -156,7 +158,7 @@ try{
       'data:image/png;base64,'+read('../MINI-'+id.toUpperCase()+'-Cooper-S/'+name+'.png','base64'),...args
     ];
     const layers=await page.evaluate(render,{
-      object:scene.toJSON(),views:views.map(source),cooper:cooper.map(source),
+      object:scene.toJSON(),views:views.map(source),sport:sport.map(source),cooper:cooper.map(source),
       offset:(body[0][0]+body.at(-1)[0])/2,head:outline(mesh,'head'),tail:outline(mesh,'tail')
     });
     for(const [key,value] of Object.entries(layers)){

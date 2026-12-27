@@ -75,6 +75,7 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
       <button class="cut" id="max">模型</button><output id="readout" for="opacity"></output>
     </div>
     <div class="control">
+      <label id="r53Source">底图 <select id="drawingSet"><option value="drawing">原厂尺寸图</option><option value="sport">原 S 版四视图</option><option value="cooper">2003 年线稿</option></select></label>
       <label id="other"><input type="checkbox" id="alt">切换 S 版线稿</label>
       <label><input type="checkbox" id="trace" checked>灯罩边界</label>
     </div>
@@ -97,7 +98,7 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
 <script>
 const el=id=>document.getElementById(id);
 const info={
- r53:[2004,'3655 × 1688 × 1428',2467,798,'#b71c28','正后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。','侧视、俯视已切回早期低分辨率线稿，细线约合 13–14 毫米。'],
+ r53:[2004,'3655 × 1688 × 1416',2467,798,'#b71c28','原厂手册三门共用示意图用于核对车顶和灯罩，俯视用 BMW R53 Cooper S 图纸。包围和排气请看原 S 版四视图。','侧视、俯视已切回早期低分辨率线稿，细线约合 13–14 毫米。'],
  r56:[2010,'3714 × 1683 × 1407',2467,800,'#1476b7','采用改款前的三门 Cooper S 原厂四视图，车尾按灯罩与漆面的交界取线。'],
  f56:[2014,'3850 × 1727 × 1414',2495,798,'#b56808','正后视用 Cooper S 线稿，侧视和俯视用 BMW 同代三门图。S 版的前后杠伸出量不同。','侧视已切换为 Cooper S。俯视仍用 BMW 三门图，原预览的俯视宽长比有偏差。']
 };
@@ -128,9 +129,10 @@ function refresh(){
  el('code').textContent=id.toUpperCase();
  el('meta').textContent=year+'  ·  '+size+' mm  ·  轴距 '+wheelbase+' mm  ·  '+faces+' 面';
  pressed('[data-id]','id',id);pressed('[data-view]','view',mode);
- const alternate=other&&el('alt').checked;
+ const layer=id==='r53'?el('drawingSet').value:other&&el('alt').checked?'cooper':'drawing';
+ el('r53Source').hidden=id!=='r53';
  const frame=frames[mode];
- el('other').hidden=!other||['front','rear'].includes(mode);
+ el('other').hidden=id==='r53'||!other||['front','rear'].includes(mode);
  el('sheet').hidden=el('controls').hidden=!frame;
  el('open').hidden=!!frame;
  if(frame){
@@ -139,17 +141,18 @@ function refresh(){
    el('sheet').style.maxWidth=mode==='all'?'100%':(w/h*79)+'vh';
    el('stack').style.width=1220/w*100+'%';
    el('stack').style.transform='translate('+(-x/1220*100)+'%,'+(-y/744*100)+'%)';
-   el('drawing').src=file(alternate?'cooper':'drawing');
+   el('drawing').src=file(layer);
    el('model').src=file('assembly');
    el('lamps').src=file('lamps');
    opacity();
  }else{
    el('single').src=el('open').href=file(mode);
  }
- el('caption').textContent=notes[mode]||(alternate?other:note);
+ el('caption').textContent=notes[mode]||(layer==='sport'?'正后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。':layer==='cooper'?other:note);
  el('roofDetail').hidden=id!=='r53';
  el('original').href=file('first-review');
- el('compare').href=file(alternate?'cooper-s':'comparison');
+ el('compare').href=file(layer==='sport'?'sport-overlay':layer==='cooper'?'cooper-s':'comparison');
+ el('compare').textContent=layer==='sport'?'原 S 版四视叠图':'四视返修前后';
  el('stock').href=file('assembly');
  el('blend').href=root()+'docs/'+id.toUpperCase()+'.blend';
 }
@@ -161,7 +164,7 @@ function select(){
 for(const b of document.querySelectorAll('[data-id]'))b.onclick=()=>location.hash=b.dataset.id;
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{mode=b.dataset.view;refresh()};
 el('opacity').oninput=el('trace').onchange=opacity;
-el('alt').onchange=refresh;
+el('drawingSet').onchange=el('alt').onchange=refresh;
 el('min').onclick=()=>{el('opacity').value=0;opacity()};
 el('max').onclick=()=>{el('opacity').value=100;opacity()};
 window.addEventListener('hashchange',select);
