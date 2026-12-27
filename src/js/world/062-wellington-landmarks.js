@@ -656,8 +656,8 @@ function wellingtonGarageLayout(){
   return parts;
 }
 
-function wellingtonGarageContact(origin,yaw,base){
-  const c=Math.cos(yaw),s=Math.sin(yaw),parts=wellingtonGarageLayout();
+function wellingtonGarageContact(origin,yaw,base,parts=wellingtonGarageLayout(),first=5.6){
+  const c=Math.cos(yaw),s=Math.sin(yaw);
   const floors=parts.filter(p=>p.kind==='floor'),obstacles=[];
   const near=(x,z,pad=0)=>Math.abs(x-origin.x)<145+pad&&Math.abs(z-origin.z)<145+pad;
   const ray=new T.Ray(),bounds=new T.Box3(),hit=new T.Vector3();
@@ -670,7 +670,7 @@ function wellingtonGarageContact(origin,yaw,base){
       r:Math.min(w,d)/2,label:'WLG',rail:{x:c*dx+s*dz,y:0,z:c*dz-s*dx,height:h>2?h-.85:h}});
   }
   function height(x,z,ref){
-    if(ref==null||ref<base+5.1||!near(x,z))return -Infinity;
+    if(ref==null||ref<base+first-.5||!near(x,z))return -Infinity;
     const dx=x-origin.x,dz=z-origin.z,u=c*dx-s*dz,v=s*dx+c*dz;
     let best=-Infinity;
     for(const p of floors){
@@ -1735,7 +1735,7 @@ function wellingtonNewWorldLot(strip){
   for(let v=-29;v<5;v+=.95)mark(18,20.5,v,v+.44);
 }
 
-function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,ink=0xfff1ce,yaw=0,pitch=0}){
+function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,ink=0xfff1ce,yaw=0,pitch=0,roll=0}){
   const mat=asset('mat:courtenay:'+text+':'+w+':'+h+':'+paint+':'+ink,()=>{
     const canvas=document.createElement('canvas');
     canvas.width=1024;canvas.height=Math.round(1024*h/w);
@@ -1753,7 +1753,7 @@ function wellingtonShopSign(mesh,{text,x,y,z,w,h=.78,paint,ink=0xfff1ce,yaw=0,pi
     return new T.MeshBasicMaterial({map,alphaTest:paint==null?.4:0});
   });
   const sign=new T.Mesh(asset('geo:courtenay:'+w+':'+h,()=>new T.PlaneGeometry(w,h)),mat);
-  sign.position.set(x,y,z);sign.rotation.set(pitch,yaw,0,"YXZ");
+  sign.position.set(x,y,z);sign.rotation.set(pitch,yaw,roll,"YXZ");
   mesh.add(sign);
 }
 
@@ -2682,6 +2682,33 @@ function wellingtonTerraceDealer(spec){
 // the car park and Hutt Road. The city pack estimates the shell at 9 m.
 // Local +Z faces the Willis Street approach. The two walls follow the
 // diverging quays independently, leaving a short south-facing elevation.
+// Local cross sections at the two inner kerbs, narrowing to the crossing.
+// Clip each course to the same terrain triangles as the adjacent pavement.
+function wellingtonBankPaving(strip){
+  const sections=[
+    [-62,-32.8,31.9],[-53.8,-29.5,28.65],[-47.2,-27,26.35],
+    [-34.5,-20,21.4],[-30.9,-18.35,21.55],[-18.5,-14.25,17.27],
+    [-15.8,-13.62,16.22],[0,-7.13,10.07],[1.51,-6.53,9.47],[2.8,-6,8.98],
+    [12.8,-1.98,4.73],[14.5,-1.26,3.7],[16.3,-.55,2.38],
+    [16.92,-.19,1.91],[17.28,.22,1.5],[17.46,.68,1.07]
+  ];
+  for(let i=1;i<sections.length;i++){
+    const [z,l,r]=sections[i-1],[end,L,R]=sections[i];
+    const edge=(a,b,v)=>a+(b-a)*(v-z)/(end-z);
+    function course(a,b,c,d,color=0xa28d80){
+      strip(0,1,z,end,color,0,(u,v)=>[edge(u?b:a,u?d:c,v),v]);
+    }
+    const kerb=0x87888a,w=Math.min(.46,(r-l)/2),W=Math.min(.46,(R-L)/2);
+    course(l,l+w,L,L+W,kerb);
+    course(r-w,r,R-W,R,kerb);
+    if(end<=0){
+      course(l+w,-1.6+.392*z,L+W,-1.6+.392*end);
+      course(1.6-.38*z,r-w,1.6-.38*end,R-W);
+    }else course(l+w,r-w,L+W,R-W);
+  }
+  strip(-.62,1.77,13.74,14.64,0xdabc84,.016);
+}
+
 function wellingtonOldBank(add,box){
   const stone=0xd0b993,cream=0xefe1c8,shade=0xab916f,glass=0x293b4a,iron=0x263343;
   // LINZ / Wellington City Council 2025 orthophoto BQ31_1000_2035
@@ -2769,8 +2796,6 @@ function wellingtonOldBank(add,box){
   add(new T.CircleGeometry(2.45,20,0,Math.PI).scale(1,.45,1),stone,0,19.92,.24);
   add(new T.TorusGeometry(2.45,.13,6,20,Math.PI).scale(1,.45,1),cream,0,19.92,.31);
   box(0,22,-1,.085,5,.085,iron);
-  // Taper the brick apron before the pedestrian crossings.
-  wellingtonFootprint(add,[[-7.8,-3],[-1.9,12.6],[-1.12,13.1],[1.25,13.1],[2.1,12.5],[8.1,-3]],-1,.055,0x886e61);
   for(const x of [-2.17,2.17]){
     box(x,1.98,.14,.24,3.94,.3,cream);
     for(const y of [1,1.5,1.99,3.35,3.65,5.8])box(x,y,.22,.39,.1,.32,shade);
@@ -2955,6 +2980,234 @@ function wellingtonWillisGlass(add,box){
   box(-10.7,3.49,2.34,21.5,.14,.11,frame);
 }
 
+// Willeston Street frontage, +X towards Jervois Quay. Roof outlines from
+// LINZ / WCC Wellington 2025 BQ31_1000_2036 (CC BY 4.0), local UTM 60S.
+function wellingtonVictoriaBays(){
+  const bays=[];
+  for(let i=0;i<=5;i++){
+    for(const z of [5,7.8,10.6,13.4,16.2,19,21.8])bays.push([-28,z,i*2.8,90]);
+    for(const z of [-5,-7.8,-10.6,-13.4,-16.2,-19,-21.8])bays.push([-1.6,z,i*2.8+1.4,-90]);
+  }
+  return bays;
+}
+function wellingtonVictoriaCars(){
+  const cars=[],types=['fit14','hybrid12','gti7','crv','cl7','f56'];
+  function park(x,z,y,a){
+    const i=cars.length;
+    cars.push([types[(i*5+Math.floor(i/7))%6],(i*29%53)/53,x,z,a,false,y]);
+  }
+  for(const [i,bay] of wellingtonVictoriaBays().entries()){
+    // Keep the roof space next to the turning area available.
+    if(bay[2]>15&&bay[1]===-19)continue;
+    if([0,2,5].includes(i%7)||i%7===6&&i%3===0)park(...bay);
+  }
+  for(let i=0;i<9;i++)park(7.8+i*1.32,-8+i*2.22,6.4,-59);
+  for(let i=0;i<6;i++)park(5.45+i*1.36,6+i*2.23,6.4,121);
+  for(const x of [6,9,12])park(x,20,.14,0);
+  return cars;
+}
+
+// Both directions use the same pair of half-level ramps. The north and
+// south turning areas are flat across the full width of the garage.
+function wellingtonVictoriaLayout(){
+  const parts=[],edge=0xe1e3e3,asphalt=0x686d71;
+  function slab(l,r,b,f,y,slope=0){
+    parts.push({kind:'floor',x:(l+r)/2,y:y-.13,z:(b+f)/2,w:r-l,h:.26,d:f-b,slope,color:asphalt});
+  }
+  function wall(x,y,z,w,h,d,color=edge){
+    parts.push({kind:'wall',x,y:y+h/2,z,w,h,d,color,slope:0});
+  }
+  for(let i=0;i<=5;i++){
+    const y=i*2.8;
+    slab(-31.2,1.7,10,25.25,y);
+    slab(-31.2,-15,3,10,y);
+    slab(-15,1.7,-3,10,y+.7,-1.4/13);
+    slab(-15,1.7,-10,-3,y+1.4);
+    slab(-31.2,1.7,-26,-10,y+1.4);
+    if(i<5)slab(-31.2,-15,-10,3,y+2.1,1.4/13);
+    wall(-14.75,y+1.4,-25.88,32.9,1.06,.24);
+    if(i)wall(-14.75,y,25.12,32.9,1.08,.26);
+    else wall(-23,y,25.1,16,1,.25);
+    for(const [x,level] of [[-31.1,y],[1.59,y+1.4]]){
+      wall(x,level,x<0?14.1:-14.5,.22,1.06,x<0?22.2:23);
+      wall(x,y+(x<0?1.4:0),x<0?-18:17.6,.22,1.06,x<0?16:15.2);
+    }
+  }
+  // Continuous barriers beside the inclines, with stops at the two blind ends.
+  wall(-15,0,0,.29,16.5,20);
+  wall(-31.1,0,-3.5,.22,15,13);
+  wall(1.59,0,3.5,.22,16.5,13);
+  wall(-23.1,0,3,16.2,2.5,.24);
+  wall(-23.1,15.4,-10,16.2,1,.24);
+  for(const x of [-30.8,1.24])for(const z of [-24,-12,0,12,24])wall(x,0,z,.43,15.4,.43);
+  for(const x of [-14,-7,.8]){
+    wall(x,0,22.5,.31,.24,5,0xecba26);
+    wall(x,0,24.5,.45,2.54,.45);
+  }
+  for(const [,,x,z,,,y] of wellingtonVictoriaCars()){
+    if(x<2)parts.push({kind:'car',x,y:y+.75,z,w:4.45,h:1.5,d:1.85,slope:0});
+  }
+  return parts;
+}
+
+function wellingtonVictoriaContact(origin,yaw,base){
+  return wellingtonGarageContact(origin,yaw,base,wellingtonVictoriaLayout(),0);
+}
+
+function wellingtonVictoriaParking(add,box){
+  const concrete=0xcacdd0,edge=0xe1e3e3,asphalt=0x686d71,black=0x1e2229;
+  const yellow=0xecba26,red=0xd02935,blue=0x1958ae;
+  function post(x,z,h,r,color){add(new T.CylinderGeometry(r,r,h,10),color,x,h/2,z)}
+  for(const {kind,x,y,z,w,h,d,color,slope} of wellingtonVictoriaLayout()){
+    if(kind==='car')continue;
+    if(!slope)box(x,y,z,w,h,d,color);
+    else{
+      const geo=new T.BoxGeometry(w,h,d),p=geo.attributes.position;
+      for(let j=0;j<p.count;j++)p.setY(j,p.getY(j)+slope*p.getZ(j));
+      geo.computeVertexNormals();
+      add(geo,color,x,y,z);
+    }
+  }
+  for(const [x,z,y] of wellingtonVictoriaBays()){
+    for(const side of [-1,1])box(x,y+.013,z+1.4*side,5.34,.022,.076,edge);
+    box(x+(x< -15?-2.38:2.38),y+.06,z,.18,.12,1.75,yellow);
+  }
+  for(let i=0;i<6;i++){
+    const y=i*2.8;
+    for(const [x,z,h,a] of [[-9.7,3.5,y+.7,.1073],[-20,-3.5,y+2.1,-.1073]]){
+      if(i===5&&x< -15)continue;
+      add(new T.BoxGeometry(.1,.018,13.04).rotateX(a),yellow,x,h+.018,z);
+    }
+    if(i)for(const x of [-23,-8])for(const z of [-17,17])
+      box(x,y+(z<0?1.4:0)-.33,z,2,.09,.18,0xffefbc);
+  }
+  for(const x of [-10.5,-3.6]){
+    box(x,.022,21,.21,.025,3,edge);
+    for(const side of [-1,1])add(new T.BoxGeometry(.2,.03,1.25).rotateY(side*.7),edge,
+      x+side*.36,.025,x<-7?19.84:22.16);
+    box(x,3.15,25.3,6.5,.86,.19,edge);
+  }
+  box(-7,3.15,25.42,1.21,1,.14,red);
+  box(-6.98,8.33,26,.3,6.7,1.17,edge);
+  box(-6.98,6.1,26,.34,2.35,1.22,red);
+  for(const side of [-1,1])box(-6.98+side*.18,6.43,26,.08,.88,.9,blue);
+  // Lower car deck above Tony's, cut back along the waterfront carriageway.
+  const wing=[[2,-24],[27,17],[14,25],[2,25]];
+  wellingtonFootprint(add,wing,-1,.14,asphalt);
+  wellingtonFootprint(add,wing,5.89,6.4,asphalt);
+  for(let i=0;i<4;i++){
+    const [x,z]=wing[i],[u,v]=wing[(i+1)%4],w=Math.hypot(u-x,v-z),a=Math.atan2(z-v,u-x);
+    for(const [y,h,c] of [[6.68,1.32,edge],[5.34,1.42,black],[4.61,.07,yellow]])
+      add(new T.BoxGeometry(w+.1,h,.28).rotateY(a),c,(x+u)/2,y,(z+v)/2);
+  }
+  box(6,2.67,1,8,5.4,16,yellow);
+  box(10,2.25,8.87,12,4.48,.39,black);
+  for(let j=0;j<6;j++){
+    box(5+j*2,1.91,9.11,1.89,3.58,.12,0x394d58);
+    box(5+j*2,2.94,9.19,1.9,.09,.08,black);
+  }
+  box(10,4.06,9.7,12,.41,1.75,yellow);
+  for(let j=0;j<4;j++){
+    box(16.4+j*.85,.18,14,.12,.04,5.3,edge);
+    box(8+j*3.8,5.78,16,1.85,.09,.26,0xfff0bb);
+  }
+  box(8,2.26,9.09,4,4.15,.15,black);
+  for(const x of [2.45,8,13.65])post(x,24.3,6,.27,yellow);
+  for(let i=0;i<6;i++)post(4.45+i*4.25,-19+i*7,6,.26,yellow);
+  for(let i=0;i<3;i++){
+    const x=11.4+i*3.1,z=-5+i*5.09;
+    add(new T.BoxGeometry(6,4,.22).rotateY(-1.024),0x30404a,x,2.1,z);
+  }
+  for(let i=0;i<4;i++)add(new T.TorusGeometry(.38,.145,7,16).rotateX(Math.PI/2),black,11.8,.33+i*.3,13);
+  box(4.01,5.01,25.17,2.86,.08,.13,yellow);
+  box(8,9.38,24.91,11.8,4.15,.28,black);
+  box(8,9.39,25.08,11.52,3.85,.09,0x706482);
+  for(let i=0;i<6;i++)box(3.6+i*1.73,8.05+i*.22,25.14,1.69,.18+i*.32,.05,0xafa3bc);
+  box(11.9,1.96,26.22,1.78,4.42,.36,red);
+  box(11.9,3.34,26.43,1.75,1.69,.12,edge);
+  box(11.9,1.52,26.43,1.31,1.31,.15,blue);
+  for(let j=0;j<10;j++)add(new T.DodecahedronGeometry(.57).scale(1.06,.83,1),0x50673c,3+j*1.1,.5,25.74);
+}
+
+function wellingtonVictoriaWestpac(add,box){
+  const plan=[[-29,-26.6],[-1,-26.6],[.2,-29],[-13.75,-52.4],[-20,-55],[-26,-53.7],[-29,-48.7]];
+  const frame=0x263446,glass=0x315977;
+  wellingtonFootprint(add,plan,-2,38,glass);
+  wellingtonFootprint(add,plan,38,42.5,frame);
+  wellingtonFootprint(add,plan,42.5,42.68,0xbcc1c2);
+  for(let i=0;i<plan.length;i++){
+    const [x,z]=plan[i],[u,v]=plan[(i+1)%plan.length],w=Math.hypot(u-x,v-z);
+    const angle=Math.atan2(z-v,u-x),c=Math.cos(angle),s=Math.sin(angle);
+    function panel(t,y,d,l,h,b,color,roll=0){
+      add(new T.BoxGeometry(l,h,b).rotateZ(roll).rotateY(angle),color,x+t*c+d*s,y,z-t*s+d*c);
+    }
+    const n=Math.ceil(w/1.65);
+    for(let j=0;j<=n;j++)panel(w*j/n,19,.06,.097,38,.17,frame);
+    for(let j=1;j<11;j++)panel(w/2,j*3.76,.05,w,.135,.14,frame);
+    panel(w/2,38.72,.04,w,1.33,.13,0x142538);
+    if(w>17)for(const k of [-1,0,1])panel(w/2+1.68*k,40.94,.19,1.58,2.99,.21,0xe32d40,-k*.31);
+    if(i===2||i===6)panel(w/2,4.1,1,w,.24,2.25,frame);
+  }
+  box(-18,43,-39,10,.8,14,0xe2e0d9);
+  for(let i=0;i<3;i++)box(-24+i*2.5,43.23,-29,2,1.1,2,0x777f85);
+}
+
+// A single indexed skin wraps the tower. Every opening is cut from the
+// same plane, including the triangular panes either side of a brace.
+function wellingtonAonFrame(pitch){
+  const vertices=[],indices=[],ids=new Map(),radius=17.04;
+  function vertex(side,u,y,r=radius){
+    const x=[u,r,-u,-r][side],z=[r,-u,-r,u][side];
+    const key=[x,y,z].map(n=>Math.round(n*1e4)).join(',');
+    if(!ids.has(key)){
+      ids.set(key,vertices.length/3);
+      vertices.push(x,y,z);
+    }
+    return ids.get(key);
+  }
+  function ring(outer,inner){
+    for(let j=0;j<outer.length;j++){
+      const k=(j+1)%outer.length;
+      indices.push(outer[j],outer[k],inner[k],outer[j],inner[k],inner[j]);
+    }
+  }
+  for(let side=0;side<4;side++)for(let i=0;i<25;i++){
+    const y=8+i*pitch,lo=y+.34,hi=y+pitch-.34;
+    const recessed=i===11||i===12;
+    function opening(outline,points){
+      const rim=points.map(([u,h])=>vertex(side,u,h));
+      ring(outline,rim);
+      if(recessed)ring(rim,points.map(([u,h])=>vertex(side,u,h,16)));
+    }
+    for(let j=0;j<10;j++){
+      const a=(j-5)*3.36,b=a+3.36,l=a+.2,r=b-.2;
+      const left=j===0?-radius:a,right=j===9?radius:b;
+      const corners=[[left,y],[right,y],[right,y+pitch],[left,y+pitch]]
+        .map(([u,h])=>vertex(side,u,h));
+      if(i>=2){
+        opening(corners,[[l,lo],[r,lo],[r,hi],[l,hi]]);
+        continue;
+      }
+      // Split the cell along the brace centreline. Both triangles share
+      // that edge, with no end caps or overlapping faces at the junctions.
+      const dx=.34,dy=.36;
+      const [bl,br,tr,tl]=corners;
+      if(j%2){
+        opening([bl,br,tr],[[l+dx,lo],[r,lo],[r,hi-dy]]);
+        opening([bl,tr,tl],[[l,lo+dy],[r-dx,hi],[l,hi]]);
+      }else{
+        opening([bl,br,tl],[[l,lo],[r-dx,lo],[l,hi-dy]]);
+        opening([br,tr,tl],[[r,lo+dy],[r,hi],[l+dx,hi]]);
+      }
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 // 1 Willis Street. LINZ / Wellington City Council 2025 BQ31_1000_2035
 // (CC BY 4.0), measured in a Willis-aligned frame. +X runs south.
 function wellingtonAonCentre(add,box){
@@ -2962,26 +3215,21 @@ function wellingtonAonCentre(add,box){
   const x=-1.35,z=-2.7,pitch=3.76;
   // Two flush glazing volumes separated by the recessed plant floors.
   const lower=8+11*pitch,upper=8+13*pitch;
-  box(x,(lower-3)/2,z,34,lower+3,34,glass);
-  box(x,(upper+102)/2,z,34,102-upper,34,0x334e6c);
+  box(x,(lower-3)/2,z,34.06,lower+3,34.06,glass);
+  box(x,(upper+102)/2,z,34.06,102-upper,34.06,0x334e6c);
   box(x,(lower+upper)/2,z,32,upper-lower,32,black);
+  const frame=wellingtonAonFrame(pitch);
+  // Keep the corner folds crisp when baking the building into its draw mesh.
+  const skin=frame.toNonIndexed();
+  frame.dispose();
+  skin.computeVertexNormals();
+  add(skin,steel,x,0,z);
   for(let side=0;side<4;side++){
     const a=side*Math.PI/2;
-    function bar(u,y,v,w,h,d,color){
-      add(new T.BoxGeometry(w,h,d).rotateY(a),color,
-        x+u*Math.cos(a)+v*Math.sin(a),y,z-u*Math.sin(a)+v*Math.cos(a));
-    }
-    for(let j=-5;j<=5;j++){
-      bar(j*3.36,54,17.035,.4,96,.09,steel);
-      bar(j*3.36,(lower+upper)/2,16.5,.4,upper-lower,1,steel);
-    }
-    for(let i=0;i<25;i++){
-      const y=8+i*pitch;
-      bar(0,y,17,34,.68,.07,steel);
-      if(i===11||i===12)bar(0,y+1.31,16.3,33.6,.08,.08,silver);
-    }
-    bar(0,102.43,16.53,34.1,1.14,1.04,iron);
+    for(const i of [11,12])add(new T.BoxGeometry(33.6,.08,.08).rotateY(a),silver,
+      x+16.3*Math.sin(a),9.31+i*pitch,z+16.3*Math.cos(a));
   }
+  box(x,102.43,z,34.1,1.14,34.1,iron);
   box(x,101.36,z,33.5,.72,33.5,iron);
   box(x,102.05,z-6,25,.76,12,steel);
   box(x,102.05,z+6,11,.76,12,steel);
@@ -3110,6 +3358,30 @@ const WELLINGTON_SHOPS=[
       ...[-1,1].map(side=>({text:'龍',x:-17.73+side*.09,y:5.77,z:9.05,
         yaw:side*Math.PI/2,w:1.26,h:1.86,paint:0x922127}))
     ]},
+  {n:'Wilson Parking · Tony’s Tyre & Auto Care',x:125,z:4,yaw:-21.53,blocks:[[125,4]],
+    entranceZ:25,datumY:1.42,parkingContact:wellingtonVictoriaContact,model:wellingtonVictoriaParking,deckCars:wellingtonVictoriaCars,signs:[
+      ...Array.from({length:6},(_,i)=>[
+        {text:i===5?'P   ROOF':'←   UP   '+(i+1),x:-10,y:2.04+2.8*i,z:-25.73,w:4.5,h:.76,paint:0x174995},
+        {text:i===0?'EXIT   ←':'UP   '+i+'   ←',x:-21,y:.63+2.8*i,z:24.97,w:4.5,h:.76,yaw:Math.PI,paint:0x174995},
+        {text:'EXIT   →',x:-21,y:2.04+2.8*i,z:-25.73,w:4.5,h:.76,paint:0x1c624d},
+        ...(i?[{text:'→   EXIT',x:-9,y:.63+2.8*i,z:24.97,w:4.5,h:.76,yaw:Math.PI,paint:0x1c624d}]:[])
+      ]).flat(),
+      {text:'Wilson Parking   Entry',x:-10.5,y:3.15,z:25.42,w:5.64,h:.54,ink:0x262d39},
+      {text:'P ↓',x:-7,y:3.15,z:25.51,w:1.06,h:.8,paint:0x2453ac},
+      {text:'Exit Only',x:-3.6,y:3.15,z:25.42,w:4.6,h:.68,ink:0x262d39},
+      ...[-1,1].flatMap(side=>[
+        {text:'P',x:-6.98+side*.24,y:6.43,z:26,w:.79,h:.78,yaw:side*Math.PI/2},
+        {text:'Wilson',x:-6.98+side*.17,y:9.31,z:26,w:3.2,h:.86,roll:-Math.PI/2,yaw:side*Math.PI/2,ink:0x212733}]),
+      {text:'WELLINGTON',x:8,y:10.16,z:25.24,w:9,h:1.28,ink:0xffffff},
+      {text:'HARBOUR CITY',x:8,y:9.21,z:25.24,w:6.3,h:.54,ink:0xffffff},
+      {text:'Tony’s',x:4.01,y:5.52,z:25.18,w:3.62,h:.91,ink:0xffffff},
+      {text:'Tyre & Auto Care',x:9.67,y:5.51,z:25.18,w:6.88,h:.6},
+      {text:'Tony’s',x:17.62,y:5.42,z:23.13,w:4.2,h:.93,yaw:.552},
+      {text:'Tyre & Auto Care',x:25.5,y:5.45,z:14,yaw:2.119,w:6.4,h:.74},
+      {text:'Wilson',x:11.9,y:3.55,z:26.51,w:1.6,h:.5,ink:0x272f42},
+      {text:'P',x:11.9,y:1.53,z:26.54,w:1,h:1.3}]},
+  {n:'Westpac · 1 Victoria Street',x:125,z:4,yaw:-21.53,blocks:[[126,-39]],
+    entranceX:-29,entranceZ:-39,model:wellingtonVictoriaWestpac},
   {n:'Aon Centre · 1 Willis Street',x:24,z:45,yaw:-111,blocks:[[24,45]],entranceZ:29,
     model:wellingtonAonCentre,signs:[
       {text:'WILLIS LANE',x:-24,y:3.6,z:29.58,w:5.26,h:.87,paint:0x151922},
@@ -3117,7 +3389,7 @@ const WELLINGTON_SHOPS=[
       {text:'gorman',x:-14.4,y:3.54,z:29.57,w:4.32,h:.94,paint:0x191922,ink:0xd39c9b},
       {text:'Aon Centre',x:6.5,y:3.83,z:29.51,w:4.86,h:.83,ink:0xe7eaef},
       {text:'1 Willis Street',x:6.5,y:2.48,z:29.02,w:1.66,h:.27}]},
-  {n:'Old Bank Arcade',x:2.5,z:-35,datumY:2.65,blocks:[[-8,-75],[-16,-105]],model:wellingtonOldBank,
+  {n:'Old Bank Arcade',x:2.5,z:-35,datumY:2.65,blocks:[[-8,-75],[-16,-105]],pavement:wellingtonBankPaving,model:wellingtonOldBank,
     signs:[{text:'1901',x:0,y:20.32,z:.36,w:1.58,h:.58,ink:0x75634b},
       {text:'OLD BANK',x:0,y:2.84,z:.14,w:4.18,h:.71,ink:0x272331},
       {text:'SHOPPING ARCADE',x:0,y:2.23,z:.14,w:4.34,h:.49,ink:0x272331},
@@ -3658,6 +3930,7 @@ function wellingtonGradedLot(store,sample,name,paint,lotBeds,clear){
   yard.name=name;
   yard.receiveShadow=true;
   store.add(yard);
+  return yard;
 }
 function wellingtonDisplayCars(store,models,bake,stock){
   const lod=new T.LOD(),cars=new T.Group();
@@ -3801,6 +4074,27 @@ function buildWellingtonLandmarks(options){
     mesh.castShadow=mesh.receiveShadow=true;
     if(typeof document!=='undefined'){
       for(const sign of landmark.signs||[])wellingtonShopSign(mesh,sign);
+    }
+    if(landmark.pavement){
+      const sample=options.yardSurface??options.terrain??(()=>terrain);
+      const walk=wellingtonGradedLot(mesh,sample,'Old Bank footpath',landmark.pavement,options.lotBeds);
+      const pos=walk.geometry.attributes.position,uv=[];
+      for(let i=0;i<pos.count;i++)uv.push(pos.getX(i)/1.2,pos.getZ(i)/1.2);
+      walk.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      if(typeof document!=='undefined')walk.material=asset('mat:wellington:brick-walk',()=>{
+        const tile=document.createElement('canvas');
+        tile.width=tile.height=256;
+        const ctx=tile.getContext('2d');
+        ctx.fillStyle='#afa99f';ctx.fillRect(0,0,256,256);
+        for(let j=0;j<12;j++)for(let i=-1;i<6;i++){
+          ctx.fillStyle=['#f5f3ef','#eeeae7','#e7e4e0','#fcf8f6'][(i+6+j*3+i*j)%4];
+          ctx.fillRect((i+(j%2)*.5)*256/6,j*256/12,41,20);
+        }
+        const map=new T.CanvasTexture(tile);
+        map.wrapS=map.wrapT=T.RepeatWrapping;
+        map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+        return new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,roughness:1});
+      });
     }
     if(landmark.lot){
       const {name,paint}=landmark.lot;

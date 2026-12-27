@@ -95,7 +95,7 @@ test('airport profiles win over later rules, including on a fresh sample cache',
 
 const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
 const garage=new Function('T',read('js/world/062-wellington-landmarks.js')+
-  ';return WELLINGTON_SHOPS.find(m=>m.parkingContact)')(T);
+  ';return WELLINGTON_SHOPS.find(m=>m.parkingContact===wellingtonGarageContact)')(T);
 const yaw=-.047,origin=new T.Vector3(168203,0,-17068);
 const point=(x,y,z)=>new T.Vector3(x,y,z).applyAxisAngle(new T.Vector3(0,1,0),yaw).add(origin);
 const deck=garage.parkingContact(origin,yaw,garage.datumY);
@@ -193,4 +193,64 @@ test('each covered level has cars in separate bays with matching support and col
       assert.ok(deck.obstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z,o.y-y)<1e-6));
     }
   }
+});
+
+test('Wilson: enter, climb all split levels, park, reverse and return to the exit',()=>{
+  const wilson=new Function('T',read('js/world/062-wellington-landmarks.js')+
+    ';return WELLINGTON_SHOPS.find(s=>s.n.startsWith("Wilson Parking"))')(T);
+  const base=wilson.datumY,deck=wilson.parkingContact(new T.Vector3(),0,base);
+  let ref=base;
+  // Sweep a 4.6 x 1.9 m car with a little clearance along the driving line.
+  function sample(x,z,a,y){
+    ref=deck.height(x,z,ref);
+    assert.ok(Math.abs(ref-base-y)<1e-6,[x,z,y,ref].join(','));
+    const c=Math.cos(a),s=Math.sin(a);
+    for(const u of [-.95,0,.95])for(const v of [-2.3,-1.15,0,1.15,2.3]){
+      const X=x+c*u+s*v,Z=z-s*u+c*v;
+      if(Z<=25.25)assert.ok(Math.abs(deck.height(X,Z,ref)-ref)<.36,[X,Z,ref].join(","));
+      for(const o of deck.obstacles){
+        if(o.y>ref+.9||o.y+o.rail.height<ref-.8)continue;
+        const dx=Math.max(0,Math.abs(X-o.x)-Math.abs(o.rail.x));
+        const dz=Math.max(0,Math.abs(Z-o.z)-Math.abs(o.rail.z));
+        assert.ok(dx*dx+dz*dz>(o.r+.12)**2,'obstacle at '+[X,Z,y,o.x,o.z]);
+      }
+    }
+  }
+  function ramp(x,start,end,y,dir){
+    for(let i=0;i<=52;i++)sample(x,start+(end-start)*i/52,0,y+dir*1.4*i/52);
+  }
+  function turn(x1,x2,z,side,y){
+    for(let i=0;i<=60;i++){
+      const a=i*Math.PI/60,r=(x2-x1)/2;
+      sample(x1+r*(1-Math.cos(a)),z+side*Math.abs(r)*Math.sin(a),Math.atan2(r*Math.sin(a),side*Math.abs(r)*Math.cos(a)),y);
+    }
+  }
+  for(let z=25;z>=10;z-=.25)sample(-11,z,0,0);
+  for(let i=0;i<=5;i++){
+    const h=i*2.8;
+    ramp(-11,10,-3,h,1);
+    for(let z=-3;z>=-13;z-=.25)sample(-11,z,0,h+1.4);
+    if(i===5)break;
+    turn(-11,-22,-13,-1,h+1.4);
+    for(let z=-13;z<=-10;z+=.25)sample(-22,z,0,h+1.4);
+    ramp(-22,-10,3,h+1.4,1);
+    for(let z=3;z<=13;z+=.25)sample(-22,z,0,h+2.8);
+    turn(-22,-11,13,1,h+2.8);
+    for(let z=13;z>=10;z-=.25)sample(-11,z,0,h+2.8);
+  }
+  for(const dir of [1,-1])for(let j=0;j<=54;j++){
+    const t=dir===1?j:54-j;
+    if(t>40){sample(-5+(t-40)*.24,-19,Math.PI/2,15.4);continue}
+    const a=t*Math.PI/80;
+    sample(-11+6*(1-Math.cos(a)),-13-6*Math.sin(a),-a,15.4);
+  }
+  for(let i=5;i>=0;i--){
+    const h=i*2.8;
+    ramp(-6,-3,10,h+1.4,-1);
+    if(!i)break;
+    turn(-6,-18,13,1,h);
+    ramp(-18,3,-10,h,-1);
+    turn(-18,-6,-13,-1,h-1.4);
+  }
+  for(let z=10;z<=25;z+=.25)sample(-4,z,0,0);
 });

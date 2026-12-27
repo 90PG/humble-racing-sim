@@ -267,8 +267,8 @@ test('New World replaces the supermarket and its Chaffers lot follows the street
 test('parking pavement overrides protruding terrain without moving driving heights',()=>{
   const root=new T.Group(),lotBeds=[];
   build({root,shops,lotBeds,terrain:()=>3,toWorld:(x,z)=>({x:x+165000,z:z-22000,yaw:.03})});
-  assert.equal(lotBeds.length,9);
-  for(const [name,u,v] of [['Hutt Road forecourt',32,0],['Chaffers car park',10,55]]){
+  assert.equal(lotBeds.length,shops.filter(s=>s.lot||s.pavement).length);
+  for(const [name,u,v] of [['Hutt Road forecourt',32,0],['Chaffers car park',10,55],['Old Bank footpath',0,6]]){
     const lot=root.getObjectByName(name),p=lot.localToWorld(new T.Vector3(u,0,v));
     const vertices=new Float32Array([0,3.32,0,0,3.15,2.5,2.5,3.09,0,2.5,3.2,2.5,90,4,90,91,4,90,90,4,91]);
     let visible=vertices;
@@ -342,7 +342,7 @@ test('Dragons faces Tory Street and its canopy clears the roadway',()=>{
 });
 
 test('Terrace dealers and Old Bank precinct clear the adjoining streets',()=>{
-  const root=new T.Group(),sites=shops.filter(s=>s.showroom||s.n==="Old Bank Arcade"||s.n.includes("Quay ·")||s.n.startsWith("8 Willis Street")||s.n.startsWith("Aon Centre"));
+  const root=new T.Group(),sites=shops.filter(s=>s.showroom||s.n==="Old Bank Arcade"||s.n.includes("Quay ·")||s.n.startsWith("8 Willis Street")||s.n.startsWith("Aon Centre")||s.n.startsWith("Wilson Parking")||s.n.startsWith("Westpac ·"));
   const {buildings,roads,names}=JSON.parse(gunzipSync(read('data/wellington.gz')));
   build({root,shops:sites,terrain:()=>0});
   for(const site of sites){
@@ -420,4 +420,39 @@ test('Honda keeps the Kent driveway between the diagonal stock and the curved gl
     if(v>11)assert.ok(u<=-20||u>=-13);
     if(v>2)assert.ok(Math.hypot(u-16,v-2)>28.4);
   }
+});
+
+test('Victoria Street rooftop cars stay inside the staggered decks and diagonal parapet',()=>{
+  const cars=shops.find(s=>s.n.startsWith('Wilson Parking')).deckCars();
+  const roofs=new Set([14,15.4,6.4]);
+  for(const [,,,,,,h] of cars)roofs.delete(h);
+  assert.equal(roofs.size,0);
+  for(const [,,x,z,degrees,,h] of cars){
+    if(![14,15.4,6.4].includes(h))continue;
+    const a=degrees*Math.PI/180;
+    for(const u of [-1,1])for(const v of [-2.5,2.5]){
+      const X=x+u*Math.cos(a)+v*Math.sin(a),Z=z-u*Math.sin(a)+v*Math.cos(a);
+      assert.ok(Z>-25.85&&Z<25.1);
+      if(h===6.4)assert.ok(X>2&&X<2+(Z+24)*25/41&&X<14+(25-Z)*13/8);
+      else if(h===14)assert.ok(X>-31.2&&X<-15);
+      else assert.ok(X>-15&&X<1.7);
+    }
+  }
+});
+
+test('Aon tower beams, uprights and braces share one connected frame',()=>{
+  const frame=new Function('T',read('js/world/062-wellington-landmarks.js')+
+    ';return wellingtonAonFrame(3.76)')(T);
+  const edges=Array.from({length:frame.attributes.position.count},()=>new Set());
+  const index=frame.index.array;
+  for(let i=0;i<index.length;i+=3)for(let j=0;j<3;j++){
+    const a=index[i+j],b=index[i+(j+1)%3];
+    assert.notEqual(a,b);
+    assert.ok(!edges[a].has(b),'overlapping edge');
+    edges[a].add(b);
+  }
+  const seen=new Set([0]);
+  for(const v of seen)for(const next of edges[v])seen.add(next);
+  assert.equal(seen.size,edges.length);
+  frame.dispose();
 });

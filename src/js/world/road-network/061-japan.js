@@ -1853,11 +1853,28 @@ function makeNationWorld(cfg){
       nearest:cityNearest,surface:roamSampleSurface,roamJunctions:[],junctionBySample,
       roads,positions,roadOf,spatial,curveMargin:N.key==='nz'?RallyRuntime.ROAD_CURVE_MARGIN:0};
     // Register before building either the player scene or a headless room.
+    const garages=[];
     for(const {mark,mask,overlay} of map.overlayLandmarks||[]){
       if(!mark?.parkingContact)continue;
       const yaw=overlayYaw(overlay,mark.x,mark.z,0)+mark.yaw*Math.PI/180;
-      tr.parkingDeck=mark.parkingContact(mask,yaw,mark.datumY);
+      garages.push(mark.parkingContact(mask,yaw,mark.datumY));
     }
+    if(garages.length===1)tr.parkingDeck=garages[0];
+    else if(garages.length>1)tr.parkingDeck={
+      obstacles:garages.flatMap(g=>g.obstacles),
+      near(x,z,pad){return garages.some(g=>g.near(x,z,pad))},
+      height(x,z,ref){
+        for(const g of garages)if(g.near(x,z)){
+          const h=g.height(x,z,ref);
+          if(h!==-Infinity)return h;
+        }
+        return -Infinity;
+      },
+      cameraDistance(anchor,offset,length,radius){
+        for(const g of garages)length=Math.min(length,g.cameraDistance(anchor,offset,length,radius));
+        return length;
+      }
+    };
     tr.startIndex=0;
     return {map,track:tr,detail};
   }
