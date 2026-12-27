@@ -9,14 +9,14 @@ const {marks,shops,build}=new Function('T','asset',read('js/world/170-props-kit.
   read('js/world/062-wellington-landmarks.js')+
   ';return {marks:WELLINGTON_LANDMARKS,shops:WELLINGTON_SHOPS,build:buildWellingtonLandmarks}')(T,(_,make)=>make());
 const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
-const names=['Wellington District Court','The Old Bailey','Public Trust Building'];
+const names=['Wellington District Court','The Old Bailey','Public Trust Building','Supreme Court of New Zealand'];
 const sites=shops.filter(s=>names.includes(s.n));
 const root=new T.Group();
 build({root,shops:sites,terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
 root.updateMatrixWorld(true);
 
 test('Stout and Ballance buildings have distinct replacements and the surveyed skyline',()=>{
-  assert.equal(sites.length,3);
+  assert.equal(sites.length,names.length);
   for(const site of sites){
     for(const [x,z] of site.blocks){
       assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
@@ -24,7 +24,7 @@ test('Stout and Ballance buildings have distinct replacements and the surveyed s
     }
     const geometry=root.getObjectByName(site.n).geometry;
     geometry.computeBoundingBox();
-    assert.ok(Math.abs(geometry.boundingBox.max.y-[35.8,54,32.39][names.indexOf(site.n)])<.25);
+    assert.ok(Math.abs(geometry.boundingBox.max.y-[35.8,54,32.39,16.28][names.indexOf(site.n)])<.25);
     for(const attr of Object.values(geometry.attributes))assert.ok(attr.array.every(Number.isFinite));
   }
 });
@@ -53,5 +53,24 @@ test('corner steps, portico and pub awnings clear the mapped carriageways',()=>{
       }
     }
     assert.ok(Number.isFinite(clearance)&&clearance>0,name+' clearance '+clearance);
+  }
+});
+
+test('Supreme Court screen corners and Old High Court portico align with the aerial survey',()=>{
+  // Esri World Imagery at 5 px/m, Wellington grid origin (-25,-770).
+  const mesh=root.getObjectByName('Supreme Court of New Zealand');
+  const pos=mesh.geometry.attributes.position;
+  const corners=[[149,233],[320,108],[450,279],[276,404]];
+  const screen=[],portico=[];
+  for(let i=0;i<pos.count;i++){
+    const p=new T.Vector3().fromBufferAttribute(pos,i);
+    if(p.y>14&&p.z<-19)screen.push(p.applyMatrix4(mesh.matrixWorld));
+    else if(p.y>12&&p.z>29)portico.push(p.applyMatrix4(mesh.matrixWorld));
+  }
+  for(const [points,targets] of [[screen,corners],[portico,[[480,568],[548,516]]]]){
+    for(const [u,v] of targets){
+      const error=Math.min(...points.map(p=>Math.hypot(p.x+25-u/5,p.z+770-v/5)));
+      assert.ok(error<1.6,'roof corner error '+error);
+    }
   }
 });

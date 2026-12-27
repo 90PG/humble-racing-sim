@@ -8736,6 +8736,163 @@ function stoutFront(add,angle,x,z,reverse=false){
   return {part,slab,arch};
 }
 
+// Supreme Court complex. Local +Z faces Stout Street, +X faces the quay.
+// Survey origin is the junction of the old courtroom and its two wings.
+function wellingtonSupremeCourt(add,box){
+  const bronze=0x917451,gold=0xc6a377,iron=0x424443,stone=0x575251,white=0xe3ded0;
+  const cx=1.3,cz=-41.7;
+  box(cx,-.24,cz,43.4,2.12,43.4,stone);
+  box(cx,5.75,cz,38.9,9.9,38.9,0x344955);
+  box(cx,10.83,cz,39.7,.32,39.7,iron);
+  // Recessed glass behind the screen. Branches have a front face and a
+  // narrow folded edge so the silhouette survives an oblique driving view.
+  for(let side=0;side<4;side++){
+    const {slab,part}=stoutFront(add,side*Math.PI/2,cx,cz);
+    for(let i=0;i<20;i++){
+      const u=(i-9.5)*1.94;
+      slab(u,5.78,19.48,1.87,9.68,.07,[0x3b5561,0x42565b,0x304652][(i+side)%3]);
+      slab(u-.96,5.78,19.53,.073,9.85,.16,iron);
+    }
+    for(const y of [1,4.67,5.51,9.45,10.55])slab(0,y,19.58,39.1,.17,.26,iron);
+    for(let i=-3;i<3;i++){
+      const x=i*6.72;
+      part(new T.CylinderGeometry(.43,.43,4.8,12),white,x,3.17,20.16);
+    }
+    slab(0,5.56,20.29,42.6,.22,2.35,iron);
+    for(const y of [5.65,14.16])slab(0,y,21.32,42.8,.105,.15,bronze);
+    function branch(origin,x,y,u,v,width,color,depth){
+      x=origin+x*.714;u=origin+u*.714;
+      const length=Math.hypot(u-x,v-y)+.035,angle=Math.atan2(v-y,u-x);
+      const panel=new T.PlaneGeometry(length,width).rotateZ(angle);
+      part(panel,color,(x+u)/2,(y+v)/2,depth);
+      if(width>.12){
+        const fold=new T.PlaneGeometry(length,.14).rotateX(Math.PI/2)
+          .translate(0,-width/2,-.07).rotateZ(angle);
+        part(fold,bronze,(x+u)/2,(y+v)/2,depth);
+      }
+    }
+    for(let i=0;i<28;i++){
+      const x=(i-13.5)*42.8/28,s=i%2?1:-1;
+      const fork=8.12+.46*(i%3);
+      branch(x,-.78*s,5.61,-.26*s,fork,.17,gold,21.43);
+      branch(x,-.26*s,fork,-.94*s,14.2,.15,gold,21.43);
+      branch(x,-.26*s,fork,.9*s,11.89,.15,0xb69365,21.46);
+      branch(x,.9*s,11.89,.32*s,14.2,.13,gold,21.46);
+      branch(x,.13*s,5.61,.96*s,9.62,.16,0xaa895f,21.39);
+      branch(x,.96*s,9.62,.87*s,14.2,.13,gold,21.39);
+      branch(x,-.15*s,9.1,.09*s,12.45,.105,bronze,21.41);
+      branch(x,.09*s,12.45,-.51*s,14.2,.105,gold,21.41);
+      for(let k=0;k<4;k++){
+        const y=6.14+k*1.97;
+        branch(x,-.85,y,.86,y+.68*s,.084,bronze,21.28);
+      }
+      if(i%2===0)branch(x,.08*s,12.42,.52*s,12.85,.115,0xa94932,21.48);
+    }
+    for(const u of [-14,-7,7,14]){
+      slab(u,3.97,19.61,4.44,.085,.12,0x8f998e);
+      slab(u,4.19,19.61,2.1,.076,.11,0xedc78c);
+    }
+    if(side===2||side===3){
+      for(const sign of [-1,1]){
+        slab(sign*12.8,.39,22.15,14.8,.89,.78,stone);
+        for(let k=0;k<6;k++)slab(sign*(5.4+k*1.26),.46,24.18,.43,.98,.43,stone);
+      }
+      for(let k=0;k<6;k++)slab(0,.07+k*.135,23.37-k*.34,9,.15,.39,0x918e85);
+      for(const x of [-1.02,1.02]){
+        slab(x,2.56,19.76,2,3.48,.28,0x172934);
+        slab(x,2.53,19.93,.075,3.45,.09,bronze);
+      }
+      for(const x of [-4.4,4.4]){
+        for(const v of [21.8,23.4])slab(x,1.42-(v-21.8)*.4,v,.061,1.32,.061,iron);
+        part(new T.BoxGeometry(.075,.075,2.72).rotateX(.38),iron,x,1.75,22.6);
+      }
+    }
+  }
+  // Roof lantern, oval skylight and the raised plant enclosure by the link.
+  for(const [y,r,h,c] of [[11.18,10.3,.43,0x79919a],[11.86,7.1,1.05,0x887d72],[12.57,3.32,.48,0x526b78]])
+    add(new T.CylinderGeometry(r*.88,r,h,36).scale(.89,1,1.12),c,cx,y,-38);
+  add(new T.SphereGeometry(3,24,6,0,Math.PI*2,0,Math.PI/2).scale(.69,.45,1.28),0xbcd6db,cx,12.77,-38);
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16;
+    add(new T.BoxGeometry(.08,.09,3.15).translate(0,0,8.03).rotateY(a).scale(.89,1,1.12),white,cx,11.41,-38);
+  }
+  box(3.1,11.96,-24.9,29,2.13,5.9,0xb1aea5);
+  for(const x of [-7,-4,-1])box(x,13.23,-25,2.3,.54,2.5,iron);
+  box(1,3,-16,26,6.7,10,0x495a5c);
+  wellingtonOldHighCourt(add,box);
+}
+
+function wellingtonOldHighCourt(add,box){
+  const wall=0xd2c5ae,trim=0xf0e6cf,base=0x99816c,glass=0x473838,roof=0x6e7171;
+  // Low wings, then the crossing and projecting courtroom above them.
+  for(const [x,z,w,d] of [[-2,0,46,16],[4,17,33,18],[1,-12,27,12],[2,27,16,5]]){
+    box(x,2.65,z,w,7.8,d,wall);
+    box(x,.21,z,w+.14,2.05,d+.14,base);
+    box(x,6.59,z,w+.55,.31,d+.55,trim);
+    box(x,6.81,z,w-.29,.19,d-.29,roof);
+  }
+  for(const [x,z,w,d] of [[1,0,40,16],[2,13.25,15.7,32.5],[1,-11,26.6,12.8]]){
+    box(x,9.38,z,w,5.66,d,wall);
+    box(x,12.31,z,w+.65,.44,d+.65,trim);
+    add(new T.CylinderGeometry(.69,1,.99,4).rotateY(Math.PI/4).scale(w*.7,1,d*.7),roof,x,12.97,z);
+  }
+  function front(a,x,z,width,count,upper,portal=false){
+    const {arch,slab,part}=stoutFront(add,a,x,z);
+    for(const y of [1.28,5.83,6.44])slab(0,y,0,width+.24,.19,.56,trim);
+    for(let i=0;i<count;i++){
+      const u=width*((i+.5)/count-.5),door=portal&&i===Math.floor(count/2);
+      arch(u,4.34,.16,door?1.06:.71,door?.93:1.99,trim,door?0x582d25:glass);
+      if(!door)slab(u,.78,.12,.76,.29,.17,0x372f2a);
+      slab(u,6.06,.23,width/count-.46,.31,.12,base);
+    }
+    if(upper)upperFloor(a,x,z,upper,portal);
+  }
+  function upperFloor(a,x,z,upper,portal=false){
+    const {slab,part}=stoutFront(add,a,x,z);
+    const span=upper*5;
+    for(const y of [6.95,11.71,12.28])slab(0,y,0,span+.88,.23,.8,trim);
+    for(let i=0;i<upper;i++){
+      const u=(i-(upper-1)/2)*5;
+      slab(u,9.01,.05,2.14,3.61,.4,trim);
+      slab(u,9.01,.29,1.59,3.23,.16,glass);
+      slab(u,9.45,.39,1.58,.09,.08,0x806456);
+      slab(u,10.73,.29,2.52,.16,.62,trim);
+      for(const s of [-1,1]){
+        part(new T.BoxGeometry(1.49,.18,.68).rotateZ(-s*.45),trim,u+s*.62,11.06,.21);
+        const col=u+s*2.19;
+        part(new T.CylinderGeometry(.19,.23,4.39,8),trim,col,9.37,.33);
+        for(const y of [7.29,11.46])slab(col,y,.31,.55,.36,.65,trim);
+      }
+    }
+    if(!portal)return;
+    const shape=new T.Shape();
+    shape.moveTo(-5,0);shape.lineTo(0,2.38);shape.lineTo(5,0);
+    part(new T.ExtrudeGeometry(shape,{depth:.7,bevelEnabled:false}),wall,0,12.42,-.22);
+    for(const s of [-1,1])
+      part(new T.BoxGeometry(5.87,.26,.98).rotateZ(-s*.444),trim,s*2.53,13.65,.12);
+    slab(0,14.96,.03,1.66,.59,.74,wall);
+    part(new T.IcosahedronGeometry(.74,0).scale(.75,1,.47),trim,0,15.65,0);
+    for(let k=0;k<6;k++)slab(0,.08+.15*k,2.26-.36*k,4.54,.16,.4,base);
+  }
+  front(0,-18.75,8,12.5,3,0);
+  upperFloor(-Math.PI/2,-19,0,3);
+  for(const [x,z,w,d] of [[-19,10,10,1.2],[-14,18,1.3,17],[23,-5,1.4,5],[23,6,1.4,6]]){
+    box(x,.21,z,w,.54,d,base);
+    box(x,.89,z,w-.17,.98,d-.17,0x53623e);
+  }
+  front(0,2,29.5,16,5,3,true);
+  front(Math.PI/2,21,0,16,5,3,true);
+  front(-Math.PI/2,-25,0,16,4,0);
+  for(const s of [-1,1]){
+    front(s*Math.PI/2,s>0?20.5:-12.5,17,18,5,0);
+    front(0,s>0?15.25:-9.25,26,s>0?10.5:6.5,s>0?3:2,0);
+    upperFloor(s*Math.PI/2,2+s*7.85,18.75,4);
+    upperFloor(s*Math.PI/2,1+s*13.3,-12.8,2);
+    upperFloor(0,s>0?15.42:-12.42,8,2);
+    front(s*Math.PI/2,s>0?14.5:-12.5,-13,10,3,0);
+  }
+}
+
 // Public Trust, 131–135 Lambton Quay. The two street wings meet at the rotunda.
 function wellingtonPublicTrust(add,box){
   const stone=0xd6bd97,light=0xead7b6,brick=0x994c39,glass=0x293337,copper=0x609587;
@@ -9098,6 +9255,9 @@ const WELLINGTON_SHOPS=[
   {n:'Wellington Fireplace Studio',x:1070,z:-2995,yaw:-36.35,datumY:2.62,blocks:[[1070,-2995]],model:wellingtonFireplaceStudio,
     signs:[{text:'HANDY RENTALS',x:8.28,y:3.7,z:-6.62,w:3.95,h:.92,yaw:Math.PI/2,paint:0xffce30,ink:0xb7251f},
       {text:'WELLINGTON FIREPLACE STUDIO',x:8.09,y:1.56,z:15,w:11.7,h:1,yaw:Math.PI/2,ink:0xffffff}]},
+  {n:'Supreme Court of New Zealand',x:58.4,z:-684.6,yaw:36.45,blocks:[[47,-697]],model:wellingtonSupremeCourt,
+    signs:[{text:'SUPREME COURT',x:2,y:13.32,z:30,w:4.64,h:.54,ink:0x55483a},
+      {text:'1879',x:2,y:12.87,z:30,w:1.18,h:.34,ink:0x55483a}]},
   {n:'Wellington District Court',x:40.37,z:-635.16,yaw:36.67,blocks:[[13,-653],[-21,-655]],model:wellingtonDistrictCourt,
     signs:[{text:'DISTRICT COURT',x:1.07,y:5.24,z:-32,w:6.2,h:.62,yaw:Math.PI/2,ink:0x24313c}]},
   {n:'The Old Bailey',x:-12.65,z:-698,yaw:36.67,blocks:[[-18,-680]],model:wellingtonOldBailey,
