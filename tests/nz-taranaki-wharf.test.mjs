@@ -416,3 +416,37 @@ test('BNZ Place roof height is relative to street level',()=>{
   assert.ok(roof.has(59));
   assert.equal(Math.max(...roof),60.6);
 });
+
+test('Queens Wharf Centre replaces the generic block and leaves the gate axis open',()=>{
+  const scene=new T.Group();
+  const centre=shops.find(s=>s.n==='Queens Wharf Centre'),gate=shops.find(s=>s.n==='Lady Elizabeth Lane gates');
+  assert.deepEqual(centre.blocks,[[190,-244]]);
+  build({root:scene,shops:[centre,gate],terrain:()=>2,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const roof=scene.getObjectByName(centre.n),arch=scene.getObjectByName(gate.n);
+  for(const x of [-18,0,18]){
+    const ray=new T.Raycaster(roof.localToWorld(new T.Vector3(x+.1,28,0)),new T.Vector3(0,-1,0));
+    const y=ray.intersectObject(roof)[0].point.y-roof.position.y;
+    assert.ok(Math.abs(y-(x?12.3:16.15))<.45,String(y));
+  }
+  for(const z of [-2,0,2]){
+    const ray=new T.Raycaster(arch.localToWorld(new T.Vector3(-5,1,z)),
+      new T.Vector3(1,0,0).applyQuaternion(arch.quaternion));
+    assert.equal(ray.intersectObject(arch).length,0);
+  }
+});
+
+test('North Kumutoto ramp and boardwalk support tyres at rendered height over the channel',()=>{
+  const scene=new T.Group(),site=shops.find(s=>s.n==='North Kumutoto');
+  build({root:scene,shops:[site],terrain:()=>1.8,toWorld:(x,z)=>({x,z,yaw:0})});
+  scene.updateMatrixWorld(true);
+  const mesh=scene.getObjectByName(site.n),bed=site.bed(mesh),deck=site.parkingContact(site,0,site.datumY);
+  assert.ok(bed(244,-473,2,[0,3,0])[1]<0);
+  assert.equal(bed(228,-473,2,[0,3,0])[1],3);
+  for(let i=-6;i<=48;i++){
+    const x=249+i*8/49,z=-479+i;
+    const ray=new T.Raycaster(new T.Vector3(x,3,z),new T.Vector3(0,-1,0));
+    const y=ray.intersectObject(mesh)[0].point.y;
+    assert.ok(Math.abs(y-deck.height(x,z,2.1))<.035,String(i));
+  }
+});

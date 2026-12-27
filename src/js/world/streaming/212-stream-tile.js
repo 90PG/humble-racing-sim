@@ -741,6 +741,7 @@ function buildSurveyProps(t){
     let n=0;
     for(const [x,z,height,orientation] of points){
       if(game.track.land&&cityWaterAt(game.track.land,x,z))continue;
+      if(!tree&&game.track.lotBeds?.some(b=>b.clearLamp?.(x,z)))continue;
       if(tree&&(survey?.match(x,z,5)||game.track.lotBeds?.some(b=>b.clearTree?.(x,z))))continue;
       if(cityBuildingReplaced(x,z))continue;
       if(t.streetPosts?.some(p=>(p.x-x)**2+(p.z-z)**2<(tree?4:.45)))continue;

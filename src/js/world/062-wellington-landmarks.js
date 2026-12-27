@@ -7355,6 +7355,163 @@ function queensEastbourne(add,box){
   }
 }
 
+// Three parallel roof ridges on the north side of the Queens Wharf sails.
+// The south arcade belongs to the existing sail court assembly.
+function queensExchange(add,box){
+  const {white,steel,glass,beam,roof,pane}=queensKit(add,box);
+  const zinc=0xaeb7bd,ink=0x1e323c;
+  for(const x of [-18,0,18]){
+    const eave=x?9.3:12.5;
+    box(x,eave/2-1,0,18,eave+2,72,zinc);
+    roof(x,eave,0,18,72,x?3:3.65,steel);
+    const front=-36.06;
+    box(x,4.45,front,17.9,8.9,.14,glass);
+    for(let k=-4;k<=4;k++)box(x+k*2,4.4,-36.2,.1,8.85,.15,steel);
+    for(const y of [3.6,4.3,8.5])box(x,y,-36.28,18,.32,.29,white);
+    box(x,3.75,-37,18,.23,2.36,steel);
+    for(const s of [-1,1]){
+      beam([x,eave+(x?3:3.65),-36.55],[x+s*9,eave,-36.55],.16,white);
+      box(x+s*8.7,eave/2,-36.4,.44,eave,.46,white);
+    }
+    for(const z of [-25,-9,7,23])box(x-2,eave+2.99,z,1.64,.85,2.4,white);
+  }
+  // Glazed retail bays, continuous upper cladding and covered pedestrian edges.
+  for(const s of [-1,1]){
+    for(let j=0;j<12;j++){
+      const z=-33+j*6;
+      pane(s*27.06,2,z,5.72,3.34,true);
+      pane(s*27.06,6.32,z,5.72,2.56,true);
+      box(s*28.86,1.89,z-2.9,.23,4.6,.23,steel);
+      box(s*27.15,8.28,z,.31,1.52,5.85,white);
+    }
+    box(s*28,4,0,3.4,.29,72,steel);
+    box(s*27.12,4.44,0,.29,.55,72,zinc);
+  }
+  // Low white return at the car park, separate from the three pitched sheds.
+  box(-7,3.65,-40.7,16,10,9.4,white);
+  box(-7,8.74,-40.7,16.6,.33,10,steel);
+  box(-7,9.11,-40.7,10,.52,4.5,glass);
+  box(-7,4,-45.48,15.65,3.85,.2,steel);
+  box(-7,2.45,-45.6,15.9,3.1,.18,ink);
+  for(const x of [-14.6,-10,-4,-.4])box(x,3.22,-45.82,.32,6.9,.36,zinc);
+  box(-15.31,4,-40.7,.62,7.8,9.5,steel);
+  for(let i=0;i<6;i++)box(-15.66,4.1,-44.6+i*1.56,.17,5.3,1.36,glass);
+  box(5,4.46,-36.64,8,5.87,.37,white);
+  for(let i=0;i<6;i++)box(4.7,2.61+i*.69,-36.87,6.8-i*.45,.14,.07,steel);
+}
+
+// Lady Elizabeth Lane. Piers follow the angle of the existing access road.
+// The small openings carry the fence, the broad centre stays open to traffic.
+const queensGatePosts=[-11,-8,-4,4,8,12];
+function queensGate(add,box){
+  const {beam}=queensKit(add,box);
+  const iron=0x303b40,stone=0x717675;
+  for(const z of queensGatePosts){
+    const h=Math.abs(z)===4?4.6:3.55;
+    box(0,h/2-.45,z,.74,h+.9,.74,stone);
+    for(const [y,w] of [[.3,1.12],[h-.31,.87],[h,.99]])box(0,y,z,w,.25,w,iron);
+    add(new T.SphereGeometry(.31,12,9),iron,0,h+.39,z);
+  }
+  for(const [a,b] of [[-11,-8],[-8,-4],[4,8],[8,12]]){
+    for(const y of [.25,1.94,2.18])box(0,y,(a+b)/2,.095,.085,b-a,iron);
+    for(let z=a+.5;z<b-.43;z+=.22){
+      box(0,1.25,z,.048,2.1,.048,iron);
+      add(new T.ConeGeometry(.072,.19,5),iron,0,2.37,z);
+    }
+  }
+  for(const z of [-3.95,3.95]){
+    for(const y of [.31,2])beam([0,y,z],[3.71,y,z],.044,iron);
+    for(let i=1;i<=16;i++)box(i*.23,1.16,z,.05,1.98,.05,iron);
+  }
+}
+function queensGateContact(origin,yaw,base){
+  const parts=queensGatePosts.map(z=>({kind:'wall',x:0,z,w:.8,d:1,y:1.9,h:3.8,slope:0}));
+  for(const side of [-1,1]){
+    parts.push({kind:'wall',x:0,z:side*7.6,w:.12,d:7.2,h:2,y:1,slope:0},
+      {kind:'wall',x:1.8,z:side*3.95,w:3.6,d:.12,h:2,y:1,slope:0});
+  }
+  return wellingtonGarageContact(origin,yaw,base,parts,0);
+}
+function queensGatePaving(strip){
+  for(const side of [-1,1]){
+    const a=side<0?-11:2.42,b=side<0?-2.42:12;
+    strip(-2.5,6,a,b,0xa9836b);
+    strip(6,10,a,b,0xa59886);
+    strip(-2.5,10,side<0?b-.39:a,side<0?b:a+.39,0xd0c8ba,.018);
+  }
+}
+function queensExchangePaving(strip){
+  strip(-34,-26,-35,35,0x9d705d);
+  strip(26,30,-36,35,0x9c806a);
+  for(let i=-34;i<35;i+=5)strip(-34,-26,i,i+.22,0xc5ac99,.016);
+  strip(-27,26,-39,-36,0xb2aa98);
+  strip(-26,25,-46,-39,0x989c95);
+  for(let i=2;i<24;i+=2.65)strip(i,i+.1,-44,-39,0xe6dfcd,.014);
+}
+
+// North Kumutoto boardwalk, Wellington metres. Both rails and tyre support
+// use the same segment ends. The final wide span returns to the stone quay.
+const kumutotoSpans=[
+  [239,-330,244,-356,6],[244,-356,261,-395,6],
+  [261,-395,257,-430,5.6],[257,-430,249,-479,9.6]
+];
+const kumutotoApron=[[247,-491],[260,-499],[256,-488],[254,-477],[244,-477],
+  [237,-462],[244,-423],[231,-415],[215,-423],[230,-462],[236,-475]];
+function kumutotoInside(x,z){
+  let inside=false;
+  for(let i=0,j=kumutotoApron.length-1;i<kumutotoApron.length;j=i++){
+    const [u,v]=kumutotoApron[i],[a,b]=kumutotoApron[j];
+    if((v>z)!==(b>z)&&x<u+(z-v)*(a-u)/(b-v))inside=!inside;
+  }
+  return inside;
+}
+function kumutotoBed(mesh){
+  const bed=waterfrontBed(mesh,(u,v)=>{
+    const x=u+250,z=v-430;
+    if(kumutotoInside(x,z))return -.18;
+    // Reopen the tidal channel below the bridges, leaving the street intact.
+    if(z>=-477&&z< -422&&x>236+(z+477)*.16&&x<264)return -2.3;
+    return Infinity;
+  });
+  bed.clearLamp=(x,z)=>{
+    const dx=x-mesh.position.x,dz=z-mesh.position.z,c=Math.cos(mesh.rotation.y),s=Math.sin(mesh.rotation.y);
+    const u=dx*c-dz*s+250,v=dx*s+dz*c-430;
+    return kumutotoInside(u,v)||kumutotoSpans.some(([a,b,l,r,w])=>{
+      const t=((u-a)*(l-a)+(v-b)*(r-b))/((l-a)**2+(r-b)**2);
+      return t>=0&&t<=1&&Math.hypot(u-a-t*(l-a),v-b-t*(r-b))<w/2+.45;
+    });
+  };
+  return bed;
+}
+function kumutotoContact(origin,yaw,base){
+  const c=Math.cos(yaw),s=Math.sin(yaw),obstacles=[];
+  const spans=kumutotoSpans.map(([a,b,x,z,w])=>{
+    const dx=x-a,dz=z-b,l=Math.hypot(dx,dz);
+    for(const k of [-1,1]){
+      const offset=k*(w/2-.16);
+      const u=a+dx/2+offset*dz/l-250,v=b+dz/2-offset*dx/l+430;
+      obstacles.push({x:origin.x+c*u+s*v,z:origin.z+c*v-s*u,y:base+.48,label:'Kumutoto',r:.08,
+        rail:{x:(c*dx+s*dz)/2,y:0,z:(c*dz-s*dx)/2,height:1.08}});
+    }
+    return {a,b,dx,dz,w,l};
+  });
+  function near(x,z,pad=0){return Math.abs(x-origin.x)<55+pad&&Math.abs(z-origin.z)<110+pad}
+  function height(x,z,ref){
+    if(!near(x,z)||ref==null||ref<base-.4)return -Infinity;
+    const dx=x-origin.x,dz=z-origin.z,u=250+c*dx-s*dz,v=-430+s*dx+c*dz;
+    for(const {a,b,dx,dz,w,l} of spans){
+      const t=((u-a)*dx+(v-b)*dz)/l;
+      if(t>=-.1&&t<=l+.1&&Math.abs((u-a)*dz-(v-b)*dx)<=w*l/2)return base+.48;
+    }
+    const along=(u-249)*Math.sin(.162)+(v+479)*Math.cos(.162);
+    const across=(u-249)*Math.cos(.162)-(v+479)*Math.sin(.162);
+    if(Math.abs(across)<=4.8&&along>=-6&&along<=0)return base+.48+along*.04;
+    if(kumutotoInside(u,v))return base+.24;
+    return -Infinity;
+  }
+  return {height,near,obstacles,cameraDistance:(anchor,offset,length)=>length};
+}
+
 function queensKumutoto(add,box){
   const {beam,steel,white}=queensKit(add,box);
   const wood=0xa47a54,iron=0x47443e;
@@ -7380,27 +7537,51 @@ function queensKumutoto(add,box){
       }
     }
   }
-  const route=[[239,-330],[244,-356],[261,-395],[255,-430],[250,-479]];
-  for(let i=1;i<route.length;i++)walk(route[i-1],route[i],i===3?4:6);
-  // Widen the bends and span the small wedge between successive decks.
-  for(const [x,z] of route.slice(1,-1)){
-    add(new T.CylinderGeometry(3.22,3.22,.53,12),wood,x-250,.225,z+430);
+  for(const [x,z,u,v,w] of kumutotoSpans){
+    walk([x,z],[u,v],w);
+    const n=Math.ceil(Math.hypot(u-x,v-z)/13);
+    for(let i=0;i<n;i++){
+      const t=(i+.5)/n,l=Math.hypot(u-x,v-z);
+      const X=x+t*(u-x)+(v-z)/l*(w/2-.3)-250,Z=z+t*(v-z)-(u-x)/l*(w/2-.3)+430;
+      beam([X,.37,Z],[X,5.88,Z],.081,iron);
+      add(new T.CylinderGeometry(.29,.17,.39,8),0xffeba9,X,5.93,Z);
+      add(new T.ConeGeometry(.43,.35,8),iron,X,6.3,Z);
+    }
   }
-  for(const [x,z] of [[241,-342],[246,-361],[255,-383],[260,-401],[255,-425],[252,-462]]){
-    beam([x-250,.37,z+430],[x-250,5.88,z+430],.081,iron);
-    add(new T.CylinderGeometry(.29,.17,.39,8),0xffeba9,x-250,5.93,z+430);
-    add(new T.ConeGeometry(.43,.35,8),iron,x-250,6.3,z+430);
+  for(const [x,z] of kumutotoSpans.slice(1)){
+    add(new T.CylinderGeometry(3.22,3.22,.53,12),wood,x-250,.215,z+430);
+  }
+  // Replace the sloping satellite edge with a faced seawall and a flush approach.
+  wellingtonFootprint(add,kumutotoApron.map(([x,z])=>[x-250,z+430]),-2.7,.24,0xb8b1a0);
+  for(let i=1;i<=6;i++){
+    const a=kumutotoApron[i],b=kumutotoApron[i+1];
+    plank(a,b,.49,.275,2.9,0x777873);
+    plank(a,b,.64,.315,.15,0xd3cdbd);
+    const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3);
+    for(let j=0;j<n;j++)box(a[0]+(b[0]-a[0])*j/n-250,-1,a[1]+(b[1]-a[1])*j/n+430,.52,2.5,.52,iron);
+  }
+  const ramp=new T.BoxGeometry(9.6,.25,6.1),pos=ramp.attributes.position;
+  for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+.04*pos.getZ(i));
+  ramp.computeVertexNormals();
+  add(ramp.rotateY(.162),wood,-1.48,.235,-51.95);
+  for(const x of [-5.8,2.84]){
+    add(new T.CylinderGeometry(.21,.21,.65,9),iron,x,.64,-51);
+    box(x,1,-51,.69,.14,.34,iron);
+  }
+  for(const [x,z] of [[237,-457],[238,-451],[239,-446]]){
+    const pierX=249+(z+479)*8/49;
+    plank([x,z],[pierX-4.37,z],2.2,.46,.31,wood);
   }
   // Paved landing at the north end of the heritage sheds.
   const slab=(points,y,c)=>wellingtonFootprint(add,points.map(([x,z])=>[x-250,z+430]),-2.5,y,c);
-  slab([[225,-422],[241,-455],[251,-454],[258,-425],[251,-416],[235,-415]],.4,0xb2aa97);
-  slab([[231,-422],[239,-451],[247,-453],[251,-435],[249,-422]],.49,wood);
+  slab([[225,-422],[237,-455],[241,-454],[246,-425],[251,-416],[235,-415]],.4,0xb2aa97);
+  slab([[231,-422],[239,-451],[241,-453],[244,-435],[246,-422]],.49,wood);
   for(let i=0;i<6;i++){
     plank([230+i*1.15,-421],[239+i*1.3,-451],.1,.51,.04,0x806149);
-    plank([248+i*1.2,-424],[247+i*1.21,-444],1.22,.75+i*.24,.6,wood);
+    plank([246+i*.65,-424],[242.5+i*.65,-444],.66,.47-i*.17,.84,wood);
   }
   for(let i=0;i<20;i++){
-    plank([232+i*.76,-423],[240+i*.48,-450],.045,.51,.025,0x715741);
+    plank([232+i*.68,-423],[239+i*.12,-450],.045,.51,.025,0x715741);
   }
   for(const [x,z] of [[232,-426],[235,-434],[238,-442]]){
     plank([x,z],[x+1,z-3],1.2,.95,.62,0x8f887b);
@@ -9819,6 +10000,13 @@ function wellingtonWhitmore(add,box){
   }
 }
 const WELLINGTON_SHOPS=[
+  {n:'Queens Wharf Centre',x:192,z:-243,yaw:8.8,blocks:[[190,-244]],datumY:2.05,
+    model:queensExchange,pavement:queensExchangePaving,
+    signs:[{text:'BIN44',x:-11.9,y:4.67,z:-45.89,w:4.2,h:1.18,yaw:Math.PI,ink:0x20292c,paint:0xf0ede3},
+      {text:'P  →',x:-2.3,y:3.54,z:-45.88,w:3.65,h:1.72,yaw:Math.PI,paint:0x225593},
+      {text:'QUEENS WHARF',x:5,y:6.69,z:-36.91,w:7.63,h:.86,yaw:Math.PI,ink:0x253b49}]},
+  {n:'Lady Elizabeth Lane gates',x:143,z:-295,yaw:-22,blocks:[],datumY:2,
+    model:queensGate,pavement:queensGatePaving,parkingContact:queensGateContact},
   {n:'Primeparking · 9 Stout Street',x:67,z:-630,yaw:36.67,datumY:2.06,blocks:[[97,-623]],
     model:wellingtonStoutParking,parkingContact:stoutParkingContact,deckCars:stoutParkedCars,
     signs:[{text:'PARKING',x:1.23,y:21.88,z:1.23,w:5.1,h:1.08,yaw:-Math.PI*.75,ink:0xf75739,paint:0x263541},
@@ -10137,7 +10325,7 @@ const WELLINGTON_SHOPS=[
   {n:'Bunny Street Corner',x:242,z:-701,blocks:[[242,-701],[292,-688]],model:quayBunny},
   {n:'Bluebridge Ferry Terminal',x:422,z:-724,yaw:38,blocks:[[422,-724]],model:quayBluebridge,
     signs:[{text:'bluebridge',x:0,y:6.35,z:-8.22,w:12,h:1.6,yaw:Math.PI,ink:0xffffff}]},
-  {n:'North Kumutoto',x:250,z:-430,yaw:0,datumY:1.8,blocks:[[226,-435]],model:queensKumutoto},
+  {n:'North Kumutoto',x:250,z:-430,yaw:0,datumY:1.8,blocks:[[226,-435]],model:queensKumutoto,bed:kumutotoBed,parkingContact:kumutotoContact},
   {n:'Kumutoto Site 9',x:215,z:-466,yaw:-22,blocks:[[215,-466]],model:queensSiteNine,
     signs:[{text:'BELL GULLY',x:0,y:17.69,z:29.31,w:8,h:1.04,paint:0x364954}]},
   {n:'Kumutoto Site 10',x:281,z:-576,yaw:-33,blocks:[[284,-574]],model:queensSiteTen,
