@@ -87,3 +87,31 @@ test('hospital parking stays on grade, keeps the lanes clear',()=>{
     }
   }
 });
+
+test('East campus roofs and elevated parking link clear Hospital Road',()=>{
+  const east=['Ward Support Block','University of Otago Wellington'].map(n=>root.getObjectByName(n));
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,1,0));
+  for(const [i,h] of [[0,67],[1,56.6]]){
+    const m=east[i];
+    ray.ray.origin.set(m.position.x,80,m.position.z);
+    ray.ray.direction.y=-1;
+    assert.ok(Math.abs(ray.intersectObject(m,false)[0].point.y-h)<.5);
+    for(const [x,z] of marks.find(b=>b.n===m.name).blocks)
+      assert.ok(map.buildings.some(b=>b[0]===x&&b[1]===z));
+  }
+  ray.ray.direction.y=1;
+  let crossed=false;
+  for(const [,,,,,,,p] of map.roads)for(let j=4;j<p.length;j+=4){
+    if(p[j]<385||p[j]>555||p[j+1]<2420||p[j+1]>2650)continue;
+    const dx=p[j]-p[j-4],dz=p[j+1]-p[j-3],len=Math.hypot(dx,dz);
+    for(let i=0;i<len;i++)for(const side of [-1,0,1]){
+      const x=p[j-4]+(dx*i+dz*side)/len,z=p[j-3]+(dz*i-dx*side)/len;
+      ray.ray.origin.set(x,p[j-2]+(p[j+2]-p[j-2])*i/len+.1,z);
+      const hit=ray.intersectObjects(east,false)[0];
+      if(!hit)continue;
+      assert.ok(hit.distance>3.2,'clearance at '+[x,z,hit.distance]);
+      if(hit.object===east[0]&&x>491)crossed=true;
+    }
+  }
+  assert.ok(crossed);
+});
