@@ -91,40 +91,39 @@ def body(drawing):
 
     # The raised rail starts above the grille corner and fades into the cowl.
     # A narrow painted slope catches the light along its outer edge.
-    cowl = [(0,964,1008),(557,951,933),(746,922,845)]
+    cowl = [(0,964,1008),(557,951,933),(744.88991,918.49632,845)]
     f0,f1 = nose_high[:2]
-    f2,f3,f4 = front.joint(2,753),front.joint(3,744),front.corner(front_side,706)
+    f2,f4 = front.joint(2,753),front.corner(front_side,706)
+    roll = [(0,803.56429,2115.14102),(344,794.92766,2096.94833),(367.26162,755.29068,2104.23136)]
+    crown = [(0,843.17038,1992.51934),(375,829.13926,1986.97908),(405,788.75062,1981.61735)]
+    middle = [(0,913.48863,1612.79151),(477,899.17327,1586.66961),(512,858.38731,1568.74283)]
+    # Planar strips keep each highlight continuous across the export diagonal.
+    # Let the lamp wrap down before the fender rises toward the wheel.
+    f3 = front.joint(3,747)
+    crown.append(edge(plane(roll[2],f2,crown[2],1),687.84204,1924.26217))
+    middle.append(edge(plane(crown[2],crown[3],middle[2],1),637.20901,1597.46718))
     nose_high[2:] = [f2,f3,f4]
-    roll = [(0,791.1,2109),(344,796,2096),(373,761,2087)]
-    crown = [(0,825,1996),(375,838,1989),(405,797,1985),(707,775.01,1953.68)]
-    middle = [(0,902.61,1627.35),(477,909,1579),(512,868,1567),(760,842.52,1522.49)]
     def panels(a,b):
         for p,q,r,t in zip(a,a[1:],b,b[1:]):
-            paint(p,q,t)
-            paint(p,t,r)
-    panels([f0,f1,f2],roll)
+            paint(p,q,t,r)
+    paint(f0,f1,roll[1],roll[0])
+    # The return above the inner lamp is one plane up to the hood ridge.
+    paint(f1,f2,roll[2],roll[1])
     panels(roll,crown)
-    paint(roll[2],f2,crown[3])
-    paint(roll[2],crown[3],crown[2])
+    paint(roll[2],f2,crown[3],crown[2])
     paint(f2,f3,crown[3])
-    arc = [(0,867.66,1824.66),(423,879,1795)]
-    panels(crown,arc)
-    panels(arc,middle)
-    paint(crown[1],crown[2],arc[1])
-    paint(arc[1],crown[2],middle[2])
-    paint(arc[1],middle[2],middle[1])
-    panels(crown[2:],middle[2:])
+    panels(crown,middle)
     panels(middle[:2],cowl)
     paint(middle[1],middle[2],cowl[1])
     paint(middle[2],cowl[2],cowl[1])
     paint(middle[2],middle[3],cowl[2])
     def shoulder_point(v):
         x,h,z = v
-        return x-32,h+64,z
+        return x-34.89756,h+51.68724,z
     sf,sk = shoulder_point(F),shoulder_point(K)
-    fan('paint',crown[3],f3,f4,F,sf,middle[3])
-    paint(sf,middle[3],cowl[2])
-    paint(sf,cowl[2],A)
+    paint(crown[3],f3,f4,F)
+    paint(crown[3],F,sf)
+    paint(crown[3],sf,A,cowl[2],middle[3])
 
     lens(front,'head',nose_low,nose_high,
          [[(333,581)],[],[(803,576),(825,581)],(583,578)],
@@ -286,21 +285,18 @@ def body(drawing):
         return pillar(z,h)
     height = drawing.size[2]
     peak_f,peak_r = (0,height,-4),(0,height-11,-815)
-    p3 = (451,height-9,peak_f[2])
+    p3 = (451,1391,-42.22225)
     p4 = edge(plane(peak_f,peak_r,p3,1),451,peak_r[2])
-    a3 = pillar(peak_f[2],height-39)
+    a3 = pillar(30.11671,1362.08173)
     a4 = roof_edge(peak_r[2],plane(p3,p4,a3,1))
     screen_top = (0,1325,242)
     glass_top = (0,1322,-1176)
     # The brow turns into the pillar above the upper corner of the glass.
     # Keep the roof rail and the windscreen opening at distinct heights.
-    a2 = pillar(221,1311)
-    brow = [screen_top,(458,1303,227),(539,1286,256)]
-    face('roof',peak_f,brow[0],brow[1])
-    face('roof',peak_f,brow[1],p3)
-    face('roof',p3,brow[1],brow[2])
-    face('roof',p3,brow[2],a2)
-    face('roof',p3,a2,a3)
+    a2 = pillar(214.4647,1303.94025)
+    brow = [screen_top,(458,1306.04684,235.37264),(539,1292.06071,262.94277)]
+    face('roof',peak_f,brow[0],brow[1],p3)
+    face('roof',p3,brow[1],brow[2],a2,a3)
     haunch = pillar(-949,1306)
     corner = (518,1290,-1107)
     middle = edge(plane(peak_r,p4,glass_top,1),435,-1141)
@@ -334,11 +330,11 @@ def body(drawing):
     face('frame',a3,a4,haunch,a5,*w[8:3:-1])
     face('frame',a5,D,*w[11:7:-1])
     face('frame',D,mount[2],w[0],*w[:10:-1])
-    face('frame',A,cowl[-1],*pillar_front,a2)
-    face('frame',a2,pillar_front[-1],brow[-1])
+    face('frame',A,cowl[-1],*pillar_front,brow[-1],a2)
     face('frame',D,back[-1],*pillar_rear,a5)
     face('frame',a5,pillar_rear[-1],lintel[-1])
-    face('glass',*w)
+    x,h,z = pillar(-240,1110)
+    fan('glass',(x+14,h,z),*w,w[0])
     fan('glass',(0,1196,525),*cowl,*pillar_front,*reversed(brow))
     fan('glass',(0,1181,-1529),*back,*pillar_rear,*reversed(lintel))
     face('roof',peak_f,p3,p4,peak_r)
@@ -358,7 +354,7 @@ def body(drawing):
 
     # Trim follows the folds on the painted panels, clear lenses remain uninterrupted.
     front.insert(skin,'grille',[(0,577),(277,581),(335,713),(328,725),(0,730)])
-    intake.insert(skin,'grille',[(0,313),(563,315),(589,355),(0,354)])
+    intake.insert(skin,'grille',[(0,313),(547,315),(568,322),(589,355),(0,354)])
     intake.insert(skin,'grille',[(0,378),(598,379),(626,422),(0,423)])
     intake.insert(skin,'grille',[(629,307),(758,311),(784,389),(660,386)])
     intake.insert(skin,'accent',[(0,331),(165,331),(165,496),(0,496)],inset=2.46)
