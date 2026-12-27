@@ -203,3 +203,14 @@ test('Space requests progressive rear braking without reverse or a front brake r
   release('Space');ride(30);
   assert.equal(car.rb.rearPedal,0);
 });
+
+test('holding S on a motorcycle stops it and W launches without a reverse shift',()=>{
+  const sim=new GameContext().simulation,sp=sim.CAR_SPECS.sv650,car=sim.planCar(sp);
+  const wheels=sim.vehicleWheels(sp,()=>'tarmac');
+  const {press,release,ride}=manualBikeKeys(sim,car,wheels,'tarmac');
+  press('KeyS');ride(120);
+  assert.ok(Math.abs(car.speed)<.05);
+  assert.equal(car.gear,0);
+  release('KeyS');press('KeyW');ride(60);
+  assert.ok(car.speed>1&&car.gear===1);
+});

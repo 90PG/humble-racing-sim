@@ -80,7 +80,7 @@ test('single-track machines countersteer, bank into the turn and return upright'
   }
 });
 
-test('front load rises under braking, wet stopping takes longer, bikes can only walk backwards',()=>{
+test('front load rises under braking, wet stopping takes longer, bikes brake to rest and launch from rollback',()=>{
   for(const id of bikes){
     function stop(surface){
       const {step,car}=drive(id,24,surface);
@@ -94,8 +94,12 @@ test('front load rises under braking, wet stopping takes longer, bikes can only 
     assert.ok(dry>19&&dry<40&&wet>dry*1.08,id+' dry '+dry+' wet '+wet);
     const launch=drive(id).step(280,{throttle:1});
     assert.ok(launch.speed>(id==='monkey125'?2:4)&&launch.rb.frontLoad<launch.rb.rearLoad,id);
-    const pushed=drive(id).step(840,{brake:1,reverseRequest:true});
-    assert.ok(pushed.speed<-.4&&pushed.speed>=-1.45,id+' backing '+pushed.speed);
+    const held=drive(id).step(840,{brake:1,reverseRequest:true});
+    assert.ok(Math.abs(held.speed)<.05&&!held.reverseGear&&held.gear===0,id);
+    const rollback=drive(id,-8/3.6);
+    assert.equal(rollback.step(1,{}).gear,0,id);
+    assert.equal(rollback.step(1,{throttle:1}).gear,1,id);
+    assert.ok(rollback.step(280,{throttle:1}).speed>0,id+' rollback '+rollback.car.speed);
   }
 });
 

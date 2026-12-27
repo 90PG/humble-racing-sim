@@ -110,7 +110,10 @@ export function createPowertrain(context){
 
     // reverseGear（490 的 reversing）：倒挡已结合时蠕行速度（|speed|<0.4）也保持 R——旧口径落到
     // 空挡判据里，HUD 在刚起步的倒挡上显示 N，转速也按怠速+油门计，与实际结合状态不符
-    if(sp.electric||sp.cvt){
+    // 后溜或自动驾驶用脚推车时，摩托车没有倒挡，给油即可一挡起步。
+    if(sp.bike&&speed<0){
+      vehicle.gear=throttle<.05?0:1;
+    }else if(sp.electric||sp.cvt){
       vehicle.gear=speed<-.4||vehicle.reverseGear?-1:Math.abs(speed)<.2&&throttle<.02?0:1;
     }else if(speed<-.4||vehicle.reverseGear){
       vehicle.gear=-1;
@@ -200,7 +203,7 @@ export function createPowertrain(context){
     }
     if(sp.burstCapacity&&throttle<.65)vehicle.burstEnergy=Math.min(sp.burstCapacity,vehicle.burstEnergy+45000*dt);
     if(sp.engineInertia)vehicle.reflectedInertia=0;
-    if(vehicle.gear===0||(speed<-.4&&controls.brake>0))return 0;
+    if(vehicle.gear===0||(!sp.bike&&speed<-.4&&controls.brake>0))return 0;
     const shiftFactor=vehicle.shiftT>0?1-smooth(vehicle.shiftT/(sp.shiftTime*.42)):1;
     // I·ω²/2 守恒，发动机惯量按总传动比的平方折算，平摊到驱动轮（kg·m²）。
     // 离合打滑时发动机独立维持起步转速，换挡期间按传递扭矩比例接合。

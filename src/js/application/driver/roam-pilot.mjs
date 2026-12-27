@@ -445,7 +445,7 @@ export function reverseForRoom(plan,nav,track,car,cars,st,dt){
   const left=2.7-dist,half=(spec.bodyLength||4.6)*.5;
   const width=spec.bike?(spec.tyreW?.[1]??180)/2000+.08:(spec.tw||1.6)*.5+.22;
   const rearWheel=spec.bike?(spec.wheelbase||1.45)*(spec.wdF??.5):half;
-  // A motorcycle may take several seconds just to engage reverse on a slope.
+  // A rider may need several seconds to walk a motorcycle back on a slope.
   // Allow a slow, moving bike to finish the same 2.7 m manoeuvre.
   const limit=spec.bike&&dist>.15?9:4;
   let ok=left>.16+speed*speed/9&&move.elapsed<limit&&cars.includes(move.c)&&!rearObstructed(car,cars);

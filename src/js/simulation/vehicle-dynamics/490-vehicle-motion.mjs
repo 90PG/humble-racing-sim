@@ -261,14 +261,14 @@ export function createDynamics(context, { tireGripBase, tyreDriveFac, tyreWidthF
     const fit=sp.wheelFit?.axles,RF=fit?.[0].rolling??(sp.bike?sp.bike.front[2]*.0127+sp.bike.front[0]*sp.bike.front[1]/100000:sp.wheelR),RR=fit?.[1].rolling??sp.wheelR;
     const brakeDemand=controls.brake*sp.brakeForce/sp.mass,brakeBias=sp.brakeBias||.62;
     const reverseRequest=controls.reverseRequest??(controls.brake>0&&controls.throttle===0);
-    const wantsReverse=(manual||car.roamAutoReverse===true)&&speed<.15&&reverseRequest&&!controls.handbrake;
+    const wantsReverse=(manual?!sp.bike:car.roamAutoReverse===true)&&speed<.15&&reverseRequest&&!controls.handbrake;
     car.reverseHold=wantsReverse?car.reverseHold+dt:0;
     const reversing=wantsReverse&&(speed<-.05||car.reverseHold>=.30);
     const braking=!reversing&&brakeDemand>0;
     // 倒挡结合有一段短促的渐进（类似液力变矩器充油），不会从静止瞬间以全力矩后窜
     car.reversePedal=damp(car.reversePedal||0,reversing?controls.brake:0,8,dt);
     // 倒挡口令给 stepPowertrain（310）：蠕行带 |speed|<0.4 不再落进空挡判据，挡位/转速都按 R 挡计
-    car.reverseGear=reversing;
+    car.reverseGear=!sp.bike&&reversing;
     const acc=(car.motionAcc||0)+dt;
     let steps=Math.floor(acc/FIXED_DT);
     if(steps>MOTION_MAX_STEPS){steps=MOTION_MAX_STEPS;car.motionAcc=0}
