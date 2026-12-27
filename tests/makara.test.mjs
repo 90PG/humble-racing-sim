@@ -221,3 +221,15 @@ test('Offline exports keep the same trail and structure faces as streaming',asyn
   assert.equal(seen.size,park.trails.length);
   assert.equal(spans.size,park.bridges.length);
 });
+
+test('Summit tower feet straddle bare earth and stay off the riding line',async()=>{
+  const {makaraSummitTower}=await import('../src/js/presentation/three-renderer/makara-mesh.mjs');
+  const {x,z,geometry}=makaraSummitTower();
+  assert.ok(park.nearest(x,z,15).distance>6);
+  const ground=park.dem.height(x,z);
+  close(Math.max(...geometry.pos.filter((_,i)=>i%3===1)),30);
+  for(const dx of [-2.1,2.1])for(const dz of [-2.1,2.1]){
+    const y=park.dem.height(x+dx,z+dz);
+    assert.ok(y>ground-1.6&&y<ground+.35);
+  }
+});

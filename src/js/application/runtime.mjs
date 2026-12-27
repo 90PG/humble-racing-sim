@@ -154,4 +154,4 @@ export class GameContext {
   get stageSeed(){ return this.getSeed?.() ?? 0 }
 }
 export {makaraTrails} from '../world/terrain/makara-trails.mjs';
-export {makaraTile} from '../presentation/three-renderer/makara-mesh.mjs';
+export {makaraTile,makaraSummitTower} from '../presentation/three-renderer/makara-mesh.mjs';

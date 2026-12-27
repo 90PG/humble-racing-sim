@@ -26,6 +26,7 @@ function buildStreamBackdrop(){
     const size=CITY_BACKDROP_TILES*TILE;
     let geo;
     if(game.track.nation==='nz'){
+      buildNzSummitTower(S);
       const grid=S.terrainGrid=RallyRuntime.nzBackdropGrid(TILE,settings.quality==='low');
       geo=new T.BufferGeometry();
       geo.setAttribute('position',new T.BufferAttribute(grid.positions,3));
@@ -91,7 +92,7 @@ function anchorFlock(f,cx,cz,ci){
 }
 function updateStreamProps(dt,t,cx,cz){
   if(game.track.cityMap)refreshCityBackdrop(stream,cx,cz);
-  if(stream.terrainGrid)updateNzRange(stream,dt);
+  if(stream.terrainGrid){updateNzRange(stream,dt);updateWellingtonWind(stream,t,cx,cz)}
   const S=stream,ci=Math.max(0,game.car.trackIndex|0);
   for(const c of S.chunks.values()){const a=c.ctx.anim.spectators;if(!a)continue;bobPeople(a.P,a.items,p=>{const d2=(p.x-cx)**2+(p.z-cz)**2;return d2<6400?Math.abs(Math.sin(t*7.5+p.ph))*.16*(1-d2/6400):0})}
   for(const layer of S.clouds)moveClouds(layer,dt,cx,cz);
@@ -317,4 +318,118 @@ function syncCitySkyline(S){
     setInst(im,n++,x-im.position.x,ground+(h-28)*.5,z-im.position.z,angle,w,h+28,d);
   }
   im.count=n;im.instanceMatrix.needsUpdate=true;
+}
+
+// Keep the mast visible beyond the trail tile radius, including from cars and aircraft.
+function buildNzSummitTower(S){
+  const {x,z,geometry:{pos,color,index}}=RallyRuntime.makaraSummitTower();
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(color,3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  const tower=new T.Mesh(geo,asset('nz:summitSteel',()=>new T.MeshLambertMaterial({
+    vertexColors:true,side:T.DoubleSide
+  })));
+  tower.name='Mākara Peak · radio tower';
+  tower.position.set(x,cityApi.terrain(x,z),z);
+  tower.castShadow=tower.receiveShadow=true;
+  S.geos.push(geo);
+  S.root.add(tower);
+}
+
+// © OpenStreetMap contributors (ODbL), generator:source=wind, Wellington.
+// Projected east, south, hub height (West Wind 68, Mill Creek 80, Brooklyn 44).
+const wellingtonWindSites=[
+  [156085,-17218,68],[155751,-17331,68],[155918,-17505,68],[155967,-17829,68],[156424,-17875,68],
+  [156128,-18017,68],[156229,-18449,68],[156391,-18738,68],[156511,-19078,68],[162642,-19226,44],
+  [156455,-19488,68],[156446,-19818,68],[156603,-20174,68],[156781,-20418,68],[156762,-20761,68],
+  [156392,-21369,68],[155923,-21582,68],[156142,-21794,68],[156199,-22142,68],[156481,-22680,68],
+  [156683,-22912,68],[156925,-22968,68],[157090,-23310,68],[157249,-23641,68],[157180,-24066,68],
+  [155687,-24191,68],[155098,-24461,68],[155741,-24610,68],[155494,-24621,68],[155248,-24690,68],
+  [155957,-24715,68],[156212,-24801,68],[156445,-24898,68],[155088,-25133,68],[155321,-25555,68],
+  [157958,-25536,68],[157522,-25762,68],[155394,-25911,68],[157764,-25895,68],[158909,-25885,68],
+  [157177,-25959,68],[157983,-25976,68],[158606,-25985,68],[158221,-26050,68],[157366,-26247,68],
+  [158799,-26290,68],[157001,-26413,68],[158258,-26448,68],[158491,-26491,68],[157479,-26555,68],
+  [156748,-26578,68],[158946,-26535,68],[157184,-26675,68],[158635,-26774,68],[157490,-26929,68],
+  [157154,-27093,68],[158751,-27064,68],[158952,-27204,68],[157598,-27285,68],[157810,-27427,68],
+  [158794,-27518,68],[158812,-27924,68],[159063,-28726,68],[161979,-29730,80],[161300,-29810,80],
+  [161517,-29895,80],[162190,-29925,80],[162326,-30224,80],[161581,-30503,80],[162824,-30563,80],
+  [161770,-30616,80],[162242,-30638,80],[162452,-30701,80],[161955,-30824,80],[162894,-31006,80],
+  [161969,-31223,80],[162504,-31532,80],[162038,-31567,80],[162939,-31672,80],[162702,-31706,80],
+  [163220,-31803,80],[162143,-31869,80],[162962,-32061,80],[162226,-32164,80],[163245,-32209,80],
+  [162429,-32246,80],[162585,-32495,80],[163149,-32600,80],[163195,-33016,80],
+];
+function windTowerGeometry(){
+  const pearl=0xe9edef;
+  // Origin at hub height. Extend the foot below the coarse horizon grid.
+  return mergeGeo([
+    [new T.CylinderGeometry(1.34,2.38,90,12),pearl,xform(0,-45,0)],
+    [new T.CylinderGeometry(3,3.4,1.2,12),0xa3a39b,xform(0,-68,0)],
+    [new T.BoxGeometry(1.1,2.5,.28),0x65757c,xform(0,-66.2,2.12)],
+    [new T.BoxGeometry(3.7,3.6,9),pearl,xform(0,0,-1.55)],
+    [new T.BoxGeometry(3.3,.65,4.8),0xc6cfd2,xform(0,2,-2)],
+    [new T.BoxGeometry(2.9,1.1,.12),0x71828b,xform(0,.18,-6.06)],
+    [new T.CylinderGeometry(1.4,1.4,1.6,12),0x859098,xform(0,0,3.5,Math.PI/2)]
+  ]);
+}
+function windRotorGeometry(){
+  // Loft pitched elliptical sections along one blade, then repeat around local Z.
+  const pos=[],idx=[],sections=[
+    // radius, chord, thickness, pitch, sweep
+    [1,2,2,.52,0],[4,2.35,1.68,.46,0],[9,3.55,1.04,.32,-.38],
+    [17,2.86,.68,.19,-.28],[29,1.94,.38,.1,.08],[38,1.05,.2,.04,.46],[41.2,.14,.09,0,.92]
+  ];
+  for(const [r,w,d,p,s] of sections){
+    const base=pos.length/3;
+    for(let i=0;i<8;i++){
+      const x=w*.5*Math.cos(i*Math.PI/4),z=d*.5*Math.sin(i*Math.PI/4);
+      pos.push(s+x*Math.cos(p)-z*Math.sin(p),r,r*.028+x*Math.sin(p)+z*Math.cos(p));
+      if(base){
+        const a=base+i,b=base+(i+1)%8;
+        idx.push(a-8,a,b,b,b-8,a-8);
+      }
+    }
+  }
+  for(let i=1;i<7;i++)idx.push(48,49+i,48+i);
+  const blade=new T.BufferGeometry();
+  blade.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  blade.setIndex(idx);blade.computeVertexNormals();
+  return mergeGeo([
+    [new T.SphereGeometry(2,12,8),0xf3f5f6,xform(0,0,.36,0,0,0,1,1,1.24)],
+    ...[0,1,2].map(i=>[blade,0xf8fafb,xform(0,0,0,0,0,i*2*Math.PI/3)])
+  ]);
+}
+function makeWellingtonWind(S){
+  const material=asset('wind:paint',()=>new T.MeshLambertMaterial({vertexColors:true}));
+  const batch=(key,make)=>{
+    const mesh=new T.InstancedMesh(asset(key,make),material,wellingtonWindSites.length);
+    mesh.name=key;
+    S.root.add(mesh);
+    return mesh;
+  };
+  const towers=batch('wind:towers',windTowerGeometry),rotors=batch('wind:rotors',windRotorGeometry);
+  rotors.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const hubs=wellingtonWindSites.map(([x,z,h],i)=>{
+    const scale=h===44?22/41.2:1,yaw=-2.46+.09*Math.sin(i*13);
+    const y=cityApi.terrain(x,z)+h;
+    towers.setMatrixAt(i,xform(x,y,z,0,yaw,0,scale,h/68,scale));
+    const mount=xform(x,y,z,0,yaw,0,scale,scale,scale);
+    mount.multiply(new T.Matrix4().makeTranslation(0,0,4.65));
+    return {mount,phase:i*2.39996,speed:(1.12+.14*Math.sin(i*7.3))*(h===44?1.48:1)};
+  });
+  return {towers,rotors,hubs,spin:new T.Matrix4()};
+}
+function updateWellingtonWind(S,t,cx,cz){
+  const nearby=Math.hypot(cx-159000,cz+23000)<game.camera.far+8500;
+  if(!nearby&&!S.wind)return;
+  const wind=S.wind??=makeWellingtonWind(S);
+  wind.towers.visible=wind.rotors.visible=nearby;
+  if(!nearby)return;
+  for(let i=0;i<wind.hubs.length;i++){
+    const {mount,phase,speed}=wind.hubs[i];
+    wind.spin.makeRotationZ(phase-t*speed).premultiply(mount);
+    wind.rotors.setMatrixAt(i,wind.spin);
+  }
+  wind.rotors.instanceMatrix.needsUpdate=true;
 }

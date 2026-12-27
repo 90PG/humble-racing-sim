@@ -76,3 +76,21 @@ test('the Sky Tower has a continuous section and Eden Park has four grounded flo
   assert.equal(new Set(poles.map(p=>[Math.sign(p.min.x),Math.sign(p.min.z)].join())).size,4);
   assert.ok(park.every(p=>p.min.y>=-2&&p.max.y<=46.01));
 });
+
+test('Sky Stadium roof, turf and orientation use metre-scale Wellington dimensions',()=>{
+  const stadium=city.find(m=>m.n==='天空体育场'),bounds=new T.Box3();
+  let turf;
+  const add=(g,color,x=0,y=0,z=0)=>{
+    g.computeBoundingBox();
+    const b=g.boundingBox.translate(new T.Vector3(x,y,z));
+    bounds.union(b);
+    if(g.type==='CylinderGeometry')turf=b;
+    g.dispose();
+  };
+  stadium.model(add,(x,y,z,w,h,d,c)=>add(new T.BoxGeometry(w,h,d),c,x,y,z));
+  const span=bounds.getSize(new T.Vector3()),grass=turf.getSize(new T.Vector3());
+  assert.ok(Math.abs(span.x-185)<.05&&Math.abs(span.z-235)<.05);
+  assert.ok(Math.abs(bounds.max.y-turf.max.y-26)<.1);
+  assert.ok(Math.abs(Math.PI*grass.x*grass.z/4-16162)<1);
+  assert.ok(Math.abs(stadium.yaw-2.77+11.2)<.1);
+});

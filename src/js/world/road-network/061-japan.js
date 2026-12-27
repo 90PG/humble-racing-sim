@@ -755,7 +755,10 @@ function makeNationWorld(cfg){
     data.grid=nationOverlayGrid(overlay,gridBounds);
     data.mask=overlayMask(data.rings);
     data.terrainOffset=overlay.config.elevationOffset||0;
-    data.customLandmarks=(api.landmarks||[]).map(mark=>{
+    const custom=api.landmarks?.slice()||[];
+    if(overlay.config.shops)custom.push(...overlay.config.shops);
+    if(overlay.config.campus)custom.push(overlay.config.campus);
+    data.customLandmarks=custom.map(mark=>{
       const p=cityToNation(overlay,mark.x,mark.z);
       const blocks=mark.blocks?.map(([x,z])=>{
         const q=cityToNation(overlay,x,z);
@@ -774,7 +777,7 @@ function makeNationWorld(cfg){
     }
     for(const block of map.buildings||[]){
       const [x,z,w,h,height,angle]=block;
-      if(api.landmarks?.some(mark=>cityLandmarkReplaces(mark,x,z,w,h)))continue;
+      if(custom.some(mark=>cityLandmarkReplaces(mark,x,z,w,h)))continue;
       const {p,ex,ez}=overlayFrame(overlay,x,z),c=Math.cos(angle),s=Math.sin(angle);
       if(!data.mask.contains(p.x,p.z))continue;
       const wx=ex.x*c-ez.x*s,wz=ex.z*c-ez.z*s,dx=ex.x*s+ez.x*c,dz=ex.z*s+ez.z*c;
@@ -3029,7 +3032,7 @@ function makeNationWorld(cfg){
       const cityOverlays=new Set((N.currentBuilt?.map.overlayLandmarks||[]).map(item=>item.overlay));
       for(const overlay of cityOverlays){
         overlay.api.buildLandmarks({
-          root,
+          root,campus:overlay.config.campus,shops:overlay.config.shops,
           landmarkTerrain,
           toWorld:(x,z)=>{const p=cityToNation(overlay,x,z);return{x:p.x,z:p.z,yaw:overlayYaw(overlay,x,z,0)}},
           terrain:(x,z)=>N.terrain(x,z),

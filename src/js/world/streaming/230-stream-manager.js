@@ -22,6 +22,7 @@ function streamDispose(){
   for(const t of S.tiles.values())tileUnload(t,true);
   for(const c of S.chunks.values())chunkUnload(c.ctx);
   S.harbourBridge?.geometry.dispose();
+  S.wind?.towers.dispose();S.wind?.rotors.dispose();
   for(const g of S.geos)g.dispose();
   for(const {im} of S.clouds){im.material.dispose();im.dispose()}
   if(S.far&&!Array.isArray(S.far.material))S.far.material.dispose();

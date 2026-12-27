@@ -125,6 +125,77 @@ function sign(buf,labels,s,local,park){
   beam(buf,left,r,.052,.22,palette.sign);
   labels.push({trail,center:add(center,scale(toward,.029)),right});
 }
+// Estimated site on the summit bench, clear of Peak Flow and the access track.
+export function makaraSummitTower(){
+  const buf=buffer(),point=(x,y,z)=>[x,y,z];
+  const zinc=[.43,.49,.51],steel=palette.steel,white=[.83,.84,.79],concrete=[.36,.35,.31];
+  const bar=(a,b,w,c=zinc)=>beam(buf,a,b,w,w,c);
+  const radius=h=>Math.max(.64,2.1-h*.073);
+  const corner=(i,h,r=radius(h))=>point(i===0||i===3?-r:r,h,i<2?-r:r);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    bar(corner(i,-1.6,2.1),corner(i,.35,2.1),.88,concrete);
+    bar(corner(i,.35,2.1),corner(i,.45,2.1),.54,steel);
+    for(let h=0;h<25;h+=2.5){
+      const a=corner(i,h),b=corner(j,h),c=corner(i,h+2.5),d=corner(j,h+2.5);
+      bar(a,c,h<10?.2:.145);
+      bar(c,d,.11);
+      bar(a,d,.076,steel);
+      bar(b,c,.076,steel);
+    }
+  }
+  for(const h of [12,18.6,20.8,22.5,24,25]){
+    for(let i=0;i<4;i++)bar(corner(i,h),point(0,h,0),.11,steel);
+  }
+  // Internal ladder and feeder bundle.
+  for(const x of [-.24,.24])bar(point(x,0,.32),point(x,26,.32),.06);
+  for(let i=1;i<=74;i++)bar(point(-.24,i*.35,.32),point(.24,i*.35,.32),.045);
+  bar(point(-.42,0,-.38),point(-.42,25,-.38),.14,[.044,.052,.055]);
+  for(const h of [15,22.5]){
+    const r=radius(h)+.73;
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      beam(buf,corner(i,h,r),corner(j,h,r),.74,.16,steel);
+      bar(corner(i,h-1.4),corner(i,h,r),.09);
+      bar(corner(i,h,r),corner(i,h+1,r),.06);
+      for(const y of [.52,1])bar(corner(i,h+y,r),corner(j,h+y,r),.05);
+    }
+  }
+  // Sector panels on paired brackets, facing three different bearings.
+  const radial=(angle,r,h)=>point(Math.cos(angle)*r,h,Math.sin(angle)*r);
+  for(let i=0;i<3;i++){
+    const angle=.3+i*Math.PI*2/3;
+    for(const h of [24,25.5])bar(radial(angle,0,h),radial(angle,1.46,h),.105);
+    bar(radial(angle,1.41,23.55),radial(angle,1.41,26),.09,steel);
+    beam(buf,radial(angle,1.43,24.75),radial(angle,1.67,24.75),.52,2.36,white);
+  }
+  // Microwave radomes with dark rims and recessed circular faces.
+  for(const [angle,h,r] of [[1.18,18.6,1.04],[-.42,20.8,.71],[3.5,12,1.18]]){
+    bar(radial(angle,0,h),radial(angle,1.85,h),.22,steel);
+    const ring=(i,d,s)=>{
+      const a=i*Math.PI/8,t=r*s*Math.cos(a);
+      return add(radial(angle,d,h+r*s*Math.sin(a)),[-Math.sin(angle)*t,0,Math.cos(angle)*t]);
+    };
+    for(let i=0;i<16;i++){
+      const edge=(d,s,e,t,c)=>quad(buf,ring(i,d,s),ring(i+1,d,s),ring(i+1,e,t),ring(i,e,t),c);
+      edge(1.82,.28,2.22,1,zinc);
+      edge(2.22,1,2.58,1,steel);
+      edge(2.58,1,2.54,.93,zinc);
+    }
+    for(const [d,s,c] of [[2.54,.93,white],[1.82,.28,steel]]){
+      const center=vertex(buf,radial(angle,d,h),c);
+      for(let i=0;i<16;i++){
+        const a=vertex(buf,ring(i,d,s),c),b=vertex(buf,ring(i+1,d,s),c);
+        buf.index.push(center,...(d>2?[a,b]:[b,a]));
+      }
+    }
+  }
+  bar(point(0,22.5,0),point(0,27,0),.22);
+  bar(point(0,27,0),point(0,30,0),.095,white);
+  bar(point(0,27,0),point(0,27.34,0),.32,[.95,.045,.012]);
+  return {x:159512,z:-21780,geometry:buf};
+}
+
 export function makaraTile(park,ix,iz){
   const strips=park.tile(ix,iz);
   if(!strips.length)return null;
