@@ -16,11 +16,13 @@ A [parking listing at 150 Molesworth](https://www.sharedspace.co.nz/listings/det
 
 Enter from Molesworth on the upper level, follow the aisle east and take the marked bend to B1. Drive west past the ramp, use the west cross aisle and take the east exit along the central aisle. Both the upper and lower aisles allow a return trip. In local coordinates the portals are at (-48.2,53) and (35,72.5). The 6.5 m wide ramp descends 4.55 m over two tangents and an 8 m radius semicircle. Surface and wheel contact share the same triangles.
 
+The upper rows leave a central crossing between the two banks visible in the aerial. The garage regression tests sweep a 4.9 m vehicle along the route in both directions using the game collision solver. They also check the mapped Molesworth and Murphy access road joins independently. These checks cover the model, not the as-built basement geometry.
+
 ## Thorndon Brewery Tower (Former)
 
 ![Brewery tower from the car park, both corners, rear and above](thorndon-brewery.png)
 
-The [Heritage New Zealand listing](https://www.heritage.org.nz/list-details/4426/4426) describes the perpendicular pitched roofs, decorative gables and progressive window detailing. Compare the [daylight corner with awnings](https://hnzptlistonlineproduction.azurewebsites.net/list/image/4426a_lg.jpg), [opposite corner](https://cdn.zipleaf.com/img/6a5vps45wqym.jpg) and the night view above. The projecting bay has upper-level collision rails. The concealed junction with the supermarket, window spacing on obscured walls and roof heights are approximate. Earlier parking previews show the preceding tower model.
+The [Heritage New Zealand listing](https://www.heritage.org.nz/list-details/4426/4426) describes the perpendicular pitched roofs, decorative gables and progressive window detailing. Compare the [daylight corner with awnings](https://hnzptlistonlineproduction.azurewebsites.net/list/image/4426a_lg.jpg), [opposite corner](https://cdn.zipleaf.com/img/6a5vps45wqym.jpg) and the night view above. The projecting bay has upper-level collision rails. The concealed junction with the supermarket, window spacing on obscured walls and roof heights are approximate. The initial precinct overview shows the preceding tower model.
 
 ## Starfish Fish & Chips To Go
 

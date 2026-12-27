@@ -120,3 +120,64 @@ test('Starfish faces the upper entrance and leaves the driveway and basement cle
   }
   assert.ok(Math.abs(height(-36,61,13.8)-13.8)<1e-6);
 });
+
+test('Molesworth to Murphy and back clears both decks with the game collision solver',async()=>{
+  const {createCollisions}=await import('../src/js/simulation/collision-system/160-collision.mjs');
+  const collisions=createCollisions({track:{}},{});
+  collisions.obstacles.push(...garage.obstacles);
+  collisions.indexObstacles();
+  const path=[];
+  function line(x,z,u,v){
+    const count=Math.ceil(Math.hypot(u-x,v-z)*5);
+    for(let i=0;i<=count;i++)path.push([x+(u-x)*i/count,z+(v-z)*i/count]);
+  }
+  function arc(x,z,r,start,end){
+    for(let i=0;i<=128;i++){
+      const t=start+(end-start)*i/128;
+      path.push([x+r*Math.cos(t),z+r*Math.sin(t)]);
+    }
+  }
+  line(-48.2,53,36,53);
+  arc(36,45,8,Math.PI/2,-Math.PI/2);
+  line(36,37,-26,37);
+  arc(-26,44,7,-Math.PI/2,-Math.PI);
+  line(-33,44,-33,65.5);
+  arc(-26,65.5,7,Math.PI,Math.PI/2);
+  line(-26,72.5,35,72.5);
+  const crossing=[];
+  for(let z=53;z<85;z+=.2)crossing.push([-2,z]);
+  for(const route of [path,path.slice().reverse(),crossing]){
+    let ref=route[0][0]===35?13.8:base;
+    for(let i=0;i<route.length;i++){
+      const [u,v]=route[i],[x,z]=point(u,v);
+      const [a,b]=point(...route[Math.max(0,i-1)]),[c,d]=point(...route[Math.min(route.length-1,i+1)]);
+      const len=Math.hypot(c-a,d-b),y=height(u,v,ref);
+      assert.ok(Math.abs(y-ref)<.04,'floor step at '+[u,v]);
+      ref=y;
+      const car={position:{x,y,z},spec:{tw:1.7,bodyLength:4.9,mass:1600},
+        rb:{p:[x,y,z],v:[0,0,0],w:[0,0,0],q:[0,0,0,1],I:[900,1800,900]}};
+      collisions.resolveVehicleContacts(car,(c-a)/len,(d-b)/len);
+      assert.ok(Math.hypot(car.position.x-x,car.position.z-z)<1e-6,'collision at '+[u,v,y]);
+    }
+  }
+});
+
+test('Both garage thresholds meet mapped road edges within 15 cm vertically',()=>{
+  const roads=map.roads.map(([,id,width,,,,,p])=>{
+    const points=[];
+    for(let i=0;i<p.length;i+=4)points.push(p.slice(i,i+3));
+    return {name:map.names[id],width,points};
+  });
+  const east=roads.find(r=>r.points.some(([x,z])=>Math.hypot(x-190.2,z+1306.5)<.1));
+  assert.ok(east.points.some(([x,z])=>roads.some(r=>r.name==='Murphy Street'&&
+    r.points.some(([a,b])=>Math.hypot(a-x,b-z)<.1))));
+  for(const [u,v,links] of [[-48.2,53,roads.filter(r=>r.name==='Molesworth Street')],[35,72.5,[east]]]){
+    const x=supermarket.x+u,z=supermarket.z+v;
+    assert.ok(links.some(({width,points})=>points.slice(1).some(([a,b,h],i)=>{
+      const [p,q,y]=points[i],dx=a-p,dz=b-q;
+      const t=Math.max(0,Math.min(1,((x-p)*dx+(z-q)*dz)/(dx*dx+dz*dz)));
+      const grade=y+(h-y)*t;
+      return Math.hypot(x-p-dx*t,z-q-dz*t)<=width/2&&Math.abs(height(u,v,grade)-grade)<.15;
+    })));
+  }
+});

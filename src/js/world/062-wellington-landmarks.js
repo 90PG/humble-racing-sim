@@ -7431,21 +7431,33 @@ function wellingtonKateSheppard(add,box){
 // Murphy Street and Pipitea Street. Photo register and limits in reference/thorndon.md.
 const THORNDON_LOWER=-4.55;
 const THORNDON_FISH={x:-40.8,z:59.2,half:2.5,depth:9};
+// [start X, bay count, row centre Z]. Leave the north-south crossing
+// between the two banks of cars visible in the aerial photograph.
+const THORNDON_UPPER_ROWS=[
+  ...[58.5,63.5,74.5,79.5].flatMap(z=>[[-23.4,7,z],[1.3,7,z]]),
+  [-32.5,21,90.4]
+];
 function thorndonParking(strip){
   strip(-43,26,37,93,0x69696c);
-  for(const z of [61,66,79,84]){
-    if(z===61||z===79)strip(-29,17.8,z+2.4,z+2.5,0xe5e3da,.018);
-    for(let i=0;i<=18;i++)strip(-29+i*2.6,-28.9+i*2.6,z-2.5,z+2.5,0xe5e3da,.017);
+  for(const [start,count,z] of THORNDON_UPPER_ROWS){
+    if(z!==63.5&&z!==79.5)strip(start,start+count*2.6,z+2.4,z+2.5,0xe5e3da,.018);
+    for(let i=0;i<=count;i++){
+      const x=start+i*2.6;
+      strip(x,x+.1,z-2.5,z+2.5,0xe5e3da,.017);
+    }
   }
+  for(let z=56;z<86;z+=3)strip(-2,-1.88,z,z+1.4,0xf1cf80,.017);
 }
 function thorndonCars(){
   const cars=[];
-  for(const [level,rows] of [[0,[61,66,79,84]],[THORNDON_LOWER,[47,52,63,82]]]){
-    for(const z of rows)for(let i=0;i<18;i++){
-      const k=i*7+z;
-      if(k%5>1)cars.push([['fit14','crv','gti7','nhw20'][k%4],k%11/11,-27.7+i*2.6,z,k%2*180,false,level]);
+  function row(level,start,count,z){
+    for(let i=0;i<count;i++){
+      const k=i*7+Math.round(z);
+      if(k%5>1)cars.push([['fit14','crv','gti7','nhw20'][k%4],k%11/11,start+(i+.5)*2.6,z,k%2*180,false,level]);
     }
   }
+  for(const args of THORNDON_UPPER_ROWS)row(0,...args);
+  for(const z of [47,52,63,82])row(THORNDON_LOWER,-29,18,z);
   return cars;
 }
 
@@ -7458,6 +7470,8 @@ function thorndonLayout(){
     parts.push({kind,x:(x0+x1)/2,z:(z0+z1)/2,y:y+h/2,w:x1-x0,d:z1-z0,h,color,slope:0});
   }
   slab('floor',-43,26,37,93,-.36,.36,concrete);
+  // The B1 tangent runs under the store, beyond the upper parking slab.
+  slab('ceiling',-38,26,32,37,-.36,.35,concrete);
   slab('floor',-38,26,32,93,low-.32,.32,asphalt);
   slab('floor',26,35,69,76,low-.32,.32,asphalt);
   slab('floor',-48.2,-43,48,58,-.35,.35,asphalt);
