@@ -9618,7 +9618,218 @@ function wellingtonMidlandPark(add,box){
   }
 }
 
+// 9 Stout Street. The northwest deck corner is (0,0), +X runs to
+// Whitmore, +Z down Ballance. The internal circulation is a game layout.
+const STOUT_RISE=3.1,STOUT_ROOF=6*STOUT_RISE;
+function stoutParkedCars(){
+  const cars=[];
+  for(let i=1;i<=6;i++)for(const j of [0,3,5]){
+    cars.push([['fit14','hybrid12','gti7'][(i+j)%3],(i+j)/13,3.4,15+3*j,90,false,i*STOUT_RISE]);
+  }
+  return cars;
+}
+function stoutDecks(){
+  const parts=[],edge=0xd6d4ca;
+  function slab(l,r,b,f,y,slope=0){
+    parts.push({kind:'floor',x:(l+r)/2,z:(b+f)/2,y:y-.13,w:r-l,d:f-b,h:.26,slope,color:0x737679});
+  }
+  function wall(x,z,w,d,y,h,color=edge){
+    parts.push({kind:'wall',x,z,w,d,y:y+h/2,h,slope:0,color});
+  }
+  for(let i=0;i<=6;i++){
+    const y=i*STOUT_RISE;
+    slab(0,39,4.5,13,y);
+    slab(4.5,39,1,4.5,y);
+    slab(0,14,13,34,y);
+    slab(23,39,13,30,y);
+    slab(23,26,30,34,y);
+    slab(0,26,34,46,y);
+    if(i<6)slab(14,23,13,34,y+STOUT_RISE/2,STOUT_RISE/21);
+    if(i){
+      wall(21.75,1.14,34.5,.28,y,1.18);
+      wall(.14,25.25,.28,41.5,y,1.18);
+    }
+    wall(38.86,15.5,.28,29,y,1.18);
+    wall(32.5,29.86,13,.28,y,1.18);
+    wall(25.86,38,.28,16,y,1.18);
+    wall(13,45.86,26,.28,y,1.18);
+  }
+  slab(30,38,-8,1,0);
+  // Block the visually rounded corner beyond the usable part of the slab.
+  wall(2.25,4.55,4.5,.24,0,STOUT_ROOF+1);
+  wall(4.55,2.25,.24,4.5,0,STOUT_ROOF+1);
+  // Full-height dividers stop a vehicle crossing between ramp and aisle.
+  for(const x of [14,23])wall(x,23.5,.26,21,0,STOUT_ROOF+1);
+  wall(18.5,34,9,.24,0,2.2);
+  wall(18.5,13,9,.24,STOUT_ROOF,1.1);
+  wall(15,1.3,30,.6,0,3.1);
+  wall(.32,23,.64,46,0,3.1);
+  wall(26.5,3,5.4,5,0,26);
+  for(const x of [4.5,13,22,30,38.65])wall(x,1.36,.46,.48,0,STOUT_ROOF);
+  for(const z of [4.5,12,21,30,39,45.6])wall(.36,z,.5,.48,0,STOUT_ROOF);
+  for(const [,,x,z,,,y] of stoutParkedCars())parts.push({kind:'car',x,z,y:y+.735,w:4.5,h:1.47,d:1.9,slope:0});
+  return parts;
+}
+function stoutParkingContact(origin,yaw,base){
+  return wellingtonGarageContact(origin,yaw,base,stoutDecks(),0);
+}
+function wellingtonStoutParking(add,box){
+  const white=0xe5e1d8,dark=0x2a3943,glass=0x3b7686,blue=0x274d86;
+  for(const p of stoutDecks()){
+    if(p.kind==='car')continue;
+    const g=new T.BoxGeometry(p.w,p.h,p.d);
+    if(p.slope){
+      const v=g.attributes.position;
+      for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+p.slope*v.getZ(i));
+      g.computeVertexNormals();
+    }
+    add(g,p.color,p.x,p.y,p.z);
+  }
+  // Repeated directions on the approach, return aisle and ramp.
+  function arrow(x,y,z,a){
+    for(const k of [-1,1])add(new T.BoxGeometry(1.22,.022,.16).rotateY(a+k*.69),0xf7cf4c,
+      x+Math.sin(a)*k*.37,y+.022,z+Math.cos(a)*k*.37);
+  }
+  arrow(29,0,9,0);
+  arrow(34,0,5,-Math.PI/2);
+  for(let i=0;i<6;i++){
+    const y=i*STOUT_RISE;
+    arrow(18.5,y,11,Math.PI/2);
+    arrow(9,y+STOUT_RISE,29,-Math.PI/2);
+    for(const z of [16,23,30]){
+      const deck=y+(z-13)*STOUT_RISE/21;
+      if(i<5)box(18.5,deck+2.71,z,3.4,.085,.34,0xfff6da);
+      for(const x of [14.17,22.83]){
+        add(new T.BoxGeometry(.085,.28,7.13).rotateX(-Math.atan(STOUT_RISE/21)),blue,x,deck+1,z);
+        box(x,deck+.95,z,.14,.7,.4,0xffc345);
+      }
+    }
+  }
+  function corner(r,y,h,color){
+    add(new T.CylinderGeometry(r,r,h,20,1,false,Math.PI,Math.PI/2),color,4.5,y,4.5);
+  }
+  for(let i=1;i<=6;i++){
+    const y=STOUT_RISE*i;
+    corner(4.5,y+.44,1.4,white);
+    corner(4.28,y+1.19,.12,glass);
+    corner(4.53,y+.13,.11,0x898c89);
+    corner(4.12,y-.91,1.22,dark);
+    box(.04,y+1.19,25.25,.14,.12,41.5,glass);
+    box(21.75,y+1.19,1.03,34.5,.12,.14,glass);
+    for(let j=0;j<=7;j++)box(3.33,y+.014,13.5+j*3,5.56,.026,.09,white);
+    for(let j=0;j<=5;j++)box(35.65,y+.014,11+j*3,5.7,.026,.09,white);
+    for(const z of [8,39])for(const k of [-1,1])
+      add(new T.BoxGeometry(1.4,.024,.18).rotateY(k*.6),0xffca47,13.3,y+.016,z+k*.38);
+  }
+  // Glazed lift shaft and the round rooftop parking beacon.
+  box(26.5,12,.22,5.4,24,.61,glass);
+  for(let j=0;j<=4;j++)box(23.8+j*1.35,12,-.14,.088,24,.12,white);
+  for(let i=0;i<=12;i++)box(26.5,i*2,-.14,5.4,.09,.11,0x92b2b1);
+  box(26.5,26.1,3,6.55,.34,6.3,0x6f9594);
+  for(const a of [.1,.77,1.48])add(new T.CylinderGeometry(.08,.08,2.6,8),dark,
+    4.5-4.16*Math.cos(a),21,4.5-4.16*Math.sin(a));
+  corner(4.75,22.52,.25,0x628789);
+  corner(4.44,21.87,1.09,dark);
+  box(17,10.2,.84,7.9,15.2,.38,white);
+  box(17,10.2,.6,7.5,14.8,.16,blue);
+  box(34,3.18,.42,8,.56,2.26,blue);
+  for(const x of [30.65,37.4])box(x,1.05,1,.31,2.1,.31,0xefbd42);
+  box(.08,1.42,25,.32,2.94,42,dark);
+  box(-.66,2.88,25,2,.22,42,0x6d8485);
+  for(let z=5;z<46;z+=2.6)box(-.14,1.38,z,.22,2.82,.12,white);
+  box(11.9,1.45,.98,23,2.9,.19,dark);
+  corner(5.68,2.96,.55,white);
+  corner(4.48,1.32,2.68,dark);
+  for(let i=0;i<=5;i++){
+    const a=i*Math.PI/10;
+    box(4.5-4.5*Math.sin(a),1.3,4.5-4.5*Math.cos(a),.14,2.6,.14,white);
+  }
+}
+
+function wellingtonMissions(add,box){
+  const stone=0xe9e3d6,trim=0xfffaec,glass=0x283136,roof=0x9e5149;
+  box(0,6.35,0,13.6,14.7,28,stone);
+  const pitch=Math.atan2(3.75,6.8);
+  for(const side of [-1,1])
+    add(new T.BoxGeometry(8,.24,28.5).rotateZ(-side*pitch),roof,side*3.4,15.52,0);
+  function gable(face,y,w,h){
+    const shape=new T.Shape();
+    shape.moveTo(-w/2,0);shape.lineTo(0,h);shape.lineTo(w/2,0);shape.closePath();
+    face.part(new T.ExtrudeGeometry(shape,{depth:.35,bevelEnabled:false}),stone,0,y,0);
+    for(const side of [-1,1])face.part(new T.BoxGeometry(Math.hypot(w/2,h),.28,.48)
+      .rotateZ(-side*Math.atan2(h,w/2)),trim,side*w/4,y+h/2,.24);
+    for(let j=-1;j<=1;j++)face.slab(j*.56,y+.75,.39,.18,.7,.13,glass);
+  }
+  for(const side of [-1,1]){
+    const end=stoutFront(add,side<0?Math.PI:0,0,side*14);
+    gable(end,13.58,13.8,3.87);
+    for(const y of [.55,5.54,6.06,13.48])end.slab(0,y,.18,14,.28,.55,trim);
+    end.arch(0,10.94,.19,1.85,6.6,trim,glass);
+    end.arch(0,3.11,.22,1.18,0,trim,glass);
+    for(const k of [-1,1]){
+      end.slab(k*2.55,7,.35,.62,14,.53,trim);
+      for(const y of [2.95,9.4]){
+        end.slab(k*4.57,y,.11,1.23,3.42,.26,glass);
+        end.slab(k*4.57,y+1.87,.22,1.91,.32,.41,trim);
+      }
+      end.slab(k*.74,9.42,.35,.1,5.65,.11,0x151d21);
+      end.part(new T.TorusGeometry(.38,.09,6,16),trim,k*2.05,12.52,.31);
+    }
+    for(const k of [-1,1]){
+      for(const y of [1.06,5.3,6.33,12.72,13.21])end.slab(k*2.55,y,.48,.95,.21,.74,trim);
+      for(const y of [3,9.4])end.slab(k*4.57,y,.26,1.25,.1,.12,0x626462);
+      end.slab(k*1.62,2,.4,.49,4,.47,trim);
+    }
+    for(let j=-4;j<=4;j++)end.slab(j*.49,5.18,.45,.18,.39,.37,0xb1aa9d);
+    end.slab(0,9.3,.38,3.72,.14,.09,glass);
+    end.slab(0,4.88,.5,4.7,.32,1.08,trim);
+  }
+  const side=stoutFront(add,Math.PI/2,6.8,0);
+  for(const y of [.56,5.54,6,13.46])side.slab(0,y,.18,28,.31,.5,trim);
+  for(let j=-4;j<=4;j++){
+    const x=j*3;
+    side.slab(x,3,.13,1.22,3.4,.28,glass);
+    side.arch(x,11.37,.15,.76,6.65,trim,glass);
+    side.slab(x,9,.28,.09,4.61,.11,glass);
+  }
+  for(const z of [-8,8])gable(stoutFront(add,Math.PI/2,6.8,z),13.58,7,2.17);
+}
+
+function wellingtonWhitmore(add,box){
+  const red=0xb03943,glass=0x374452,white=0xe0e1dc;
+  box(0,17.4,0,25,36.8,29,white);
+  box(0,37,0,23,2.45,27,0x949899);
+  box(0,39.35,0,10,3,8,0xbdbfbd);
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2,w=i%2?29:25;
+    const {slab}=stoutFront(add,a,Math.sin(a)*(i%2?12.5:14.5),Math.cos(a)*(i%2?12.5:14.5));
+    slab(0,1.8,.11,w,3.8,.3,glass);
+    slab(0,3.7,.86,w+.22,.36,2.1,0x46454a);
+    for(let j=0;j<10;j++)slab((j/10-.5)*w,1.78,.32,.115,3.55,.23,0xabaea8);
+    for(const k of [-1,1])slab(k*2.13,1.56,.39,.46,3.12,.39,red);
+    for(let j=0;j<10;j++){
+      const y=5.48+j*3.02;
+      slab(0,y,.09,w,1.73,.22,glass);
+      slab(0,y+.93,.49,w,.18,1.21,white);
+      slab(0,y+.54,.26,w,.09,.16,white);
+    }
+    for(let j=0;j<=5;j++)slab((j/5-.5)*w,19.69,.53,.48,31.65,1.16,red);
+    for(let j=1;j<20;j++)if(j%4)slab((j/20-.5)*w,19.35,.24,.056,30,.066,0xacaeaa);
+    slab(0,35.67,.3,w+1.1,.59,1.5,white);
+  }
+}
 const WELLINGTON_SHOPS=[
+  {n:'Primeparking · 9 Stout Street',x:67,z:-630,yaw:36.67,datumY:2.06,blocks:[[97,-623]],
+    model:wellingtonStoutParking,parkingContact:stoutParkingContact,deckCars:stoutParkedCars,
+    signs:[{text:'PARKING',x:1.23,y:21.88,z:1.23,w:5.1,h:1.08,yaw:-Math.PI*.75,ink:0xf75739,paint:0x263541},
+      {text:'PRIMEPARKING',x:17,y:16.21,z:.47,w:7.1,h:1,yaw:Math.PI},
+      {text:'P',x:17,y:11.5,z:.47,w:6,h:7.5,yaw:Math.PI},
+      {text:'9 STOUT STREET',x:17,y:6.62,z:.47,w:6,h:.81,yaw:Math.PI},
+      {text:'Hourly   Daily   Monthly',x:17,y:4.32,z:.47,w:6.83,h:.79,yaw:Math.PI},
+      {text:'P   ENTRY   /   EXIT',x:34,y:3.19,z:-.74,w:6.1,h:.58,yaw:Math.PI}]},
+  {n:'Missions to Seamen',x:112.85,z:-645.43,yaw:36.67,datumY:2.04,blocks:[[113,-645]],model:wellingtonMissions},
+  {n:'17 Whitmore Street',x:126.34,z:-616.84,yaw:36.67,datumY:2.06,blocks:[[128,-617]],model:wellingtonWhitmore,
+    signs:[{text:'STEPH LUSTED JEWELLERY',x:12.81,y:3.16,z:7.5,w:12.8,h:.72,yaw:Math.PI/2,paint:0x201f1c,ink:0xe4c485}]},
   {n:'State Insurance Building',x:0,z:-560,yaw:0,datumY:1.94,blocks:[[2,-563]],model:wellingtonStateInsurance},
   {n:'Departmental Building',x:47,z:-574,yaw:36.67,datumY:1.94,blocks:[[47,-575]],model:wellingtonDepartmental},
   {n:'NTT Tower',x:35,z:-456,yaw:-21,datumY:2,blocks:[[31,-458]],model:wellingtonNtt,
