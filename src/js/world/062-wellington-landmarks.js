@@ -807,8 +807,127 @@ function buildWellingtonCampus(options){
 // Spotlight Wellington, 120 Old Hutt Road. OSM way 397041995, local +Z faces
 // the car park and Hutt Road. The city pack estimates the shell at 9 m.
 const WELLINGTON_SHOPS=[
-  {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight}
+  {n:'Spotlight Wellington',x:1110,z:-2906,yaw:-122.28,blocks:[[1110,-2906]],model:wellingtonSpotlight},
+  {n:'Animates & La Cloche',x:1166,z:-3032,yaw:-129.4,blocks:[[1166,-3032]],model:wellingtonAnimatesCafe},
+  {n:'BestStart Kaiwharawhara',x:1421,z:-3277,yaw:-139.8,blocks:[[1421,-3277]],model:add=>wellingtonChildcare(add,false)},
+  {n:'Active Explorers Kaiwharawhara',x:1443,z:-3299,yaw:-139.8,blocks:[[1443,-3299]],model:add=>wellingtonChildcare(add,true)},
+  {n:'PlaceMakers Kaiwharawhara',x:1645,z:-3439,yaw:-152,blocks:[[1645,-3442]],model:wellingtonPlaceMakers}
 ];
+// Hutt Road, OSM ways 269480146, 397042066, 328246306 and 792147444.
+// Origins follow the mapped outlines. Blocks refer to the older city pack.
+function wellingtonHuttFront(add,plan,height,wall){
+  wellingtonFootprint(add,plan,-3,height,wall);
+  wellingtonFootprint(add,plan,height,height+.24,0xb3b8b9);
+  const white=0xfff9ed,glass=0x294351;
+  // Place a shopfront on a sloping edge of the plan. Distances are in metres.
+  return (left,right)=>{
+    const [x,z]=left,angle=Math.atan2(z-right[1],right[0]-x);
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const panel=(u,y,d,w,h,depth,color,roll=0)=>{
+      add(new T.BoxGeometry(w,h,depth).rotateZ(roll).rotateY(angle),color,
+        x+c*u+s*d,y,z-s*u+c*d);
+    };
+    function windows(mid,width,count,y,h,trim){
+      panel(mid,y,.12,width,h,.22,trim);
+      const bay=width/count;
+      for(let i=0;i<count;i++){
+        const u=mid-width/2+(i+.5)*bay;
+        panel(u,y,.25,bay-.13,h-.2,.08,glass);
+        panel(u,y+h*.31,.31,bay-.14,h*.23,.06,0x668895);
+        panel(u,y-h*.12,.32,bay-.14,.06,.06,trim);
+      }
+    }
+    // Stroke lettering is part of the same merged mesh as the walls.
+    function sign(text,mid,y,width,bg,ink=white){
+      const glyph={
+        A:'062046 1333',B:'06003041423303 033344453606',C:'40000646',
+        E:'40000646 0333',H:'0006 4046 0343',I:'0040 2026 0646',
+        K:'0006 400346',L:'000646',M:'0600234046',N:'06004640',
+        O:'003041453616050100',P:'06003041423303',R:'06003041423303 2346',
+        S:'400003434606',T:'0040 2026',V:'002640',X:'0046 4006'
+      };
+      const k=width/(text.length*6+2);
+      panel(mid,y,.48,width,9*k,.26,bg);
+      for(const [i,ch] of [...text].entries()){
+        if(ch===' ')continue;
+        for(const line of glyph[ch].split(' '))for(let j=2;j<line.length;j+=2){
+          const a=+line[j-2],b=+line[j-1],u=+line[j],v=+line[j+1];
+          panel(mid+((i-(text.length-1)/2)*6+(a+u)/2-2)*k,y+(3-(b+v)/2)*k,
+            .65,(Math.hypot(u-a,v-b)+.62)*k,.94*k,.1,ink,Math.atan2(b-v,u-a));
+        }
+      }
+    }
+    return {panel,windows,sign};
+  };
+}
+function wellingtonAnimatesCafe(add){
+  const plan=[[-18.3,19.9],[19.3,21],[14.3,-20.7],[-19.6,-20]];
+  const {panel,windows,sign}=wellingtonHuttFront(add,plan,9,0xc9c8bd)(plan[0],plan[1]);
+  const yellow=0xffd21c,navy=0x15375b,cream=0xfff3d6,coffee=0x392e2b;
+  panel(24.2,4.5,.04,26.8,9,.1,yellow);
+  windows(24.2,25,12,2,3.7,navy);
+  panel(24.2,4.04,1.14,26.8,.29,2.3,navy);
+  sign('ANIMATES',24.2,6.65,19,yellow,navy);
+  for(const u of [12,36.4])panel(u,2,2.1,.18,4,.18,navy);
+  panel(5.4,4.5,.04,10.8,9,.1,coffee);
+  windows(5.4,10,5,1.82,3.54,cream);
+  windows(5.4,9.8,5,7.52,1.85,cream);
+  sign('LA CLOCHE',5.4,5.28,9.8,coffee,cream);
+  for(let i=0;i<18;i++){
+    const tint=i%2?cream:0x953d36;
+    panel(.3+i*.6,3.8,1.13,.6,.16,2.26,tint);
+    panel(.3+i*.6,3.59,2.23,.6,.45,.09,tint);
+  }
+}
+function wellingtonChildcare(add,active){
+  const plan=active?
+    [[-20.5,17.1],[-20.5,-16.5],[-6.8,-16.6],[-4.4,-17.5],[.3,-17.9],[4.8,-17.2],[6.4,-16.5],[20,-16.4],[19.9,13],[8.9,14.1],[8,14.8],[3.9,16.4],[-.6,17],[-5.2,16.2],[-6.1,15.5]]:
+    [[-10.9,-10.9],[-1.6,-10.8],[-1.7,.5],[10.5,.7],[10.4,11],[-1.8,10.8],[-1.8,11.4],[-11.1,11.3]];
+  const height=active?9:6,trim=active?0x28786b:0x245590;
+  const front=wellingtonHuttFront(add,plan,height,active?0xb5bcba:0xede2c7);
+  const {panel,windows,sign}=front(plan[active?0:7],plan[active?14:4]);
+  const mid=active?7.2:10.7;
+  windows(mid,mid*2-1,active?7:10,1.79,3.25,trim);
+  panel(mid,3.58,1,mid*2,.24,2,trim);
+  sign(active?'ACTIVE EXPLORERS':'BESTSTART',mid,4.85,active?13.8:10.2,trim);
+  if(active){
+    windows(mid,13.6,7,7.22,2.2,trim);
+    const wing=front(plan[9],plan[8]);
+    for(const y of [1.8,6.8])wing.windows(5.5,10,5,y,2.5,trim);
+  }
+  // Split the low timber fence at the entrance.
+  for(const side of [-1,1]){
+    const w=mid-1.5;
+    for(const y of [.35,1])panel(mid+side*(1.5+w/2),y,3,w,.12,.12,0x957550);
+    for(let i=0;i<w/.3;i++)panel(mid+side*(1.5+i*.3),.63,3.1,.19,1.26,.1,
+      [trim,0xf7b532,0xb7d25e,0xd6744b][i%4]);
+  }
+}
+function wellingtonPlaceMakers(add,box){
+  const plan=[[-47.4,16.7],[-13.1,20.4],[9.6,21],[47.3,22.1],[47.1,17.7],[50.5,17.4],
+    [48.8,-13.5],[45.5,-13.2],[45.1,-19.4],[44.1,-19.3],[-15.7,-16],[-15.7,-17.6],
+    [-20.6,-17.2],[-20.5,-15.8],[-49.1,-14.2],[-48.5,-1.8],[-52.1,-1.6],[-51.7,4.8],[-48.1,4.5]];
+  const blue=0x164781,front=wellingtonHuttFront(add,plan,9,blue);
+  for(let i=0;i<3;i++){
+    const a=plan[i],b=plan[i+1],w=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const {panel,windows,sign}=front(a,b);
+    for(let u=.4;u<w;u+=.8)panel(u,4.5,.035,.085,9,.06,0x345d91);
+    panel(w/2,8.8,.07,w,.42,.19,0x14315c);
+    if(i===1){
+      sign('PLACEMAKERS',w/2,6.92,20,blue);
+      windows(w/2,17,8,2.05,4,0xd6e2ea);
+      panel(w/2,4.2,1.63,20,.38,3.28,0xedb820);
+      for(const u of [2,w-2])panel(u,2,3,.2,4,.2,blue);
+    }else for(const u of [w*.27,w*.73]){
+      panel(u,3,.13,10,6,.21,0x152539);
+      for(let j=0;j<14;j++)panel(u,.22+j*.4,.27,9.45,.38,.09,0x939ea9);
+      for(const side of [-1,1])panel(u+side*5,.65,.64,.22,1.3,.22,0xfac326);
+    }
+  }
+  for(let i=-4;i<=4;i++)box(i*10,9.32,0,2,.16,24,0xd7e3e6);
+}
+
+
 function wellingtonSpotlight(add,box){
   const plan=[[-25.5,20.9],[-25.6,-20.9],[25.4,-20.3],[26.6,16.7],[-15.9,18.7],[-15.9,21.2]];
   const navy=0x14335b,white=0xf4f5f1,red=0xd52036,metal=0x899198;

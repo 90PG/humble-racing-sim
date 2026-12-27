@@ -26,3 +26,27 @@ test('Spotlight replaces the Kaiwharawhara shop and faces Hutt Road',()=>{
   assert.ok(size.x>52&&size.x<54&&size.z>42&&size.z<43);
   assert.ok(g.boundingBox.max.y<11&&g.boundingBox.min.y<0);
 });
+
+test('Hutt Road north has four replacement footprints for five frontages',()=>{
+  const root=new T.Group();
+  build({root,shops,terrain:()=>5,toWorld:(x,z)=>({x,z,yaw:0})});
+  const blocks=JSON.parse(gunzipSync(read('data/wellington.gz'))).buildings;
+  const expected=[
+    ['Animates & La Cloche',1139,-3053,38,42],
+    ['BestStart Kaiwharawhara',1400,-3302,22,22],
+    ['Active Explorers Kaiwharawhara',1429,-3332,40,35],
+    ['PlaceMakers Kaiwharawhara',1625,-3471,102,42]
+  ];
+  for(const [name,x,z,width,depth] of expected){
+    const store=root.getObjectByName(name);
+    const [[u,v]]=shops.find(m=>m.n===name).blocks;
+    assert.equal(blocks.filter(b=>b[0]===u&&b[1]===v).length,1);
+    const direction=new T.Vector3(x,5,z).sub(store.position).normalize();
+    assert.ok(store.getWorldDirection(new T.Vector3()).dot(direction)>.75,name);
+    const g=store.geometry;
+    for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite),name);
+    g.computeBoundingBox();
+    const size=g.boundingBox.getSize(new T.Vector3());
+    assert.ok(Math.abs(size.x-width)<3&&Math.abs(size.z-depth)<4,name);
+  }
+});
