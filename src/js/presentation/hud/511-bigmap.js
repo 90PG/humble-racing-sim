@@ -555,7 +555,7 @@ function buildBigMap(){
     const types=[...new Set((trail.features||[]).map(f=>f.kind))];
     const sub=[trail.grade?'G'+trail.grade:null,t('mtb.'+trail.dir),
       trail.priority==='down'?t('mtb.priority'):null,t('mtb.section',{n:Math.round(trail.length)}),
-      types.length?t('mtb.simulated')+' · '+types.map(k=>t('mtb.'+k)).join(' / '):null,
+      trail.review?t(trail.id==='985.0'?'mtb.peakEstimate':'mtb.reviewed'):types.length?t('mtb.simulated')+' · '+types.map(k=>t('mtb.'+k)).join(' / '):null,
       trail.provisional||trail.inferred?t('mtb.draft'):trail.pendingName?t('mtb.pending'):null].filter(Boolean).join(' · ');
     const point={x,y,z};
     return {point,target:point,label:label||hit.name+(trail.part?' '+trail.part:''),sub,trail:trail.id};

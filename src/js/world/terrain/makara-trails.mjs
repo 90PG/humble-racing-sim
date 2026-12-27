@@ -1,3 +1,4 @@
+import {survey} from './makara-survey.mjs';
 import {mtbRoute,advanceRide} from './mtb-route.mjs';
 import {features,detail} from './mtb-features.mjs';
 // WCC trail geometry, LINZ bare earth, OSM structures. All operations use
@@ -162,6 +163,24 @@ function terrain(data){
   }
   return {height,weight,cover,intersects};
 }
+// Approximate Peak Flow banks from ride 110fEacDGuA. Metres from start,
+// signed outside rise (+ right turn), approach and exit lengths in metres.
+// Keep the surveyed crossfall and only reinforce matching bends.
+const peakBanks=[
+  [232,.30,15,15],[688,.34,10,9],[708,-.34,9,9],[741,-.29,8,7],
+  [809,.32,9,8],[833,-.33,7,7],[848,-.32,7,6],[869,.31,9,8],
+  [1145,-.30,10,9],[1217,.25,9,8],[1284,-.25,7,7],[1401,.28,9,8],
+  [1551,-.30,10,8],[1662,.28,8,7],[1678,-.29,7,8],[1699,.32,9,8],[1720,-.28,8,7]
+];
+function peakBank(metre,turn){
+  for(const [centre,rise,entry,exit] of peakBanks){
+    const delta=metre-centre;
+    if(delta<=-entry||delta>=exit||turn*rise<=0)continue;
+    return Math.abs(rise)*smooth(1-Math.abs(delta)/(delta<0?entry:exit));
+  }
+  return 0;
+}
+
 export function makaraTrails(data){
   const [west,north,east,south]=data.bounds,dem=terrain(data.terrain);
   const contains=(x,z,r=0)=>x>=west-r&&x<=east+r&&z>=north-r&&z<=south+r&&dem.intersects(x,z,r);
@@ -199,6 +218,9 @@ function decode(data,dem){
     const view=new DataView(b.buffer,b.byteOffset,b.byteLength);
     for(let i=1;i<count;i++)for(let j=0;j<3;j++)p[i*3+j]=p[(i-1)*3+j]+view.getInt16((i-1)*6+j*2,true)*.01;
     const trail={...source,p,count,sections:new Float64Array(count*12),metres:new Float64Array(count),index:trails.length};
+    const review=survey[source.id];
+    if(review&&review.mm.length!==count)throw Error('Resample LiDAR for '+source.id);
+    if(review)trail.review=review;
     trails.push(trail);
     trail.bounds=[Infinity,Infinity,-Infinity,-Infinity];
     for(let i=0;i<p.length;i+=3){
@@ -238,6 +260,9 @@ function decode(data,dem){
     fade[0]=fade[count-1]=0;
     for(let i=1;i<count;i++)fade[i]=pins.has(i)||decks[i]?0:Math.min(6,fade[i-1]+m[i]-m[i-1]);
     for(let i=count-2;i>=0;i--)fade[i]=Math.min(fade[i],fade[i+1]+m[i+1]-m[i]);
+    // Use the same adjusted centre for wheel contact, position queries
+    // and rendering. Pins, deck edges and trailheads remain fixed.
+    if(review)for(let i=0;i<count;i++)p[3*i+1]+=smooth(fade[i]/6)*review.mm[i][2]/1000;
     for(let i=0;i<count;i++){
       const q=at(p,i),a=at(p,Math.max(0,i-1)),b=at(p,Math.min(count-1,i+1));
       const inLen=Math.hypot(q.x-a.x,q.z-a.z),outLen=Math.hypot(b.x-q.x,b.z-q.z);
@@ -254,7 +279,7 @@ function decode(data,dem){
       // A traversing bench retains a small outslope. Technical trails
       // retain more of the natural hillside than machine-built flow lines.
       const shared=trail.style==='shared',flow=trail.style==='flow',tech=trail.style==='tech';
-      const hillside=(dem.height(q.x+rx*3,q.z+rz*3,right)-dem.height(q.x-rx*3,q.z-rz*3,left))/6;
+      const hillside=review?review.mm[i][0]/1000:(dem.height(q.x+rx*3,q.z+rz*3,right)-dem.height(q.x-rx*3,q.z-rz*3,left))/6;
       const strength=smooth(clamp((Math.abs(turn)-.018)/.215,0,1));
       const cross=blend*clamp(hillside*(shared?.09:tech?.28:.19),-.12,.12)*(1-strength*(flow?1:.52));
       // Widen the tread and raise the outer lip through a sustained hairpin.
@@ -263,11 +288,17 @@ function decode(data,dem){
       const bend=shared?0:smooth(clamp((Math.abs(arc)-.32)/.72,0,1));
       const support=clamp(1-hillside*Math.sign(turn)*.32,.78,1.17);
       const bank=blend*strength*Math.sign(turn)*((flow?1:shared?.08:tech?.27:.42)+bend*support*(flow?.24:.32));
+      // The trail-specific cap is a visual estimate. Modulate it by
+      // sustained curvature, raised shoulders and outside slope.
+      const outer=review?clamp(.44+.32*bend+review.mm[i][1]/500+
+        hillside*Math.sign(turn)*.24,.2,1):0;
+      let wall=review?review.cap*outer*blend*strength:0;
+      if(review&&trail.id==='985.0')wall=Math.max(wall,peakBank(m[i],turn)*blend);
       const crown=deck?0:shared?.025:.009;
       for(let j=0;j<4;j++){
         const side=[-1,-.28,.28,1][j],d=side*half*(1+.12*bend*blend);
         const lip=Math.max(0,Math.sign(bank)*side-.28)/.72;
-        const rise=trail.width*.5*(.16*bank*side+.37*Math.abs(bank)*lip);
+        const rise=review?wall*(.20*Math.sign(turn)*side+.80*lip):trail.width*.5*(.16*bank*side+.37*Math.abs(bank)*lip);
         const y=q.y+cross*d+rise-Math.abs(side)*crown+.025;
         trail.sections.set([q.x+rx*d,y,q.z+rz*d],i*12+j*3);
       }

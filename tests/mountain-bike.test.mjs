@@ -196,15 +196,12 @@ test('an inward trail normal supports more cornering than an adverse slope',()=>
   assert.ok(turn(.2)>turn(0)&&turn(0)>turn(-.2));
 });
 
-test('Peak Flow takeoff unloads both wheels and the landing restores contact without a hop',()=>{
-  const trail=park.trails.find(t=>t.id==='985.0');
-  const jump=trail.features.find((f,i)=>trail.features[i+1]?.start-f.start===19);
-  // Follow the measured centreline by chainage to isolate suspension from steering.
+test('Suspension unloads and settles on an isolated ramp fixture',()=>{
   function height(z){
-    const d=jump.start-6+z,i=trail.metres.findIndex(m=>m>=d);
-    const u=(d-trail.metres[i-1])/(trail.metres[i]-trail.metres[i-1]);
-    const at=k=>trail.p[i*3+k-3]*(1-u)+trail.p[i*3+k]*u;
-    return park.height(at(0),at(2),-999);
+    const d=z-6;
+    if(d<=0||d>=14)return 0;
+    const v=Math.max(0,(d-7)/7);
+    return .68*(d<4?(d/4)**2:1-v*v*(3-2*v));
   }
   const base=height(0),{car,run}=ride('gravel',(_,z)=>({h:height(z)-base}),120);
   car.speed=9;

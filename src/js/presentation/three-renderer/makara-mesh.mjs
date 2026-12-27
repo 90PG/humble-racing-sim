@@ -40,7 +40,7 @@ function soilStrip(buf,s,local){
   const {trail,i}=s,base=buf.pos.length/3;
   const soil=trail.offlineRoad?[.21,.22,.23]:palette[trail.style],shared=trail.style==='shared';
   const steps=s.detail?.n||1,rows=s.detail?.rows||trail.profile;
-  const paint={roots:[.23,.117,.052],rocks:[.365,.375,.36],gravel:[.53,.48,.4],jump:[.68,.423,.2]}[s.detail?.kind];
+  const paint={roots:[.23,.117,.052],rocks:[.365,.375,.36],gravel:[.53,.48,.4]}[s.detail?.kind];
   for(let r=0;r<=steps;r++){
     const k=i+r/steps,row=s.detail?r:k,metres=trail.metres[i]+(trail.metres[i+1]-trail.metres[i])*r/steps;
     const shade=.88+.17*random(trail.index*101+k);

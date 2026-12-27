@@ -123,7 +123,10 @@ test('Peak Flow outside line rises through the hairpin after the 700 m mark',()=
     const k=i*12,p=t.sections;
     // Heading west through this left turn, the north edge is outside.
     assert.ok(p[k+2]<p[k+11]);
-    assert.ok(p[k+1]-p[k+10]>.3);
+    // Sampled shoulder relief varies through the turn. This range is a
+    // regression check on the estimate, not a measured wall height.
+    const rise=p[k+1]-p[k+10];
+    assert.ok(rise>.28&&rise<.45);
     assert.ok(p[k+1]-p[k+4]>p[k+7]-p[k+10]);
   }
 });
@@ -375,9 +378,8 @@ test('designed features use fine shared geometry away from junctions and decks',
     const k=Math.floor(n/2)*27+12;
     close(park.height(rows[k],rows[k+2],-1e3,rows[k+1]),rows[k+1]);
   }
-  assert.deepEqual(kinds,new Set(['jump','roots','rocks','gravel']));
-  const peak=park.trails.find(t=>t.id==='985.0');
-  assert.ok(peak.features.some((f,i)=>f.kind==='jump'&&peak.features[i+1]?.start-f.start===19));
+  assert.deepEqual(kinds,new Set(['roots','rocks','gravel']));
+  for(const t of park.trails)assert.ok(t.features.every(f=>!['jump','roller'].includes(f.kind)),t.name);
 });
 
 test('Koru to Peak Flow plans a climb, full descent and directed return',()=>{
@@ -394,4 +396,35 @@ test('Koru to Peak Flow plans a climb, full descent and directed return',()=>{
   let progress;
   for(const p of ride.points)progress=park.advanceRide(ride,p.x,p.z);
   assert.ok(progress.done);
+});
+
+test('Reviewed Makara trails use cloud profiles and exclude synthetic obstacles',()=>{
+  const reviewed=park.trails.filter(t=>t.review);
+  assert.deepEqual(reviewed.map(t=>t.name).sort(),['Gnarleys','North Face','Peak Flow','SWIGG']);
+  for(const t of reviewed){
+    if(t.id==='985.0'){
+      for(const [m,sign] of [[688,1],[708,-1],[1145,-1],[1662,1],[1678,-1],[1699,1],[1720,-1]]){
+        const k=t.metres.findIndex(x=>x>=m)*12;
+        assert.ok(sign*(t.sections[k+10]-t.sections[k+1])>.27,String(m));
+      }
+      const apex=t.metres.findIndex(m=>m>=231)*12;
+      assert.ok(t.sections[apex+10]-t.sections[apex+1]>.30);
+    }
+    assert.equal(t.features.length,0);
+    assert.ok(!park.segments.some(s=>s.trail===t&&s.detail));
+    assert.equal(t.review.mm.length,t.count);
+    assert.ok(t.review.accepted[0]+t.review.accepted[1]>0);
+    const heights=t.review.mm.map(row=>Math.abs(row[2]));
+    assert.ok(Math.max(...heights)<=130);
+    assert.equal(heights.some(Boolean),['SWIGG','North Face'].includes(t.name));
+    const original=data.routes.find(r=>r.id===t.id);
+    const delta=Buffer.from(original.delta,'base64');
+    let y=original.origin[1];
+    for(let i=0;i<t.count;i++){
+      if(i)y+=delta.readInt16LE(6*(i-1)+2);
+      const correction=Math.abs(t.p[i*3+1]-y/100);
+      assert.ok(correction<=heights[i]/1000+.00001);
+      if(t.pins.some(([j])=>i===j))close(correction,0);
+    }
+  }
 });

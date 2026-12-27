@@ -62,7 +62,7 @@ npm run preview
 
 **规划骑行**　骑山地车到线路附近（25 米内），暂停后在大地图搜索或点击目标线路，选“规划骑行”。从 Koru 搜索 Peak Flow 可自动组合上山、下坡与返程。橙色表示爬升段，青色表示下降或平路。小地图提示剩余距离、下一段名称和前方障碍。点“取消导航”可清除路线。
 
-[Peak Flow 连续跳台](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29144287,174.70964170) · [Gnarleys 岩石花园](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28372241,174.71491871)
+[SWIGG](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29574741,174.71736603) · [North Face](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28837594,174.70727209) · [Peak Flow 发卡弯前](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.29258032,174.71122768) · [Gnarleys](http://127.0.0.1:8137/?stage=nz-wellington&car=mtb&drive=manual&autostart=1&at=-41.28372241,174.71491871) · [点云与视频复核说明](reference/makara-peak/survey.md)
 
 W 踩踏，松开滑行。A / D 转向，S 刹车，空格跳起，Q / E 左右移重，C 切换车把视角，R 在附近线路复位。手动骑行时由玩家控制转向和移重。
 
