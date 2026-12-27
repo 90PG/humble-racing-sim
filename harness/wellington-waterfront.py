@@ -15,6 +15,22 @@ ROOT = Path(__file__).resolve().parents[1]
 Server = runpy.run_path(str(ROOT / 'tests/nz-streets-web.py'))['Server']
 # Eye and target in Wellington city coordinates, heights above sea level.
 VIEWS = {
+    'market-east': [369,4,445,299,20,439],
+    'market-quay': [255,4,477,296,20,434],
+    'market-arts': [231,4,367,269,10,397],
+    'market-johns': [241,4,370,271,10,353],
+    'market-terrace': [262,4,304,271,8,342],
+    'market-aerial': [288,156,398,288,0,397],
+    'cable55': [401,4,461,387,7,455],
+    'cable-lightplan': [393,4,449,386,15,494],
+    'cable-bp': [321,4,516,368,8,506],
+    'cable-hotel': [351,4,559,377,10,533],
+    'takina-wakefield': [396,4,581,405,10,565],
+    'takina-cable': [443,4,477,437,14,508],
+    'takina-wide': [371,4,574,420,13,566],
+    'reading-wakefield': [389,4,571,365,11,630],
+    'reading-courtenay': [313,4,716,323,10,696],
+    'reading-roof': [360,164,645,360,0,644],
     'tepapa-qt-cable': [525,4,531,553,10,564],
     'tepapa-qt-hotel': [573,4,547,570,10,566],
     'tepapa-qt-tory': [508,4,580,517,16,597],
