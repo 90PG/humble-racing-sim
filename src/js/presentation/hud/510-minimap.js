@@ -382,7 +382,21 @@ function buildMap(){
 }
 // 全国漫游的总览和暂停地图共用北向视幅、路网分层和车头方向。
 const MAP_HOME_WIDTH=5000,MAP_BACKGROUND='#202e34';
-const CITY_MAP_STYLES=[['#61737b',.65],['#b9c6c6',1.4],['#e5e3d5',1.8]];
+// Conventional road-map hierarchy: white local streets, warm arterial roads,
+// and a slightly wider white deck for elevated roads.
+const CITY_MAP_STYLES=[['#e2e1dc',.9],['#f6d99a',1.65],['#fff5df',1.9]];
+function strokeCityMapRoads(ctx,paths,weight=1){
+  ctx.lineJoin=ctx.lineCap='round';
+  paths.forEach((path,i)=>{
+    const [color,width]=CITY_MAP_STYLES[i];
+    ctx.strokeStyle='rgba(39,37,32,.85)';
+    ctx.lineWidth=(width+1.05)*weight;
+    ctx.stroke(path);
+    ctx.strokeStyle=color;
+    ctx.lineWidth=width*weight;
+    ctx.stroke(path);
+  });
+}
 function makaraMapPaths(park,cx,cz,r){
   const groups=new Map(),arrows=[],names=new Map();
   for(const t of park.trails){
@@ -448,11 +462,7 @@ function paintMakaraMap(ctx,project,w,h,scale){
   ctx.restore();
 }
 function paintCityMapRoads(ctx,project,w,h,scale,weight){
-  ctx.lineJoin=ctx.lineCap='round';
-  cityMapPaths(project,w,h,scale).forEach((path,i)=>{
-    const [color,width]=CITY_MAP_STYLES[i];
-    ctx.strokeStyle=color;ctx.lineWidth=width*weight;ctx.stroke(path);
-  });
+  strokeCityMapRoads(ctx,cityMapPaths(project,w,h,scale),weight);
   paintMakaraMap(ctx,project,w,h,scale);
 }
 function paintMapPlayer(x,cx,cy){

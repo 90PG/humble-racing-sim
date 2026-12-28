@@ -97,9 +97,7 @@ function buildRoadPreview(world,regions,redraw,report){
           }
         }
       }
-      paths.forEach((path,i)=>{
-        ctx.strokeStyle=CITY_MAP_STYLES[i][0];ctx.lineWidth=CITY_MAP_STYLES[i][1];ctx.stroke(path);
-      });
+      strokeCityMapRoads(ctx,paths);
       if(failed){ctx.fillStyle='#f6c976';ctx.textAlign='left';ctx.fillText(t('pause.previewFail'),14,24)}
     },
     pick(w,radius){
