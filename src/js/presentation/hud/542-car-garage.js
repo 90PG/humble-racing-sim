@@ -511,6 +511,17 @@ function bindCarDetail(){
     if(field&&carDetailType)changeWheelControl(carDetailType,field,Number(e.target.value));
   });
   panel.addEventListener('click',e=>{
+    const card=e.target.closest('[data-rim-card]');
+    if(card&&carDetailType){
+      const scroll=card.parentElement.scrollTop;
+      changeWheelControl(carDetailType,'rimStyle',Number(card.dataset.rimCard));
+      const current=panel.querySelector('[data-rim-card][aria-pressed="true"]');
+      if(current){
+        current.parentElement.scrollTop=scroll;
+        current.focus({preventScroll:true});
+      }
+      return;
+    }
     if(e.target.closest('[data-jump-wing]')){
       const chip=document.querySelector('#wing-styles [data-wing-style].on');
       chip?.closest('.wing-editor').previousElementSibling.scrollIntoView({block:'start'});

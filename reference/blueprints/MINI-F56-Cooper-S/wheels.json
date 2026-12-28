@@ -4,31 +4,19 @@
   "rear": {"widthMm": 195, "aspect": 55, "rimIn": 16, "rimWidthIn": 6.5},
   "compound": 5,
   "rollingRadiusM": 0.3036,
-  "replacements": ["205/50R16", "205/45R17", "195/50R17"],
+  "replacements": ["205/50R16", "205/45R17", "195/50R17", "205/40R18"],
   "faces": {
-    "A": {
-      "count": 6,
-      "sections": [[0.26, 0, 0.152], [0.43, 0.01, 0.099], [0.71, 0.022, 0.085], [0.93, 0.024, 0.117]],
-      "lugs": 5,
-      "hub": 0.36,
-      "lip": 0.096,
-      "ridge": 0.38
-    },
-    "B": {
-      "count": 5,
-      "sections": [[0.28, 0, 0.069], [0.42, 0, 0.052], [0.77, 0.015, 0.046], [0.95, 0.02, 0.048]],
-      "paired": true
-    },
-    "C": {
-      "count": 8,
-      "sections": [[0.3, 0, 0.134], [0.54, 0, 0.096], [0.78, 0, 0.075], [0.94, 0, 0.086]],
-      "channel": true,
-      "color": 4409163
-    },
-    "D": {
-      "count": 10,
-      "sections": [[0.29, 0, 0.076], [0.48, 0.03, 0.051], [0.72, 0.09, 0.052], [0.94, 0.127, 0.074]],
-      "lip": 0.112
-    }
+    "A": {"code": "494", "name": "Loop Spoke", "inches": 16, "count": 5, "sections": [[0.29, 0.081, 0.086], [0.46, 0.111, 0.06], [0.73, 0.144, 0.045], [0.94, 0.097, 0.076]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.47, "oemName": "494 · Loop Spoke · 16″", "tyre": "195/55 R16", "emblem": "MINI", "pcd": 0.112, "lugs": 5, "fixedPcd": true},
+    "B": {"code": "495", "name": "Victory Spoke", "inches": 16, "count": 7, "sections": [[0.29, 0.052, 0.055], [0.46, 0.07, 0.04], [0.73, 0.115, 0.033], [0.94, 0.175, 0.051]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.36, "oemName": "495 · Victory Spoke · 16″", "tyre": "195/55 R16", "emblem": "MINI", "pcd": 0.112},
+    "C": {"code": "499", "name": "Cosmos Spoke", "inches": 17, "count": 5, "sections": [[0.29, 0.065, 0.059], [0.46, 0.109, 0.047], [0.73, 0.178, 0.042], [0.94, 0.243, 0.061]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.39, "oemName": "499 · Cosmos Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112},
+    "D": {"code": "501", "name": "JCW Track Spoke", "inches": 17, "count": 5, "sections": [[0.29, 0.085, 0.087], [0.46, 0.089, 0.069], [0.73, 0.099, 0.055], [0.94, 0.105, 0.078]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.38, "oemName": "501 · JCW Track Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112},
+    "E": {"code": "500", "name": "Tentacle Spoke", "inches": 17, "count": 10, "sections": [[0.29, 0.036, 0.037], [0.46, 0.045, 0.029], [0.73, 0.065, 0.022], [0.94, 0.077, 0.032]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.5, "oemName": "500 · Tentacle Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112},
+    "F": {"code": "502", "name": "Roulette Spoke", "inches": 17, "count": 10, "sections": [[0.29, 0.0, 0.093], [0.46, 0.014, 0.067], [0.73, 0.041, 0.078], [0.94, 0.069, 0.099]], "hub": 0.35, "lip": 0.078, "machined": true, "color": 2566445, "oemName": "502 · Roulette Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112},
+    "G": {"code": "503", "name": "Propeller Spoke", "inches": 17, "count": 10, "sections": [[0.29, 0.0, 0.085], [0.46, 0.045, 0.057], [0.73, 0.083, 0.07], [0.94, 0.092, 0.091]], "hub": 0.35, "lip": 0.078, "machined": true, "color": 2566445, "oemName": "503 · Propeller Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112},
+    "H": {"code": "505", "name": "Multi Spoke", "inches": 17, "count": 16, "sections": [[0.29, 0.0, 0.053], [0.46, 0.0, 0.036], [0.73, 0.0, 0.029], [0.94, 0.0, 0.036]], "hub": 0.35, "lip": 0.078, "color": 2566445, "ridge": 0.44, "oemName": "505 · Multi Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112},
+    "I": {"code": "504", "name": "Vanity Spoke", "inches": 18, "count": 8, "sections": [[0.29, 0.052, 0.052], [0.46, 0.065, 0.041], [0.73, 0.09, 0.034], [0.94, 0.114, 0.042]], "hub": 0.35, "lip": 0.078, "paired": true, "machined": true, "color": 2566445, "oemName": "504 · Vanity Spoke · 18″", "tyre": "205/40 R18", "emblem": "MINI", "pcd": 0.112},
+    "J": {"code": "506", "name": "JCW Pro Cross Spoke", "inches": 18, "count": 10, "sections": [[0.29, 0.038, 0.039], [0.46, 0.053, 0.028], [0.73, 0.094, 0.024], [0.94, 0.119, 0.035]], "hub": 0.35, "lip": 0.078, "paired": true, "color": 2566445, "machined": true, "oemName": "506 · JCW Pro Cross Spoke · 18″", "tyre": "205/40 R18", "emblem": "MINI", "pcd": 0.112},
+    "K": {"code": "507", "name": "Cone Spoke", "inches": 18, "count": 8, "sections": [[0.29, 0.0, 0.113], [0.46, 0.0, 0.083], [0.73, 0.0, 0.077], [0.94, 0.0, 0.098]], "hub": 0.35, "lip": 0.078, "ridge": 0.69, "oemName": "507 · Cone Spoke · 18″", "tyre": "205/40 R18", "emblem": "MINI", "pcd": 0.112},
+    "L": {"code": "509", "name": "JCW Cup Spoke", "inches": 18, "count": 5, "sections": [[0.29, 0.077, 0.079], [0.46, 0.111, 0.061], [0.73, 0.143, 0.059], [0.94, 0.086, 0.078]], "hub": 0.35, "lip": 0.078, "paired": true, "machined": true, "color": 2566445, "oemName": "509 · JCW Cup Spoke · 18″", "tyre": "205/40 R18", "emblem": "MINI", "pcd": 0.112}
   }
 }

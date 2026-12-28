@@ -191,15 +191,44 @@ def rear_body(pair,add,across,band,sill,base,shoulder,crease,rear,rear_floor,wor
     panel(hatch(0,669),rim[0],apron[1],apron[0])
     panel(G,apron[2],apron[1])
     panel(G,apron[3],apron[2])
-    shut = [back(0,570,1704),back(390,570,1704-.082*390),back(451,576,1666),back(486,597,1655)]
+    # Each rear apron turns into the common wheel opening along its own
+    # crease. Keep the hatch seal and both folds on the same stations.
+    shut = [back(0,570,1704),back(390,570,1704-.082*390)]
+    ledge = [back(0,562,1770),back(399,562,1746.5)]
+    ridge = [back(0,521,1798.5),back(399,521,1775)]
+    belt = [back(0,466,1794),back(399,466,1770.5)]
+    if works:
+        shut += [back(451,576,1666),back(486,597,1655)]
+        ledge += [back(587,574,1707),back(682,582,1667),back(746,596,1607)]
+        ridge += [back(575,525,1743),back(682,535,1703),back(750,546,1644)]
+        belt += [back(575,470,1738.5),back(682,462,1698.5)]
+    else:
+        # Continue the lamp sill across the entire return. The two
+        # outer facets meet along a crease from the lens to the ridge.
+        def shelf(x,y):
+            return back(x,y,-G[2]-.18*(x-G[0])+1.04*(G[1]-y))
+        shut += [shelf(451,575),shelf(495,601)]
+        ledge += [shelf(586.57,574),shelf(679.22,582)]
+        inner,outer = back(574.43,522.15,1739.84),back(751.07,542.85,1645.9)
+        # Project onto the common edge of two supporting planes.
+        def join(p,q,x):
+            a,b = level(p,x,-1600),level(p,x,-1700)
+            return intersect(a,b,q)
+        ledge.append(join(plane(F,E,ledge[3]),plane(E,hip,outer),731.57))
+        ridge += [inner,join(plane(*ledge[2:4],inner),plane(*ledge[3:],outer),690.6),outer]
+        belt += [back(574.19,469.27,1736.26),back(676.93,460.31,1699.53)]
+    belt.append(ankle)
     band('trim',apron[:4],shut)
     pair('trim',apron[3],G,shut[3])
 
-    # The ledge is level in the middle and rises as it wraps towards
-    # the arch. The two long bumper creases meet the same liner points.
-    ledge = [back(0,562,1770),back(399,562,1746.5),back(587,574,1707),
-             back(682,582,1667),back(746,596,1607)]
-    band('paint',shut[:3],ledge[:3])
+    if works:
+        band('paint',shut[:3],ledge[:3])
+    else:
+        band('paint',shut[:2],ledge[:2])
+        # The seal runs past the old diagonal. Join the ledge on the
+        # inside of the bend to keep the shelf facing upwards.
+        panel(shut[1],shut[2],ledge[1])
+        panel(shut[2],ledge[2],ledge[1])
     panel(shut[2],shut[3],ledge[2])
     panel(shut[3],G,ledge[2])
     panel(G,ledge[3],ledge[2])
@@ -207,13 +236,9 @@ def rear_body(pair,add,across,band,sill,base,shoulder,crease,rear,rear_floor,wor
     panel(F,E,ledge[3])
     panel(E,ledge[4],ledge[3])
     panel(E,hip,ledge[4])
-    ridge = [back(0,521,1798.5),back(399,521,1775),back(575,525,1743),
-             back(682,535,1703),back(750,546,1644)]
     band('paint',ledge,ridge)
     panel(ledge[4],hip,ridge[4])
     panel(ridge[4],hip,ankle)
-    belt = [back(0,466,1794),back(399,466,1770.5),back(575,470,1738.5),
-            back(682,462,1698.5),ankle]
     band('paint',ridge,belt)
 
     if works:
@@ -221,9 +246,9 @@ def rear_body(pair,add,across,band,sill,base,shoulder,crease,rear,rear_floor,wor
         return valance(pair,add,band,belt,ankle,foot,rear_floor)
 
     # Recess the dark mesh between the two returns of the bumper.
-    upper = [back(0,445,1773),back(394,445,1749.8),back(554,441,1714),back(595,418,1700)]
+    upper = [back(0,445,1773),back(394.74,443.82,1764.03),back(556.58,438.64,1728.42),back(593.7,419.25,1709.19)]
     lower = [back(0,372,1763),back(121,372,1763),back(177,346,1759),
-             back(389,346,1736),back(537,351,1701),back(572,364,1698)]
+             back(389,346,1736),back(536.88,352.35,1724.16),back(572.07,364.5,1720.1)]
     band('paint',belt[:3],upper[:3])
     panel(belt[2],belt[3],upper[3],upper[2])
     pair('trim',upper[0],upper[1],lower[1],lower[0])
@@ -231,7 +256,7 @@ def rear_body(pair,add,across,band,sill,base,shoulder,crease,rear,rear_floor,wor
     pair('trim',upper[1],lower[3],lower[2])
     band('trim',upper[1:],lower[3:])
     edge = [back(0,340,1785),back(131,340,1785),back(174,304,1776),
-            back(389,304,1752),back(564,315,1716),back(632,364,1697)]
+            back(388.94,303.75,1748.68),back(564.28,316.28,1733.14),back(643.9,361.37,1719.27)]
     band('paint',lower,edge)
     panel(upper[-1],belt[3],edge[5],lower[-1])
     panel(belt[3],ankle,edge[5])

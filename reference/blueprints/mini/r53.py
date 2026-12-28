@@ -184,37 +184,45 @@ def rear_body(pair,add,across,band,sill,base,shoulder,crease,rear,rear_floor):
     add('paint',mirror(rim[0]),rim[0],apron[0])
     panel(G,apron[2],apron[1])
     panel(G,apron[3],apron[2])
-    shut = [back(0,582,1704),back(387,582,1692),back(450,584,1689),back(487,595,1691)]
+    # Keep the recessed hatch seal behind the apron, independent of the lamp plane.
+    def return_panel(x,y):
+        return back(x,y,-G[2]-.174*(x-G[0])+.49*(G[1]-y))
+    shut = [back(0,582,1704),back(387,582,1692),back(448,584,1690),back(481,595,1691)]
     band('trim',apron[:4],shut)
     pair('trim',apron[3],G,shut[3])
 
     # Broad painted beam between the hatch step and the two openings
     # flanking the central pair of outlets on the Cooper S.
-    ledge = [back(0,564,1755),back(385,564,1731),back(590,569,1710),
-             back(669,576,1676),back(752,586,1648)]
-    band('paint',shut[:3],ledge[:3])
+    ledge = [back(0,564,1755),back(385,564,1731),back(470,564,1718.22),
+             return_panel(590,564),back(752,566,1632)]
+    band('paint',shut[:2],ledge[:2])
+    panel(shut[1],shut[2],ledge[1])
+    panel(shut[2],ledge[2],ledge[1])
     panel(shut[2],shut[3],ledge[2])
     panel(shut[3],G,ledge[2])
     panel(G,ledge[3],ledge[2])
     panel(G,F,ledge[3])
-    panel(F,E,ledge[3])
-    panel(E,ledge[4],ledge[3])
+    panel(F,E,ledge[4])
+    panel(F,ledge[4],ledge[3])
     panel(E,hip,ledge[4])
-    ridge = [back(0,535,1779.5),back(385,535,1755.5),back(590,531,1726),
+    ridge = [back(0,535,1779.5),back(385,535,1755.5),back(590,531,1728),
              back(693,534,1679.5),back(765,542,1648)]
-    band('paint',ledge,ridge)
+    band('paint',ledge[:3],ridge[:3])
+    panel(ledge[2],ledge[3],ridge[2])
+    panel(ledge[3],ridge[3],ridge[2])
+    band('paint',ledge[3:],ridge[3:])
     panel(ledge[4],hip,ridge[4])
     panel(ridge[4],hip,ankle)
-    belt = [back(0,455,1773),back(385,455,1749),back(590,451,1719.5),
-            back(693,454,1673),ankle]
+    belt = [back(0,455,1773),back(385,455,1749),back(589.36,451.12,1717.74),
+            back(692.59,454,1678.92),ankle]
     band('paint',ridge,belt)
 
     # Recessed outer lips of the slotted panel. The centre rises over
     # the pipes. Keep the joining diagonal out of the two octagonal cuts.
-    upper = [back(127,356,1762),back(361,356,1741),
-             back(551,354,1705),back(596,335,1690)]
+    upper = [back(127,356,1762),back(360.91,356.09,1738.59),
+             back(551.3,353.79,1709.57),back(595.85,335.12,1688.19)]
     lower = [back(133,320,1753),back(177,281,1734),
-             back(361,281,1718),back(530,289,1694),back(570,302,1680)]
+             back(361,281,1718),back(529.25,288.85,1696.31),back(569.92,300.2,1690.72)]
     panel(belt[0],belt[1],upper[0])
     add('paint',belt[0],upper[0],mirror(upper[0]))
     panel(belt[1],upper[1],upper[0])
@@ -224,7 +232,7 @@ def rear_body(pair,add,across,band,sill,base,shoulder,crease,rear,rear_floor):
     pair('trim',upper[1],lower[2],lower[1])
     band('trim',upper[1:],lower[2:])
     edge = [back(127,312,1765),back(178,248,1755),
-            back(354,248,1738),back(545,259,1701),back(628,300,1687)]
+            back(354,248,1738),back(545.64,260.67,1710.97),back(631.61,299.03,1691.7)]
     across('paint',lower[0],edge[0])
     band('paint',lower,edge)
     panel(upper[-1],belt[3],edge[4],lower[-1])

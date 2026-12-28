@@ -217,6 +217,16 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   const capTint=design.capColor!=null?new T.Color(design.capColor):design.capTint??(design.hex?.66:.074);
   band(0,hubY+.003,cap-.035,hubY+.003,capTint,cover);
   band(cap-.035,hubY+.003,cap-.016,hubY,.8,cover);
+  if(design.emblem==='MINI'){
+    const scale=cap-.035,y=hubY+.0035;
+    band(.36*scale,y,.45*scale,y,1.35,cover);
+    // The wings rotate with the cap and keep their polished finish under repaint.
+    for(const side of [-1,1])for(let i=-1;i<=1;i++){
+      const bar=(x,z)=>vertex(0,0,y,1.35,side*z*scale,-side*x*scale,0);
+      const tip=.84+i*.06,z=.17*i;
+      quad(bar(.44,z-.045),bar(.44,z+.045),bar(tip,z+.045),bar(tip,z-.045));
+    }
+  }
   if(design.emblem==='S'){
     // Two opposed strokes on the rotating centre cap.
     const size=cap-.035,tint=capTint<.2?1.6:.055;

@@ -492,20 +492,73 @@ function changeStripes(type,on){
   refreshGaragePortraits(type);
 }
 
+// Match the approved tyre pair, including brake clearance. Manual sizing stays independent.
+function catalogueWheelSet(sp,face){
+  return game.simulation.wheelSets(sp).find(set=>set.axles.every(w=>w.size===face.tyre));
+}
 function wheelStylePicker(sp,selected){
   const {rimStyles,rimDesigns,wheelFace}=game.simulation;
   const option=(i,label)=>'<option value="'+i+'"'+(i===selected?' selected':'')+'>'+label+'</option>';
-  const stock=[],groups=new Map([[t('wheel.factory'),stock]]);
+  const cards=[],stock=[],groups=new Map([[t('wheel.factory'),stock]]);
   for(let i=0;i<rimStyles.length;i++){
     const id=wheelFace(sp,i),{brand,model,letter,oemName}=rimDesigns[id];
     if(i&&letter==='A')continue;
+    const face=rimDesigns[id];
+    if(letter&&face.tyre){
+      cards.push({face,i});
+      const label=t('wheel.factory')+' · '+face.inches+'″';
+      if(!groups.has(label))groups.set(label,[]);
+      const disabled=!catalogueWheelSet(sp,face);
+      groups.get(label).push('<option value="'+i+'"'+(i===selected?' selected':'')+(disabled?' disabled':'')+'>'+oemName+'</option>');
+      continue;
+    }
     if(letter){stock.push(option(i,t('wheel.factory')+' '+letter+(oemName?' · '+oemName:'')));continue}
     if(!brand||!model)continue;
     if(!groups.has(brand))groups.set(brand,[]);
     groups.get(brand).push(option(i,brand+' · '+model));
   }
+  if(!stock.length)groups.delete(t('wheel.factory'));
   const choices=[...groups].map(([label,items])=>'<optgroup label="'+label+'">'+items.join('')+'</optgroup>').join('');
-  return '<select id="wheel-style" data-wheel="rimStyle" aria-label="'+t('wheel.face')+'">'+choices+'</select>';
+  return '<select id="wheel-style" data-wheel="rimStyle" aria-label="'+t('wheel.face')+'">'+choices+'</select>'+wheelCatalogue(cards,sp,selected);
+}
+
+// Project the same polar sections as buildSpokeRim. No extra WebGL contexts or images.
+function wheelCatalogueIcon(face){
+  const {count,sections,paired,lugs,channel,machined,bolts,lip}=face;
+  const paths=[],channels=[];
+  for(let i=0;i<count;i++)for(const sign of paired?[-1,1]:[1]){
+    const point=([r,offset,half],edge)=>{
+      const angle=i*Math.PI*2/count+(sign*offset+edge*half)/r;
+      return (50+46*r*Math.sin(angle)).toFixed(1)+','+(50-46*r*Math.cos(angle)).toFixed(1);
+    };
+    const left=sections.map(row=>point(row,-1)),right=sections.map(row=>point(row,1)).reverse();
+    if(channel)channels.push('M'+sections.slice(1).map(row=>point(row,0)).join('L'));
+    paths.push('M'+left.join('L')+'L'+right.join('L')+'Z');
+  }
+  const holes=(n,r,size)=>Array.from({length:n},(_,i)=>{
+    const a=i*2*Math.PI/n;
+    return `<circle cx="${(50+r*Math.sin(a)).toFixed(1)}" cy="${(50-r*Math.cos(a)).toFixed(1)}" r="${size}"/>`;
+  }).join('');
+  const finish=face.color?'#525967':'#ced5d9';
+  const ink=machined?'#e1e6e9':finish;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="49" fill="#080f16"/>
+    <circle cx="50" cy="50" r="44" fill="#202a32" stroke="${ink}" stroke-width="${46*lip}"/>
+    <circle cx="50" cy="50" r="32" fill="#475059" stroke="#333b42" stroke-width="2"/>
+    <path d="${paths.join('')}" fill="${ink}" stroke="${machined?'#444952':'#89939c'}" stroke-width="${machined?1.7:.7}"/>
+    ${channel?'<path d="'+channels.join('')+'" fill="none" stroke="#858e97" stroke-width="1.6"/>':''}
+    <circle cx="50" cy="50" r="16" fill="${finish}"/>
+    <g fill="#161d24">${face.covered?'':holes(lugs,11,2.2)}${holes(bolts,44,1)}<circle cx="50" cy="50" r="6"/></g>
+    <path d="M45 50h10" stroke="#ddd" stroke-width="1.5"/>
+  </svg>`;
+}
+function wheelCatalogue(cards,sp,selected){
+  if(!cards.length)return '';
+  cards.sort((a,b)=>a.face.inches-b.face.inches);
+  return `<div class="rim-catalogue" role="group" aria-label="${t('wheel.factory')}">${cards.map(({face,i})=>
+    `<button type="button" data-rim-card="${i}" aria-pressed="${i===selected}" ${catalogueWheelSet(sp,face)?'':'disabled'} title="${face.oemName} · ${face.tyre}" aria-label="${face.oemName}">
+      ${wheelCatalogueIcon(face)}<span>${face.code} · ${face.inches}″</span>
+    </button>`).join('')}</div>`;
 }
 
 function ndPartControls(type){
@@ -642,8 +695,14 @@ function changeWheelControl(type,field,value){
   const sim=game.simulation,sp=CAR_SPECS[type],setup=setupOf(type);
   if(field==='rimStyle'){
     if(!sim.rimStyles[value]||(value&&sim.wheelFace(sp,value)===sim.wheelFace(sp,0)))return;
+    const face=sim.rimDesigns[sim.wheelFace(sp,value)];
+    const set=face.tyre&&catalogueWheelSet(sp,face);
+    if(face.tyre&&!set)return;
     setup.rimStyle=value;
-    saveSettings();
+    if(set){
+      selectWheelSet(type,set);
+      $('car-detail').querySelector('dl').innerHTML=carDetailParamsHTML(type);
+    }else saveSettings();
   }else if(field==='rimF'||field==='rimR'){
     if(!sp.wheelFit.axles[field==='rimF'?0:1].choices.includes(value))return;
     setup[field]=value;

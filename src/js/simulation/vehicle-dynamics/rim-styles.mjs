@@ -1,14 +1,15 @@
 // The stored rimStyle is an index. Append new choices, never reorder old ones.
+const grades=[...'ABCDEFGHIJKLMNOPQRST'];
 export const rimStyles=[
   'factory','five','six','seven','split','multi','rally',
   'deepMesh','hexMesh','wideFork','splitEight','cutFork',
   'broadSix','lipTen','cutTen','slimTwin','dishedSix',
   'twinSix','bracedTwelve','splitFive','sweptTen',
   'straightSixteen','deepFive','sweptThree','roundEight',
-  'factoryB','factoryC','factoryD',
+  ...grades.slice(1).map(letter=>'factory'+letter),
 ];
 
-const factoryLetters={factory:'A',factoryB:'B',factoryC:'C',factoryD:'D'};
+const factoryLetters=Object.fromEntries(grades.map((letter,i)=>[i?'factory'+letter:'factory',letter]));
 // Indices 1–6 stay reserved for old saves. Never reinterpret one as a product.
 export function registeredRimStyle(style){
   if(!Number.isInteger(style))return 0;

@@ -6,6 +6,18 @@
 
 每款车只装配一套车身。三代均按[精细档](../../车辆设计规范.md#造型与面数)保留车肩折面、牌照凹槽、进气口和排气开孔。将增加的面用在独立灯座、机盖折线、风挡弓形上沿、轮拱内衬和有深度的尾管上。侧窗整片，头灯白、尾灯红，省略灯芯、门缝、天线、徽标和细小饰条。
 
+## 原厂轮圈
+
+在车库的轮毂样式图册中点选轮圈，或从下拉菜单按原厂编号查找。选装会同时装入对应胎规，之后可在「轮组」里单独调尺寸。图卡上的英寸数始终表示原型直径。轮圈编号、截面与配色保存在各车的 `wheels.json`，图卡和实车使用同一组轮辐截面。
+
+车系 | Cooper S | John Cooper Works | 适配资料
+--- | --- | --- | ---
+R53 | [14 款](../MINI-R53-Cooper-S/checks/model-wheel-catalogue.png) | [8 款](../MINI-R53-JCW/checks/model-wheel-catalogue.png) | [BMW 2006 轮组表](https://myair-bdr.bmwgroup.com/static/manual/RadReif/RadReif/00/mj2006/r50_2006a2.htm)
+R56 | [20 款](../MINI-R56-Cooper-S/checks/model-wheel-catalogue.png) | [8 款](../MINI-R56-JCW/checks/model-wheel-catalogue.png) | [BMW Cooper S](https://myair-bdr.bmwgroup.com/static/manual/RadReif/downloads/Rad-Reifen/mj2010/R55_R56_R57/r56_2010_CooperS.pdf)、[BMW JCW](https://myair-bdr.bmwgroup.com/static/manual/RadReif/downloads/Rad-Reifen/mj2010/R55_R56_R57/r56_2010_CooperJCW.pdf)
+F56 | [12 款](../MINI-F56-Cooper-S/checks/model-wheel-catalogue.png) | [5 款](../MINI-F56-JCW/checks/model-wheel-catalogue.png) | [BMW F56 轮胎表](https://myair-bdr.bmwgroup.com/static/manual/RadReif/downloads/Rad-Reifen/Zulassungsinfo/F55_F56_F57/2016_07_22_F56_EURO_CN_ZuLa_ab_11_2016.pdf)、[MINI 日本附件册](https://dealer-blog.mini.jp/mini_alc/d2da549cae8fd86b3c836a1e32cc0472c763a69b.pdf#page=2)
+
+图形参考 BMW 的 [R 系列样式表](https://myair-bdr.bmwgroup.com/static/manual/RadReif/downloads/Rad-Reifen/Stylinguebersicht/Uebersicht_MINI.pdf) 和 [501 起样式表](https://myair-bdr.bmwgroup.com/static/manual/RadReif/downloads/Rad-Reifen/Stylinguebersicht/Uebersicht_550.pdf)。轮辐、轮唇、中心盖和车削亮面按游戏精度简化。清单合并同代不同年份及市场的原厂轮圈和附件，不代表某一地区某一年的完整出厂配置。R53 的 R90 有两个直径。F56 JCW 的 501 区分银色和黑色。附件册中注明不适用于 JCW 整车的 506 只放在 Cooper S。
+
 ## 看图
 
 用浏览器直接打开本地对照页。首屏是正、侧、后、俯四视图。拖动滑块调整覆盖量，点「线稿」或「模型」查看单层。青线和红线来自实际前后灯三角网格的外边界。单视图只裁切相应区域，缩放对两层同时生效。R53 Cooper S 和 R53 JCW 都可以切换原厂尺寸图、原 S 版四视图和 2003 年线稿。F56 Cooper S 可以切换到 S 版线稿，俯视始终用同代三门原厂图。三代 Cooper S 另有车身轮廓、车尾机位和减面线框对照。三台 Cooper S 的「初次反馈原图」保留第一次叠图，返修前后对照另用同一套新标定重新投影。
@@ -23,7 +35,7 @@
 轴距 mm | 2467 | 2467 | 2495
 前 / 后悬 mm | 642 / 546 | 682 / 565 | 782 / 597
 前 / 中 / 后最大半宽偏差 mm | 7.0 / 9.0 / 7.0 | 3.3 / 4.9 / 3.6 | 10.3 / 6.0 / 5.9
-Blender 编辑面 | 767 | 927 | 835
+Blender 编辑面 | 773 | 927 | 831
 三角化车身 | 1040 | 1224 | 1172
 装配含尾管与原厂翼 | **1200** | **1384** | **1332**
 拆翼装配 | 1172 | 1348 | 1292
@@ -74,9 +86,9 @@ Blender 导出三角面 | 1040 | 1068 | 1054
 原厂实装 | **1200** | **1228** | **1214**
 拆翼实装 | 1172 | 1192 | 1186
 
-[R53](r53.py)、[R56](r56.py) 和 [F56](f56.py) 根据车身横截面重建机盖、灯座、后窗和前后包围。相邻同材质的共面区域在 Blender 中合并，分别保留 767、782 和 694 个可编辑面。游戏使用三角化副本。检查开孔后的实装网格时还要计入排气管内外壁。
+[R53](r53.py)、[R56](r56.py) 和 [F56](f56.py) 根据车身横截面重建机盖、灯座、后窗和前后包围。相邻同材质的共面区域在 Blender 中合并，分别保留 773、768 和 690 个可编辑面。游戏使用三角化副本。检查开孔后的实装网格时还要计入排气管内外壁。
 
-轮胎按可装组合的外包络检查。三台 Cooper S 合计 171 个轮胎与半英寸轮辋宽度组合。六车前轴从左满舵到右满舵取 257 个角度，后轴直行，车身下降 0、20、40 mm。最低车身下，按 R53、R56、F56 顺序，Cooper S 轮胎与车壳的最小净空分别为 20.8、20.9、9.1 mm，JCW 分别为 22.9、23.0、12.1 mm。轮组位置、车轮方向及制动间隙沿用项目轮系测试。
+轮胎按可装组合的外包络检查。三台 Cooper S 合计 198 个轮胎与半英寸轮辋宽度组合。六车前轴从左满舵到右满舵取 257 个角度，后轴直行，车身下降 0、20、40 mm。最低车身下，按 R53、R56、F56 顺序，Cooper S 轮胎与车壳的最小净空分别为 20.8、20.9、9.1 mm，JCW 分别为 22.9、23.0、12.1 mm。轮组位置、车轮方向及制动间隙沿用项目轮系测试。
 
 ## 复现
 

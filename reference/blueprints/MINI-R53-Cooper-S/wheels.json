@@ -4,11 +4,21 @@
   "rear": {"widthMm": 195, "aspect": 55, "rimIn": 16, "rimWidthIn": 6.5},
   "compound": 5,
   "rollingRadiusM": 0.3036,
-  "replacements": ["205/50R16", "205/45R17", "195/50R17"],
+  "replacements": ["205/50R16", "205/45R17", "195/50R17", "205/40R18"],
   "faces": {
-    "A": {"count": 8, "sections": [[0.28, 0, 0.11454], [0.46, 0, 0.083], [0.76, 0, 0.086], [0.94, 0, 0.11266]], "lugs": 4, "hub": 0.391, "lip": 0.092, "ridge": 0.3},
-    "B": {"count": 5, "sections": [[0.28, 0, 0.19871999999999998], [0.46, 0, 0.144], [0.76, 0, 0.126], [0.94, 0, 0.16506]], "color": 14803679},
-    "C": {"count": 7, "sections": [[0.28, 0, 0.15042], [0.46, 0, 0.109], [0.76, 0, 0.072], [0.94, 0, 0.09432]], "channel": true},
-    "D": {"count": 8, "sections": [[0.25, 0.012, 0.034], [0.41, 0.07007999999999999, 0.027], [0.64, 0.19564, 0.023], [0.91, 0.292, 0.019]], "paired": true, "lip": 0.129}
+    "A": {"code": "R84", "name": "X-Lite", "inches": 16, "count": 5, "sections": [[0.29, 0.061, 0.063], [0.46, 0.067, 0.049], [0.73, 0.113, 0.039], [0.94, 0.245, 0.068]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.37, "oemName": "R84 · X-Lite · 16″", "tyre": "195/55 R16", "emblem": "MINI", "pcd": 0.1, "lugs": 4, "fixedPcd": true},
+    "B": {"code": "R83", "name": "5-Star", "inches": 16, "count": 5, "sections": [[0.29, 0.0, 0.171], [0.46, 0.0, 0.102], [0.73, 0.0, 0.073], [0.94, 0.0, 0.127]], "hub": 0.35, "lip": 0.078, "ridge": 0.38, "oemName": "R83 · 5-Star · 16″", "tyre": "195/55 R16", "emblem": "MINI", "pcd": 0.1},
+    "C": {"code": "R85", "name": "S Spoke", "inches": 17, "count": 8, "sections": [[0.29, 0.0, 0.105], [0.46, 0.0, 0.086], [0.73, 0.0, 0.074], [0.94, 0.0, 0.118]], "hub": 0.35, "lip": 0.078, "ridge": 0.34, "oemName": "R85 · S Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.1},
+    "D": {"code": "R95", "name": "JCW Star Spoke", "inches": 18, "count": 5, "sections": [[0.29, 0.075, 0.078], [0.46, 0.065, 0.061], [0.73, 0.084, 0.051], [0.94, 0.092, 0.074]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.34, "oemName": "R95 · JCW Star Spoke · 18″", "tyre": "205/40 R18", "emblem": "MINI", "pcd": 0.1},
+    "E": {"code": "R88", "name": "Double Spoke", "inches": 16, "count": 5, "sections": [[0.29, 0.065, 0.073], [0.46, 0.082, 0.048], [0.73, 0.135, 0.039], [0.94, 0.207, 0.053]], "hub": 0.35, "lip": 0.078, "paired": true, "covered": true, "oemName": "R88 · Double Spoke · 16″", "tyre": "195/55 R16", "emblem": "MINI", "pcd": 0.1},
+    "F": {"code": "R92", "name": "7-Spoke", "inches": 16, "count": 7, "sections": [[0.29, 0.0, 0.13], [0.46, 0.0, 0.093], [0.73, 0.0, 0.096], [0.94, 0.0, 0.148]], "hub": 0.35, "lip": 0.078, "ridge": 0.24, "oemName": "R92 · 7-Spoke · 16″", "tyre": "195/55 R16", "emblem": "MINI", "pcd": 0.1},
+    "G": {"code": "R94", "name": "Bridge Spoke", "inches": 16, "count": 7, "sections": [[0.29, 0.0, 0.122], [0.46, 0.0, 0.084], [0.73, 0.0, 0.076], [0.94, 0.0, 0.111]], "hub": 0.35, "lip": 0.078, "ridge": 0.62, "oemName": "R94 · Bridge Spoke · 16″", "tyre": "195/55 R16", "emblem": "MINI", "pcd": 0.1},
+    "H": {"code": "R90", "name": "Cross Spoke", "inches": 17, "count": 8, "sections": [[0.29, 0.038, 0.039], [0.46, 0.06, 0.029], [0.73, 0.154, 0.025], [0.94, 0.233, 0.031]], "hub": 0.35, "lip": 0.078, "paired": true, "bolts": 32, "dish": 0.09, "oemName": "R90 · Cross Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.1},
+    "I": {"code": "R91", "name": "Bullet", "inches": 17, "count": 5, "sections": [[0.29, 0.0, 0.173], [0.46, 0.0, 0.135], [0.73, 0.0, 0.104], [0.94, 0.0, 0.151]], "hub": 0.35, "lip": 0.078, "channel": true, "oemName": "R91 · Bullet · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.1},
+    "J": {"code": "R97", "name": "Flame Spoke", "inches": 17, "count": 5, "sections": [[0.29, 0.06, 0.066], [0.46, 0.069, 0.048], [0.73, 0.173, 0.041], [0.94, 0.191, 0.062]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.28, "oemName": "R97 · Flame Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.1},
+    "K": {"code": "R98", "name": "Web Spoke", "inches": 17, "count": 10, "sections": [[0.29, 0.0, 0.087], [0.46, 0.0, 0.051], [0.73, 0.0, 0.04], [0.94, 0.0, 0.082]], "hub": 0.35, "lip": 0.078, "bolts": 10, "dish": 0.102, "oemName": "R98 · Web Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.1},
+    "L": {"code": "R99", "name": "Double Spoke", "inches": 17, "count": 7, "sections": [[0.29, 0.058, 0.048], [0.46, 0.072, 0.038], [0.73, 0.083, 0.035], [0.94, 0.091, 0.042]], "hub": 0.35, "lip": 0.078, "paired": true, "channel": true, "oemName": "R99 · Double Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.1},
+    "M": {"code": "R105", "name": "JCW Double Spoke", "inches": 18, "count": 5, "sections": [[0.29, 0.065, 0.068], [0.46, 0.084, 0.039], [0.73, 0.173, 0.029], [0.94, 0.251, 0.047]], "hub": 0.35, "lip": 0.078, "paired": true, "color": 2566445, "machined": true, "oemName": "R105 · JCW Double Spoke · 18″", "tyre": "205/40 R18", "emblem": "MINI", "pcd": 0.1},
+    "N": {"code": "R90", "name": "Cross Spoke", "inches": 16, "count": 8, "sections": [[0.29, 0.038, 0.039], [0.46, 0.06, 0.029], [0.73, 0.154, 0.025], [0.94, 0.233, 0.031]], "hub": 0.35, "lip": 0.093, "paired": true, "bolts": 32, "dish": 0.09, "oemName": "R90 · Cross Spoke · 16″", "tyre": "195/55 R16", "emblem": "MINI", "pcd": 0.1}
   }
 }

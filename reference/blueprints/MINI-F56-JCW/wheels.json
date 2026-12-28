@@ -6,35 +6,10 @@
   "rollingRadiusM": 0.3014,
   "replacements": ["215/45R17", "205/40R18", "215/35R18"],
   "faces": {
-    "A": {
-      "code": "501",
-      "name": "JCW Track Spoke",
-      "inches": 17,
-      "count": 5,
-      "sections": [[0.29, 0.056, 0.052], [0.45, 0.096, 0.045], [0.74, 0.159, 0.048], [0.94, 0.179, 0.074]],
-      "paired": true,
-      "lugs": 5,
-      "hub": 0.355,
-      "lip": 0.081,
-      "ridge": 0.38
-    },
-    "B": {
-      "count": 5,
-      "sections": [[0.28, 0, 0.171], [0.47, 0.018, 0.142], [0.74, 0.033, 0.144], [0.95, 0.042, 0.179]],
-      "channel": true,
-      "machined": true
-    },
-    "C": {
-      "count": 8,
-      "sections": [[0.3, 0, 0.123], [0.47, 0.018, 0.076], [0.72, 0.061, 0.063], [0.95, 0.109, 0.076]],
-      "ridge": 0.28
-    },
-    "D": {
-      "count": 4,
-      "sections": [[0.27, 0.078, 0.083], [0.42, 0.106, 0.063], [0.72, 0.172, 0.06], [0.94, 0.265, 0.067]],
-      "paired": true,
-      "machined": true,
-      "ridge": 0.35
-    }
+    "A": {"code": "501", "name": "JCW Track Spoke", "inches": 17, "count": 5, "sections": [[0.29, 0.085, 0.087], [0.46, 0.089, 0.069], [0.73, 0.099, 0.055], [0.94, 0.105, 0.078]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.38, "oemName": "501 · JCW Track Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112, "lugs": 5, "fixedPcd": true},
+    "B": {"code": "498", "name": "JCW Race Spoke", "inches": 17, "count": 5, "sections": [[0.29, 0.06, 0.056], [0.46, 0.1, 0.038], [0.73, 0.155, 0.031], [0.94, 0.187, 0.048]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.4, "oemName": "498 · JCW Race Spoke · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112},
+    "C": {"code": "563", "name": "JCW Cup Spoke 2-Tone", "inches": 18, "count": 5, "sections": [[0.29, 0.083, 0.085], [0.46, 0.112, 0.065], [0.73, 0.136, 0.057], [0.94, 0.113, 0.075]], "hub": 0.35, "lip": 0.078, "paired": true, "machined": true, "color": 2566445, "cutLip": true, "oemName": "563 · JCW Cup Spoke 2-Tone · 18″", "tyre": "205/40 R18", "emblem": "MINI", "pcd": 0.112},
+    "D": {"code": "534", "name": "JCW Double Spoke", "inches": 18, "count": 5, "sections": [[0.29, 0.069, 0.065], [0.46, 0.094, 0.052], [0.73, 0.144, 0.044], [0.94, 0.168, 0.062]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.37, "oemName": "534 · JCW Double Spoke · 18″", "tyre": "205/40 R18", "emblem": "MINI", "pcd": 0.112},
+    "E": {"code": "501", "name": "JCW Track Spoke Black", "inches": 17, "count": 5, "sections": [[0.29, 0.085, 0.087], [0.46, 0.089, 0.069], [0.73, 0.099, 0.055], [0.94, 0.105, 0.078]], "hub": 0.35, "lip": 0.078, "paired": true, "ridge": 0.38, "color": 2566445, "oemName": "501 · JCW Track Spoke Black · 17″", "tyre": "205/45 R17", "emblem": "MINI", "pcd": 0.112}
   }
 }

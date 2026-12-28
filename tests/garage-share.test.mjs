@@ -150,3 +150,29 @@ test('MINI stripes are optional per trim, survive sharing and never replace pain
   assert.equal(restored.appearance.f60jcw?.racingStripe,undefined);
   assert.equal(restored.appearance.r56?.racingStripe,undefined);
 });
+
+test('MINI catalogue wheels keep the matching tyres, casting and finish through share and reload',()=>{
+  const {sim,send,receive}=garage();
+  for(const id of ['r53','r53jcw','r56','r56jcw','f56','f56jcw']){
+    const sp=sim.CAR_SPECS[id],names=new Set();
+    for(const [letter,face] of Object.entries(sp.wheels.faces)){
+      const style=letter==='A'?'factory':'factory'+letter;
+      const file=send(id);
+      file.setup.rimStyle=style;
+      file.setup.wheels=face.tyre+' | '+face.tyre;
+      const {candidate,warnings}=receive(file);
+      assert.deepEqual(warnings,[],id+' '+face.oemName);
+      const restored=resolveSettings(JSON.parse(JSON.stringify(candidate)),{stageCount:1});
+      const copy=exportGarage(restored,sim,id);
+      assert.equal(copy.setup.rimStyle,style);
+      assert.equal(copy.setup.wheels,file.setup.wheels);
+      const design=sim.rimDesigns[sim.wheelFace(sp,restored.setup[id].rimStyle)];
+      assert.equal(design.oemName,face.oemName);
+      assert.equal(design.lugs,id.startsWith('f')?5:4);
+      assert.equal(design.pcd,id.startsWith('f')?.112:.1);
+      assert.equal(face.tyre,{16:'195/55 R16',17:'205/45 R17',18:'205/40 R18'}[face.inches]);
+      assert.ok(!names.has(face.oemName));
+      names.add(face.oemName);
+    }
+  }
+});

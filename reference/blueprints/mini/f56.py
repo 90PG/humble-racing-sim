@@ -277,17 +277,21 @@ def reshape(faces, profile, face, works=False):
     # Unlike the hatch, the bumper reaches its maximum depth at 520 mm.
     # The narrow return at the hatch edge changes direction twice in side
     # view. The end of the return runs under, not through, the tail lamp.
-    shut = [p(0,574,1753),p(404,574,1743),p(574,580,1723),
-            p(614,598,1715)]
+    # The inner return shares the lamp base edge and rolls out as a
+    # single plane up to the change in slope at the outer lamp seat.
+    def return_panel(x,y):
+        return p(x,y,-lower[1][2]*1000-.62*(x-620)+.25*(640-y))
+    shut = [p(0,574,1753),p(404,574,1743),p(574,578,1741),
+            return_panel(619,593)]
     band('trim',apron[:4],shut)
     pair('trim',apron[3],apron[4],shut[3])
-    ledge = [p(0,557,1808.5),p(404,557,1791),p(583,562,1756),
-             p(776,588,1642),p(809,581,1603)]
+    ledge = [p(0,557,1808.5),p(404,557,1791),p(582.57,566.37,1756.81),
+             p(774.25,584.08,1639.79),p(800.87,590.38,1601.86)]
     band('paint',shut[:3],ledge[:3])
     pair('paint',shut[2],shut[3],ledge[2])
     # Continue the seam outboard under the lamp before rolling forward
     # onto the arch. The two ridges join at the radiused hatch corner.
-    roll_in = [p(653,603,1701),p(720,607,1665),seat(767,609)]
+    roll_in = [return_panel(653,603),return_panel(720,607),seat(767,609)]
     pair('paint',lower[1],lower[2],roll_in[0])
     pair('paint',lower[2],roll_in[1],roll_in[0])
     pair('paint',lower[2],roll_in[2],roll_in[1])
@@ -333,9 +337,9 @@ def reshape(faces, profile, face, works=False):
     band('paint',crown[:6],belt)
     pair('paint',crown[5],crown[6],heel)
     throat = [p(0,413,1826),p(390,413,1809),p(601,412,1771),
-              p(651,397,1748),p(665,350,1736)]
+              p(654.99,396.03,1747.11),p(659.93,345.89,1719.43)]
     inlet = [p(0,337,1812),p(135,337,1812),p(188,270,1800),
-             p(390,270,1782),p(592,276,1746),p(640,297,1736)]
+             p(390,270,1782),p(592.01,276.46,1747.19),p(639.93,294.54,1733.44)]
     band('paint',belt[:4],throat[:4])
     pair('paint',belt[3],belt[4],throat[4],throat[3])
     pair('trim',throat[0],throat[1],inlet[1])
@@ -349,13 +353,13 @@ def reshape(faces, profile, face, works=False):
     # through opposite corners by keeping y = 193 + abs(x). The cut
     # then reuses the octagon vertices without slivers on either pipe.
     arch_lip = [p(0,319,1826),p(126,319,1826),p(176,248,1813),
-                p(390,247,1794),p(604,254,1756),p(660,287,1736),p(684,331,1722)]
+                p(390,247,1794),p(604.07,254.36,1756.59),p(658.63,297,1730.26),p(686.84,341,1716.48)]
     band('paint',inlet+[throat[-1]],arch_lip)
-    side_lip = p(691,377,1725)
+    side_lip = p(695.72,375.74,1721.46)
     pair('paint',throat[-1],side_lip,arch_lip[-1])
     pair('paint',throat[-1],belt[4],side_lip)
     edge = [p(0,193,1796),p(115,174,1786),p(176,222,1775),
-            p(390,222,1758),p(607,225,1719),p(728,232,1686)]
+            p(390,222,1758),p(606.81,226.24,1715.54),p(733.11,231.16,1694.09)]
     pair('trim',arch_lip[0],arch_lip[1],edge[0])
     pair('trim',edge[0],arch_lip[1],edge[1])
     band('trim',arch_lip[1:3],edge[1:3])

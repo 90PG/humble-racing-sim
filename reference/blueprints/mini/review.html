@@ -102,7 +102,7 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
   <p id="caption"></p>
 </article>
 <footer>
-  <nav><a id="roofDetail" href="../MINI-R53-Cooper-S/checks/model-roof-light.png">旧版车顶与前灯返修</a><a id="original">初次反馈原图</a><a id="compare">四视返修前后</a><a id="stock">装配图原尺寸</a><a id="blend">Blender 源文件</a></nav>
+  <nav><a id="roofDetail" href="../MINI-R53-Cooper-S/checks/model-roof-light.png">旧版车顶与前灯返修</a><a id="bumperDetail" href="../MINI-R56-Cooper-S/checks/model-bumper-corner.png" hidden>后杠折面修改前后</a><a id="original">初次反馈原图</a><a id="compare">四视返修前后</a><a id="stock">装配图原尺寸</a><a id="blend">Blender 源文件</a></nav>
   <span>车身面数含原厂翼、尾管和内衬，轮组与驾驶员另计。</span>
 </footer>
 </main>
@@ -189,6 +189,7 @@ function refresh(){
  const layerNote=layer==='sport'?'正、后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。':layer==='cooper'?altNote:note;
  el('caption').textContent=(works&&worksNotes[mode])||notes[mode]||layerNote;
  el('roofDetail').hidden=id!=='r53';
+ el('bumperDetail').hidden=works; el('bumperDetail').href=file('bumper-corner');
  el('original').hidden=works;
  if(works){
    el('original').removeAttribute('href');

@@ -919,7 +919,7 @@ test('the vehicle reference table lists one matching reference and wheel package
     const [,source,...data]=rows[i],sp=CAR_SPECS[id],shape=CAR_SHAPES[id];
     const names=data.pop().split(' · ');
     assert.equal(new Set(names).size,Object.keys(sp.wheels.faces).length,id+' factory faces in the reference table');
-    for(const [i,label] of names.entries())assert.ok(label.startsWith('ABCD'[i]+' '),label);
+    for(const [i,label] of names.entries())assert.ok(label.startsWith(String.fromCharCode(65+i)+' '),label);
     // Measure the built panels. Lamps, decals, spoilers and mirrors may extend beyond them.
     const {shell,roof}=models[id];
     shell.updateMatrixWorld(true);
@@ -963,7 +963,7 @@ test('the vehicle reference table lists one matching reference and wheel package
 });
 
 test('all rim profiles are distinct at the same size and clear the brake on a narrow 5J barrel',()=>{
-  const {rimDesigns}=game.simulation,shapes=new Set(),rx8Castings=new Map();
+  const {rimDesigns}=game.simulation,shapes=new Set(),miniCastings=new Map(),rx8Castings=new Map();
   const radius=15*.0127,inner=radius-.01,width=5*.0254;
   for(const [id,design] of Object.entries(rimDesigns)){
     const g=buildSpokeRim(radius,inner,width,design,5);
@@ -981,6 +981,16 @@ test('all rim profiles are distinct at the same size and clear the brake on a na
     }
     assert.ok(bare&&painted&&bare+painted===p.count,id+' paint mask');
     const key=createHash('sha256').update(p.array).digest('hex');
+    // Identical MINI part numbers recur across the two Cooper S generations and JCW.
+    if(design.emblem==='MINI'){
+      const part=design.code+'/'+design.inches;
+      if(miniCastings.has(part)){
+        assert.equal(key,miniCastings.get(part),id);
+        g.dispose();
+        continue;
+      }
+      miniCastings.set(part,key);
+    }
     // Five RX-8 castings recur in different menu slots and finishes.
     if(/^oem-rx8/.test(id)){
       const {letter,color,oemName,...profile}=design;

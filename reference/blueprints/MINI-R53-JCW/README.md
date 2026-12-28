@@ -17,7 +17,7 @@
 
 [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png) · [原厂尺寸叠图](checks/model-overlay.png) · [S 版四视叠图](checks/model-sport-overlay.png) · [2003 年线稿叠图](checks/model-cooper-overlay.png) · [灯罩边界](checks/model-lamps.png) · [前后斜视](checks/model-views.png) · [车头对比 S](checks/model-front-comparison.png) · [车尾对比 S](checks/model-camera-comparison.png) · [拆翼对照](checks/model-garage.png) · [赛车条纹](checks/model-stripes.png)
 
-[建模脚本](../mini/r53.py)按照[三门 MINI 装配方法](../mini/README.md#复现)导出。[车身网格](../../../src/js/simulation/vehicle-dynamics/r53-mesh.mjs)和[排气开孔](exhaust-cuts.json)分开保存。复用同代 Cooper S 的源工程及运行时车壳，分别读取制动、轮组和排气参数。精细档，共 767 个可编辑面，游戏三角化副本 1040 面，加上排气开口、管壁及管腔后为 **1200 面**，拆翼 1172 面，轮组和驾驶员另计。条纹沿现有漆面计算。
+[建模脚本](../mini/r53.py)按照[三门 MINI 装配方法](../mini/README.md#复现)导出。[车身网格](../../../src/js/simulation/vehicle-dynamics/r53-mesh.mjs)和[排气开孔](exhaust-cuts.json)分开保存。复用同代 Cooper S 的源工程及运行时车壳，分别读取制动、轮组和排气参数。精细档，共 773 个可编辑面，游戏三角化副本 1040 面，加上排气开口、管壁及管腔后为 **1200 面**，拆翼 1172 面，轮组和驾驶员另计。条纹沿现有漆面计算。
 
 [23 个俯视测站](docs/stations.csv)对比前段、中段、后段的漆面半宽，最大绝对偏差分别为 7.0 / 9.0 / 7.0 mm。[底图标定](../mini/calibration.json)按各视图独立等比缩放。半宽只衡量所列位置，未将照片中的透视尺寸用作正投影。
 

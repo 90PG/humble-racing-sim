@@ -153,13 +153,15 @@ test('each car registers its available original faces and all saved style IDs st
     const face=wheelFace(sp,0);
     assert.equal(wheelFace(sp),face);
     assert.equal(wheelFace(sp,999),face);
-    for(const [grade,index] of [0,25,26,27].entries()){
+    for(const [index,name] of rimStyles.entries()){
+      if(!name.startsWith('factory'))continue;
+      const letter=name.slice(7)||'A';
       const key=wheelFace(sp,index);
-      if(!sp.wheels.faces['ABCD'[grade]]){
+      if(!sp.wheels.faces[letter]){
         assert.equal(key,face,sp.id);
         continue;
       }
-      assert.equal(rimDesigns[key].letter,'ABCD'[grade],sp.id);
+      assert.equal(rimDesigns[key].letter,letter,sp.id);
       assert.equal(rimDesigns[key].lugs,rimDesigns[face].lugs);
       originals.add(key);
     }
