@@ -14196,7 +14196,156 @@ function wellingtonSpotlight(add,box){
   }
 }
 
+// Karori memorial garden, LINZ Wellington 2025 BQ31_1000_1931 (CC BY 4.0).
+// Local origin is the middle seating circle, NZTM 1746797.5, 5428966.8.
+// This is scenery only. Keep it outside the landmark and shop POI registries.
+function buildKaroriGarden({root,toWorld,yardSurface,lotBeds}){
+  const p=toWorld(-1984.68,-960.08),yaw=(p.yaw||0)+.066;
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  const sample=(x,z)=>yardSurface(p.x+c*x+s*z,p.z-s*x+c*z);
+  const base=sample(-8.3,0);
+  const site=new T.Group();
+  site.name='Karori memorial garden';
+  site.position.set(p.x,base,p.z);
+  site.rotation.y=yaw;
+  const parts=[],unit=new T.BoxGeometry().toNonIndexed(),leaf=new T.IcosahedronGeometry(1);
+  // The terrace runs with the road. Keep the outer wall level with the
+  // garden even where the coarser hillside DEM falls away to the east.
+  const levels=[];
+  for(let z=-42;z<=42;z+=6)levels.push(sample(-8.3,z)-base);
+  function grade(x,z){
+    const t=Math.min(13.999,Math.max(0,(z+42)/6)),i=Math.floor(t);
+    return levels[i]+(levels[i+1]-levels[i])*(t-i)-.012*(x+6)+.06;
+  }
+  function box(x,z,w,h,d,colour,y=0,a=0){
+    parts.push([unit,colour,xform(x,grade(x,z)+y+h/2,z,0,a,0,w,h,d)]);
+  }
+  function bush(x,z,r,h,colour,y=0){
+    parts.push([leaf,colour,xform(x,grade(x,z)+y+h*.48,z,.13,x+z,.08,r,h*.62,r*.93)]);
+  }
+  const edge=[[-6.1,-40],[1,-34.5],[5.25,-28],[7.25,-17],[7.98,18],[.6,37]];
+  const stone=0xb7afa0,cap=0xd8cdb4,gravel=0xe1d0ad;
+  const ground=[],colours=[],cuts=[];
+  function quad(a,b,d,e,colour,lift=0){
+    const rgb=new T.Color(colour);
+    for(const [x,z] of [a,b,d,d,b,e]){
+      const y=grade(x,z);
+      if(!lift)cuts.push(x,y,z);
+      ground.push(x,y+lift,z);
+      colours.push(rgb.r,rgb.g,rgb.b);
+    }
+  }
+  function ribbon(a,b,w,colour,lift){
+    const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),n=Math.ceil(l);
+    const v=(i,k)=>[a[0]+dx*i/n+k*w*dz/(2*l),a[1]+dz*i/n-k*w*dx/(2*l)];
+    for(let i=0;i<n;i++)quad(v(i,-1),v(i+1,-1),v(i,1),v(i+1,1),colour,lift);
+  }
+  for(let j=1;j<edge.length;j++){
+    const [x,z]=edge[j-1],[u,v]=edge[j],dx=u-x,dz=v-z;
+    const len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz),n=Math.ceil(len/1.6);
+    for(let i=0;i<n;i++){
+      const a=i/n,b=(i+1)/n,t=(a+b)/2,X=x+dx*t,Z=z+dz*t;
+      quad([-6.1,z+dz*a],[-6.1,z+dz*b],[x+dx*a,z+dz*a],[x+dx*b,z+dz*b],
+        i%2?0x748954:0x788c57);
+      box(X,Z,.22,2.58,len/n+.02,stone,-2,angle);
+      box(X,Z,.29,.08,len/n,cap,.58,angle);
+      if(i%2===0)box(X,Z,.33,.76,.33,0xa49c8b,-.05,angle);
+    }
+  }
+  // Gravel spine, diagonal entrance, three roundels and the road crossing.
+  ribbon([0,-34.3],[0,36.9],1.82,gravel,.028);
+  ribbon([-6,-39],[.46,-33.6],1.82,gravel,.028);
+  ribbon([-6.1,0],[0,0],1.7,gravel,.028);
+  for(const [z,r] of [[-22.2,1.94],[0,3.18],[21,1.87]]){
+    const at=a=>[Math.cos(a)*r,z+Math.sin(a)*r];
+    for(let i=0;i<32;i++){
+      const a=i*Math.PI/16,b=(i+1)*Math.PI/16;
+      const mid=(a+b)/2;
+      quad(at(b),at(mid),[0,z],at(a),gravel,.033);
+    }
+  }
+  const lawn=new T.BufferGeometry();
+  lawn.setAttribute('position',new T.Float32BufferAttribute(ground,3));
+  lawn.setAttribute('color',new T.Float32BufferAttribute(colours,3));
+  lawn.computeVertexNormals();
+  parts.push([lawn,0xffffff,xform()]);
+  const footprint=new T.BufferGeometry();
+  footprint.setAttribute('position',new T.Float32BufferAttribute(cuts,3));
+  const bed=wellingtonLotBed(site,[footprint]);
+  footprint.dispose();
+  bed.clearTree=bed.clearLamp=(x,z)=>{
+    const dx=x-p.x,dz=z-p.z;
+    if(Math.abs(dx)>16||Math.abs(dz)>46)return false;
+    const u=c*dx-s*dz,v=s*dx+c*dz;
+    return u>-6.8&&edge.some(([a,b],i)=>i&&v>=edge[i-1][1]&&v<=b&&
+      u<a+.6+(edge[i-1][0]-a)*(b-v)/(b-edge[i-1][1]));
+  };
+  lotBeds.push(bed);
+  // Paired rose beds with pale stone kerbs and low bronze tablets.
+  function plot(a,b,z,d=1.12){
+    const x=(a+b)/2,w=b-a;
+    box(x,z,w,.13,d,0x665240);
+    for(const k of [-1,1]){
+      box(x,z+k*d/2,w+.13,.21,.14,cap,-.025);
+      box(x+k*w/2,z,.14,.21,d,stone,-.025);
+    }
+    const n=Math.max(1,Math.round(w/.78));
+    for(let j=0;j<n;j++){
+      const u=a+(j+.5)*w/n,f=Math.sin(57*u+31*z);
+      box(u,z+.34,.49,.075,.26,0x8b8273,.14);
+      box(u,z+.34,.41,.023,.2,0x51453a,.216);
+      bush(u,z-.16,.36,.42+.16*f,f>0?0x465d34:0x607338,.12);
+      if(f>.1)bush(u+.09,z-.16,.095,.13,f>.75?0xb65054:0xf0d3b0,.51+.14*f);
+    }
+  }
+  for(const z of [-30.4,-27.5,-18.8,-15.8,-12.9,-7.2,-4.35,4.35,7.2,10.1,15.96,18.83])
+    plot(-5.55,-1.15,z);
+  for(const z of [-18.8,-15.8,-12.9,-10.05,-7.2,-4.35,4.35,7.2,10.1,12.95])
+    plot(1.15,z< -14?5.6:6.48,z);
+  for(const z of [-1.65,1.65])plot(3.3,6.5,z);
+  for(const row of [[-5.55,-2.16,-22.9,3.95],[2.19,5.12,-23,3.8],[1.2,3.95,-28.7,3.2],
+    [1.2,6.4,17.35,3.8],[-5.55,-1.2,-10,3.75],[-5.55,-1.2,12.9,3.95]]){
+    plot(...row);
+    bush((row[0]+row[1])/2,row[2],1.47,1.57,0x405732,.1);
+  }
+  for(const k of [-1,1])for(const h of [-1,1]){
+    if(k<0&&h<0)continue;
+    const a=k*h*Math.PI/4;
+    for(let i=-2;i<=2;i++){
+      const r=2.65+i*.103;
+      box(k*r*.707,h*r*.707,1.65,.066,.087,0x805438,.43,a);
+    }
+    for(const t of [-.6,.6]){
+      const dx=t*Math.cos(a),dz=-t*Math.sin(a);
+      box(k*1.87+dx,h*1.87+dz,.11,.46,.44,0x403e39,0,a);
+      box(k*2.04+dx,h*2.04+dz,.076,.53,.075,0x403e39,.39,a);
+    }
+    box(k*2.08,h*2.08,1.65,.32,.08,0x755039,.6,a);
+  }
+  for(const [x,z,r] of [[-4,-9.8,1.8],[-3.7,12.9,1.95],[-3,39,3.25]]){
+    box(x,z,.29,3.1,.29,0x69513d,-.4);
+    bush(x,z,r,1.43*r,0x385633,1.53);
+    bush(x+.47*r,z-.2*r,.65*r,r,0x567346,1.85);
+  }
+  const geometry=mergeGeo(parts),positions=geometry.attributes.position;
+  const uv=new Float32Array(positions.count*2);
+  for(let i=0;i<positions.count;i++){
+    uv[i*2]=positions.getX(i)/3;
+    uv[i*2+1]=positions.getZ(i)/3;
+  }
+  geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
+  const mesh=new T.Mesh(geometry,asset('mat:karori-garden',()=>new T.MeshStandardMaterial({
+    map:typeof gravelSurfaceTexture==='function'?asset('tex:gravel',gravelSurfaceTexture):null,
+    vertexColors:true,roughness:.94,side:T.DoubleSide
+  })));
+  unit.dispose();leaf.dispose();lawn.dispose();
+  mesh.receiveShadow=mesh.castShadow=true;
+  site.add(mesh);
+  root.add(site);
+}
+
 function buildWellingtonLandmarks(options){
+  if(options?.campus&&options.yardSurface&&options.lotBeds)buildKaroriGarden(options);
   if(options?.campus)buildWellingtonCampus(options);
   for(const landmark of WELLINGTON_LANDMARKS.concat(options?.shops||[],options?.campus?WELLINGTON_MARAE.concat(WELLINGTON_KELBURN):[])){
     const point=options?.toWorld?options.toWorld(landmark.x,landmark.z):{x:landmark.x,z:landmark.z,yaw:0};
