@@ -17,7 +17,7 @@
 
 前后斜照取自 [Active Auto](https://activeauto.seesaa.net/article/89920255.html) 的[实车前斜照](photos/front-quarter.jpg)、[后斜照](photos/rear-quarter.jpg)、[侧面](photos/side.jpg)和[翼座](photos/wing.jpg)。照片中的金色改装轮与侧出风口饰件未照搬，原装轮和包围以[马自达官图](photos/front-mazda.jpg)为准。前斜方位角、俯角、距离约 −33.4°、−1.4°、6.85 m，后斜约 −150.8°、2.0°、4.95 m。
 
-[Blender 场景](docs/SE3P-MS.blend)和[建模源](docs/model.py)按米建模，脚本选择 `rx8ms`。网格以毫米导出至 [rx8ms-mesh.mjs](../../../src/js/simulation/vehicle-dynamics/rx8ms-mesh.mjs)，装配选用 `rx8ms`。采用 1500 面档，原厂实装 **1374 个三角面**，计入镜体、车底、排气及原厂翼，车轮和驾驶员另计。
+[Blender 场景](docs/SE3P-MS.blend)和[建模源](docs/model.py)按米建模，脚本选择 `rx8ms`。网格以毫米导出至 [rx8ms-mesh.mjs](../../../src/js/simulation/vehicle-dynamics/rx8ms-mesh.mjs)，装配选用 `rx8ms`。采用 1500 面档，原厂实装 **1354 个三角面**，计入镜体、车底、排气及原厂翼，车轮和驾驶员另计。
 
 按实际满舵 ±0.622681 rad 扫掠 257 个角度。采用可选轮组最大宽度 235 mm、最大半径 334.35 mm 的包络，车身降低 40 mm 后前后最小径向间隙为 17.97 / 11.52 mm。
 

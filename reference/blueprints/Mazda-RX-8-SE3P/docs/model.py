@@ -543,7 +543,7 @@ def build():
         # Two isolated exhaust pockets flank a painted apron, below a
         # sloped number plate recess. Only the undertray spans both pipes.
         lower_rear = [(0,212,-2134),(300,216,-2121),rim[5],rim[6],rim[7]]
-        haunch = [(752,229,-2026),(778,340,-2007),(785,479,-2008)]
+        haunch = [(752,229,-2026),(778,340,-2007),(778,479,-1998)]
         panel = [(0,462,-2257),(276,462,-2240),rim[3],rim[2],rim[1]]
         kick = [(0,299,-2197),(302,306,-2184),rim[4]]
         strip('trim',lower_rear[:3],kick)
@@ -579,9 +579,9 @@ def build():
     inset = [(x*.94,539+(h-539)*.95,z+45) for x,h,z in opening]
     strip('paint',opening,inset)
     face('grille',*inset)
-    corner = [*plate,(510,623,-2179),(640,623,-2132),(730,623,-2062),(772,623,-1950),r[3]]
+    corner = [*plate,(510,623,-2179),(632,623,-2116),(730,623,-2062),(762,623,-1946),r[3]]
     if facelift:
-        corner = [*plate,(510,650,-2206),(645,651,-2142),(742,655,-2050),(791,663,-1947),r[3]]
+        corner = [*plate,(510,650,-2206),(621,654,-2163),(723,655,-2096),(785,663,-1956),r[3]]
     if not facelift:
         paint(panel[1],opening[1],plate[1])
     paint(panel[1],panel[2],corner[2],corner[1])
@@ -594,7 +594,7 @@ def build():
     paint(panel[4],corner[3],corner[4])
     strip('paint',haunch,r[:3])
     paint(haunch[2],r[2],r[3],corner[5])
-    paint(haunch[2],corner[4],corner[5])
+    paint(rim[1],corner[4],corner[5],haunch[2])
     if mazdaspeed:
         # MS rear apron turns forward just below the exhaust cutout.
         edge = (722,173,-2115)
@@ -606,26 +606,19 @@ def build():
     else:
         turn(rim[0],haunch[1],haunch[0],rim[7])
     paint(rim[0],rim[1],haunch[2],haunch[1])
-    paint(rim[1],corner[4],haunch[2])
-    ledge = [(0,667,-2247),(315,667,-2224),(507,667,-2175),
-             (639,667,-2125),(729,667,-2055),(771,667,-1947),(805,667,-1798)]
+    ledge = [(0,667,-2247),(315,667,-2224),(507,667,-2175)]
     seam = [(0,704,-2197),(370,704,-2178),(460,704,-2161),
             (610,704,-2110),(707,704,-2030),(766,704,-1924)]
     if facelift:
-        ledge = [(0,692,-2272),(339,692,-2248),(508,692,-2197),
-                 (645,692,-2134),(741,692,-2040),(789,694,-1939),(813,694,-1794)]
+        ledge = [(0,692,-2272),(339,692,-2248),(508,692,-2197)]
         seam = [(0,716,-2205),(370,716,-2196),(450,716,-2184),
                 (595,716,-2145),(710,720,-2082),(766,722,-1941)]
-    strip('paint',corner,ledge)
-    strip('paint',ledge[:2],seam[:2])
-    paint(ledge[1],seam[1],seam[2])
-    strip('paint',ledge[1:4],seam[2:5])
-    paint(ledge[4],seam[4],ledge[3])
-    paint(ledge[4],ledge[5],seam[5],seam[4])
-    paint(r[3],ledge[6],r[4])
+    strip('paint',corner[:3],ledge)
+    strip('paint',ledge,seam[:3])
+    paint(corner[2],ledge[2],seam[2])
     return_edge = (795,713,-1797)
-    paint(ledge[5],seam[5],return_edge,ledge[6])
-    paint(ledge[6],return_edge,r[4])
+    strip('paint',corner[2:],seam[2:]+[return_edge])
+    paint(r[3],return_edge,r[4])
 
     # Boot lid and lamp wrap. The outer lamp ends short of the rear arch.
     low = [(376,760,-2149),(464,761,-2139),(611,765,-2087),
@@ -650,7 +643,7 @@ def build():
     paint(seam[3],seam[4],low[3],low[2])
     paint(seam[4],seam[5],low[4],low[3])
     deck = [(0,976,-2143),(354,965,-2126),(537,956,-2078),
-            (666,945,-2009),(724,932,-1923)]
+            (666,962,-1942),(727,937,-1829)]
     if facelift:
         deck = [(0,999,-2165),(354,987,-2144),(539,974,-2108),
                 (666,966,-2042),(731,945,-1918)]
@@ -659,23 +652,22 @@ def build():
     paint((0,840,-2170),high[0],deck[1],deck[0])
     paint(deck[1],high[0],high[1])
     strip('paint',high[1:3],deck[1:3])
-    (paint if facelift else turn)(deck[2],deck[3],high[3],high[2])
-    (paint if facelift else turn)(deck[3],deck[4],high[4],high[3])
+    paint(deck[2],deck[3],high[3],high[2])
+    paint(deck[3],deck[4],high[4],high[3])
     waist = (777,873,-1774)
     paint(return_edge,seam[5],low[4])
     paint(low[4],high[4],waist,return_edge)
     paint(waist,high[4],deck[4])
 
     # The shoulder continues above the wheel opening into the rear corner.
-    rear_belt = [(804,838,-1080),(787,862,-1590)]
-    paint(r[7],r[6],rear_belt[0])
-    paint(r[6],r[5],rear_belt[1],rear_belt[0])
-    paint(r[5],rear_belt[1],r[4])
-    paint(waist,return_edge,r[4],rear_belt[1])
-    paint(rear_belt[1],waist,deck[4])
-    paint(B,r[7],rear_belt[0])
-    paint(B,rear_belt[0],rear_belt[1],D)
-    paint(D,rear_belt[1],deck[4])
+    shoulder_tip = (787,862,-1590)
+    paint(B,r[7],r[6],shoulder_tip)
+    paint(r[6],r[5],shoulder_tip)
+    paint(r[5],shoulder_tip,r[4])
+    paint(waist,return_edge,r[4],shoulder_tip)
+    paint(shoulder_tip,waist,deck[4])
+    paint(B,shoulder_tip,D)
+    paint(D,shoulder_tip,deck[4])
     back = [(0,999,-1772),(338,994,-1745),(525,982,-1680),(620,971,-1575)]
     if facelift:
         back = [(0,1023,-1772),(338,1019,-1745),(525,1007,-1680),(620,990,-1575)]
