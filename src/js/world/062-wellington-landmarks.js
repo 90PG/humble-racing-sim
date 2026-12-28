@@ -13687,7 +13687,234 @@ const KARORI_FRONTAGES=[
     }}
 ];
 
+// Donald Street north of the former college. Same survey axes as buildKaroriCollege.
+// Each cluster has its own vertical datum: the site drops 18 m to the west.
+function karoriNormalSchool(add,box){
+  const white=0xe1e3df,glass=0x354954,steel=0x343638,sage=0x748571,timber=0xc49961;
+  // Local origin on the school's inner court, 120 m north of the college.
+  function classroom(x,z,w,d,h,roof,wall=0xd6d4c6,rise=1.05){
+    karoriWing(box,x,z,w,d,h-rise,wall,white);
+    wellingtonHip(add,x,h-rise+.1,z,w+.7,d+.7,rise,roof);
+    for(const side of [-1,1]){
+      const count=Math.max(2,Math.round(w/2.65));
+      karoriWindows(box,x,h-rise-1.42,z+side*d/2,count,(w-1)/count,1.66);
+      for(let v=-d/2+1.7;v<d/2-1;v+=2.8)
+        box(x+side*w/2,h-rise-1.42,z+v,.21,1.57,2.12,glass);
+    }
+  }
+  // White-roof classroom wings step up towards the playing fields.
+  classroom(-15.5,29,19,22,8.1,white,0xc4c8bb,.75);
+  classroom(-12,31,5,20,8.5,white,white,.49);
+  classroom(3,40,18.5,11.4,5.3,0x76828b,0xb3bcb3);
+  classroom(28,40.8,20,9.6,5.9,0x939ba2,white);
+  classroom(-12,-4,23,27,11,white,0xc6c9be);
+  classroom(-3,-33,13,25,11.5,white);
+  classroom(5,-48,25,14,11.4,white);
+  classroom(-19,-54,11,33,6.75,white,0xd4d0be,.6);
+  classroom(35,-50,10,14,8.2,0x778188);
+  classroom(30,10,19,10,7.8,0xb4bab7);
+  for(const [x,z,w,y] of [[-15.5,40,18,2.92],[-12,9.5,21,5.62],[5,-41,24,5.75]]){
+    karoriWindows(box,x,y,z,7,w/7);
+    box(x,y+1.53,z+.8,w,.16,2,0x747e7f);
+    for(let i=-3;i<=3;i++)box(x+i*w/7,y-1.18,z+1.6,.12,5.4,.12,0x496558);
+  }
+  // New two-storey teaching block. Recess the arcade behind the timber portals.
+  karoriWing(box,29.5,-19,17,35,10.45,sage,steel);
+  box(38,6.46,-19,.24,8,35,steel);
+  for(let i=0;i<14;i++){
+    const z=-34.9+i*2.42;
+    for(const y of [4.49,8.43]){
+      box(38.15,y,z,.15,3.4,i%3===1?1.34:.88,glass);
+      box(38.26,y+.95,z,.08,.1,1.3,steel);
+    }
+    box(38.14,6.5,z+.98,.12,7.87,.1,0x49494a);
+  }
+  box(29.5,6.47,-1.43,17,.17,.29,steel);
+  box(29.5,10.48,-.23,17.6,.26,3.13,steel);
+  for(let i=0;i<5;i++){
+    const x=21.1+i*4.2;
+    box(x,6.1,1.1,.25,8.72,.4,timber);
+    box(x,10.18,-.34,.25,.49,3.4,timber);
+    if(i<4){
+      box(x+2.1,8.3,.99,3.69,3.7,.14,i===3?0x516473:0x889294);
+      box(x+2.1,4.57,-1.43,2.9,2.67,.22,glass);
+    }
+  }
+  karoriDoors(add,35.9,-1.15,2.85,0,2.5);
+  box(35.8,5.75,1,5.1,.18,4.7,steel);
+  for(const x of [33.5,38.1])box(x,3.71,3,.12,4,.12,steel);
+  // Open covered paths along the Donald Street boundary and the courtyard.
+  for(const [x,z,w,y] of [[11.4,44,15,4.22],[27.7,45.82,24,4.21],[8,11.8,20,6.11]]){
+    box(x,y,z,w,.16,1.87,0x747d84);
+    for(let i=0;i<=5;i++)box(x-w/2+i*w/5,y-2.5,z+.75,.13,5,.13,0x46505b);
+  }
+  for(let i=0;i<10;i++)box(15.4+i*.43,1.5,38,.12,3.1,.14,steel);
+  box(17.36,2.93,38,4.1,.11,.15,steel);
+  for(const [x,z,w,y] of [[3,45.7,18,1.65],[28,45.6,19,1.8],[30,15,18,3.92]]){
+    karoriDoors(add,x,z+.17,y-1.54,0,2.08);
+    for(const u of [-1,1])box(x+u*w*.27,y,z+.14,w*.33,1.75,.14,glass);
+  }
+  for(const x of [23,30,37]){
+    box(x,4.68,15.34,.17,4.5,.19,steel);
+    box(x,6.88,15.34,6.95,.17,1.17,steel);
+  }
+  for(const z of [6.6,9.8,13])box(39.56,4.22,z,.2,1.93,2.28,glass);
+  for(let i=0;i<17;i++)box(39.4,2.7,-34+i*2,.1,3,.1,steel);
+  box(39.4,4.12,-18,.11,.12,32,steel);
+  // Courtyard planting.
+  for(const [x,z] of [[1,25],[13,19],[16,31],[-29,24],[-31,5],[-28,-24],[-32,-34]]){
+    box(x,1,z,.37,7,.37,0x684e39);
+    add(new T.IcosahedronGeometry(2.53,1),0x44613a,x,5.2,z);
+  }
+}
+function karoriSwimmingPool(add,box){
+  // DSM 174.8 to 179.2 m across the single pitch. The frosted strip runs
+  // the length of the pool, perpendicular to the direction of fall.
+  const blue=0x008fcc,frame=0x435765;
+  const top=x=>6.04+.166*x;
+  for(const [x,w,c] of [[-8.25,13.5,0xc7bfab],[1.2,5.4,0xe2e4df],[9.45,11.1,0xc7bfab]]){
+    add(new T.BoxGeometry(w*Math.hypot(1,.166),.24,51).rotateZ(Math.atan(.166)),c,x,top(x),0);
+  }
+  const cap=new T.Shape();
+  cap.moveTo(-14.3,-5);cap.lineTo(14.3,-5);cap.lineTo(14.3,top(14.3));cap.lineTo(-14.3,top(-14.3));
+  add(new T.ExtrudeGeometry(cap,{depth:49,bevelEnabled:false}),0xbfc4bf,0,0,-24.5);
+  for(let i=-7;i<=7;i++){
+    const x=i*1.87;
+    box(x,top(x)-1.37,24.58,1.73,2.14,.19,frame);
+    box(x,top(x)-1.4,24.7,.082,2.3,.11,0xa4b2b5);
+  }
+  for(let i=-5;i<=5;i++){
+    box(14.35,4.98,i*4.36,.21,3.96,4.13,0x406575);
+    box(14.51,3.05,i*4.36-2.15,.25,10.55,.31,frame);
+  }
+  karoriWing(box,6.55,24.9,8,3,5.43,0xabb5bd,frame);
+  karoriDoors(add,6.5,26.48,1.06,0,3.12);
+  box(6.55,4.44,26.51,8,1.42,.27,blue);
+  box(6.55,5.46,26.93,9,.17,3.32,0xdadcd7);
+  for(const x of [2.66,10.45]){
+    box(x,2.48,28.2,.24,5.83,.24,frame);
+  }
+  for(const [x,z] of [[.45,28.6],[12.4,29],[14.2,26.7],[-4.6,27.2]]){
+    box(x,.35,z,.29,5,.29,0x624537);
+    add(new T.IcosahedronGeometry(2.03,1),0x45603a,x,2.68,z);
+  }
+  for(let i=0;i<14;i++){
+    const topY=1.04-Math.max(0,i-2)*.164;
+    box(6.55,topY/2-2,26.85+i*.42,7.5,topY+4,.45,0xaaa99e);
+    for(const x of [2.66,10.45]){
+      box(x,topY/2-1.55,26.85+i*.42,.3,topY+4.9,.44,0x979794);
+      box(x,topY+1.02,26.85+i*.42,.1,.12,.44,frame);
+    }
+  }
+}
+function karoriCourts(add,box){
+  const slate=0x626b74;
+  function range(x,z,w,d,h,roof=slate){
+    karoriWing(box,x,z,w,d,h-1.35,0xc9b7a1,0xe2dfd4);
+    wellingtonHip(add,x,h-1.25,z,w+.46,d+.46,1.25,roof);
+    for(const side of [-1,1])for(const y of [1.58,4.46]){
+      if(y>h-2)continue;
+      const count=Math.round(w/3);
+      karoriWindows(box,x,y,z+side*d/2,count,(w-.8)/count,1.42);
+      for(let v=-d/2+1.6;v<d/2-1;v+=3)
+        box(x+side*w/2,y,z+v,.16,1.47,1.92,0x41505b);
+    }
+  }
+  // Two courtyards divided by a parking aisle.
+  range(-19,-33,9,36,8.35);
+  range(1,-36,9,32,8.52);
+  range(-9,-18,11,9,8.21);
+  range(16,-48,10,19,7.8);
+  range(16,-21,12,11,7.5);
+  range(-13,29,16,33,8.12);
+  range(11,29,17,33,7.55);
+  range(-1,17,8,9,7.68);
+  range(-1,40,8,10,7.7);
+  range(16,49,11,7,7.3);
+  for(let i=0;i<3;i++)range(-8+i*8,44,5,4,6.8);
+  for(const x of [-20,-9,4,15]){
+    box(x,1.32,47,.34,5.3,.34,0x604534);
+    add(new T.IcosahedronGeometry(2.13,1),0x476340,x,4.6,47);
+  }
+}
+function karoriWestBlocks(add,box){
+  // Stepped roofs on either side of the tennis courts and the rear access lane.
+  for(const [x,z,w,d,h,c] of [
+    [-47,-20,14,16,7.2,0x8b927a],[-21,-19,33,12,7.1,0x727b70],
+    [12,-24,21,22,6.4,0xd5d7d4],[3,-30,8,14,5.2,0xc8c8bd],
+    [-18,8,10,23,6.6,0x716763],[-8,15,10,9,6.3,0x7c726d],
+    [2,5,12,15,6.2,0x766762],[12,11,8,20,6.45,0x776963],
+    [22,7,11,17,6.3,0x6e625e]]){
+    karoriWing(box,x,z,w,d,h-1.3,0xd3c9b8,0xe1dfd8);
+    wellingtonHip(add,x,h-1.2,z,w+.46,d+.46,1.2,c);
+    for(const y of [1.8,4.1])karoriWindows(box,x,y,z+d/2,Math.floor(w/3),3);
+    box(x+w*.21,h-.26,z,1.55,.8,1.64,0xaaa8a2);
+  }
+}
+// Smaller buildings framing the view across the college. Dimensions follow
+// the roof axes, including the narrow longitudinal ranges west of the pool.
+function karoriNeighbour(n,x,z,datumY,w,d,h,roof,kind){
+  return {n,x,z,datumY,yaw:22.148,blocks:[[x,z]],model(add,box){
+    const long=kind==='range',wall=long?0xbcbdb6:0xded9c9;
+    const eave=h-(long?.82:1.54);
+    karoriWing(box,0,0,w,d,eave,wall,0xf0eee4);
+    wellingtonHip(add,0,eave+.1,0,w+.56,d+.56,h-eave,roof);
+    for(const side of [-1,1]){
+      karoriWindows(box,0,1.78,side*d/2,Math.floor(w/2.6),2.56);
+      for(let i=0;i<Math.floor(d/3);i++){
+        const v=-d/2+1.72+i*3;
+        box(side*w/2,1.74,v,.22,1.62,2.36,0xf0eee2);
+        box(side*(w/2+.12),1.74,v,.06,1.46,2.21,0x364d56);
+        box(side*(w/2+.16),1.74,v,.06,1.46,.09,wall);
+      }
+    }
+    if(long){
+      box(0,h+.16,0,1.53,.15,d*.72,0xd3dade);
+      for(const side of [-1,1])box(side*w/2,eave-.24,0,.36,.36,d,0x556663);
+    }else{
+      box(-w/2-.53,1.23,1.32,1.5,4.32,3.8,wall);
+      box(-w/2-1.31,1.34,1.32,.13,2.68,1.42,0x4d554d);
+      box(-w/2-.68,3.22,1.32,2.24,.2,4.18,roof);
+      box(1.4,h-1,-d*.28,.92,2.42,.78,0x965e49);
+      if(kind==='wing'){
+        karoriWing(box,1.3,-d*.49,w*.44,5,eave-.24,wall,wall);
+        wellingtonHip(add,1.3,eave-.14,-d*.49,w*.44+.4,5.34,1,roof);
+      }
+    }
+  }};
+}
+const KARORI_DONALD=[
+  karoriNeighbour('Western green clubhouse',-3179,34,164.7,8.6,38,4.6,0x959e88,'range'),
+  karoriNeighbour('Western glazed range',-3113,9,163.2,10,31,4.1,0x828e8b,'range'),
+  karoriNeighbour('Western residential wing',-3076,46,164.8,30,11,5.6,0x716f68,'wing'),
+  karoriNeighbour('Karori pool west residences',-2989,-40,163.2,22,11,4.8,0xa25f4f,'wing'),
+  karoriNeighbour('College western boundary',-2979,-10,163.25,9.4,37,5.4,0xc5c8ca,'range'),
+  karoriNeighbour('Pool lane cottage',-2954,-51,165.1,12,16,5.5,0x4d5953,'house'),
+  karoriNeighbour('Donald Street blue villa',-2806,-84,177.6,12,10,5.9,0x7e96a7,'wing'),
+  karoriNeighbour('Donald Street twin roofs',-2794,-72,177.7,18,11,5.1,0x888f94,'house'),
+  karoriNeighbour('Donald Street slate villa',-2788,-57,178.3,14,11,5.5,0x59605f,'house'),
+  karoriNeighbour('Donald Street hall opposite',-2785,-41,178.25,17,10.5,5.2,0x747c82,'house'),
+  karoriNeighbour('Donald Street south villa',-2776,-30,176,15,11,5.9,0x6d747a,'house'),
+  {n:'Karori Normal School',x:-2894.85,z:-123.48,yaw:22.148,datumY:177,
+    blocks:[[-2932,-169],[-2903,-159],[-2890,-188],[-2885,-123],[-2880,-112]],
+    model:karoriNormalSchool,
+    pavement:strip=>{
+      strip(38.2,42,-36,15,0xb5b3a9);
+      strip(21,38.2,1.4,4.2,0xb5b3a9);
+      strip(-4,40,46,48,0xb9b7aa);
+    },
+    signs:['KARORI','NORMAL','SCHOOL'].map((text,i)=>({text,x:34.81+i*1.05,y:8.31,z:1.11,w:3.48,h:.85,roll:Math.PI/2}))},
+  {n:'Karori Pool',x:-2934.7,z:-78.11,yaw:22.148,datumY:171,
+    blocks:[[-2935,-78]],model:karoriSwimmingPool,
+    signs:[{text:'Karori Pool',x:6.55,y:4.51,z:26.68,w:5.27,h:1.01}]},
+  {n:'Karori courtyard residences',x:-3002.57,z:-122.84,yaw:22.148,datumY:162.65,
+    blocks:[[-3021,-151],[-3017,-165],[-3007,-177],[-2993,-150],[-2991,-97]],model:karoriCourts},
+  {n:'Karori western courts',x:-3155.92,z:-48.57,yaw:22.148,datumY:161.45,
+    blocks:[[-3207,-49],[-3182,-58],[-3153,-73],[-3164,-34],[-3147,-37],[-3137,-48]],model:karoriWestBlocks}
+];
+
 const WELLINGTON_SHOPS=[
+  ...KARORI_DONALD,
   ...KARORI_FRONTAGES,
   ...KARORI_RETAIL,
   ...CUBA_RETAIL_ROWS,

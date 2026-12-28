@@ -7,8 +7,8 @@ import {nzFuelIndex} from '../src/js/world/nz-fuel.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
 const T=new Function('window',read('src/vendor/three.js')+';return window.THREE')({});
-const {shops,frontages}=new Function('T',read('src/js/world/170-props-kit.js')+'\n'+read('src/js/world/062-wellington-landmarks.js')+
-  ';return {shops:WELLINGTON_SHOPS.filter(m=>KARORI_RETAIL.includes(m)),frontages:WELLINGTON_SHOPS.filter(m=>KARORI_FRONTAGES.includes(m))}')(T);
+const {shops,frontages,donald}=new Function('T',read('src/js/world/170-props-kit.js')+'\n'+read('src/js/world/062-wellington-landmarks.js')+
+  ';return {donald:WELLINGTON_SHOPS.filter(m=>KARORI_DONALD.includes(m)),shops:WELLINGTON_SHOPS.filter(m=>KARORI_RETAIL.includes(m)),frontages:WELLINGTON_SHOPS.filter(m=>KARORI_FRONTAGES.includes(m))}')(T);
 const city=JSON.parse(gunzipSync(read('src/data/wellington.gz')));
 const project=proj4('+proj=utm +zone=60 +south +datum=WGS84',
   '+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m');
@@ -82,4 +82,24 @@ test('Karori street frontages replace distinct buildings and keep the road open'
   assert.ok(height(7,11)>3&&height(7,11)<3.6);
   assert.equal(height(11,10),undefined);
   assert.deepEqual(corfu.signs.filter(s=>s.text===corfu.n).map(s=>s.yaw||0).sort(),[0,Math.PI/2]);
+});
+
+test('Donald Street follows the surveyed pool pitch and leaves school and residential courts open',()=>{
+  const masks=new Set([...shops,...frontages].flatMap(s=>s.blocks.map(String)));
+  const buildings=new Set(city.buildings.map(b=>String(b.slice(0,2))));
+  assert.equal(donald.length,15);
+  for(const site of donald)for(const block of site.blocks){
+    assert.ok(buildings.has(String(block))&&!masks.has(String(block)),site.n);
+    masks.add(String(block));
+  }
+  const school=model(donald.find(s=>s.n==='Karori Normal School'));
+  const pool=model(donald.find(s=>s.n==='Karori Pool'));
+  const homes=model(donald.find(s=>s.n==='Karori courtyard residences'));
+  for(const [x,z] of [[8,21],[9,-22],[45,-16],[1,54]])assert.equal(school(x,z),undefined);
+  assert.ok(Math.abs(school(-15,30)-8.1)<.5);
+  assert.ok(Math.abs(school(28,-20)-10.5)<.2);
+  for(const [x,h] of [[-12,175.1],[0,177.1],[12,179.1]])assert.ok(Math.abs(pool(x,0)+171-h)<.3);
+  assert.ok(Math.abs(pool(6.55,32.31)+171-170.3)<.2);
+  assert.equal(homes(-1,29),undefined);
+  assert.equal(homes(-2,0),undefined);
 });

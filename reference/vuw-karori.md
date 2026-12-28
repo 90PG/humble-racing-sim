@@ -13,3 +13,11 @@
 | Oldershaw 八角楼屋脊中心 | −28, −48 | 180.9 |
 
 参考 [Architectural Centre 的建筑说明](https://architecture.org.nz/centre-advocacy/karori-teachers-college/ktc-description-of-the-buildings/)制作混凝土框架与内凹窗带。立面配色、门窗分格、台阶、树木和车位根据航片与建筑特征简化。未建室内。
+
+## Donald Street 北侧和西侧坡地
+
+由 `KARORI_DONALD` 替换 28 条原始建筑记录，沿用上述坐标轴和高程数据，补充航片 BQ31_1000_2030。学校、游泳馆、坡下住宅和西侧街区各用独立标高。保留学校内院、两组住宅间的停车通道和旧校区西侧空地。
+
+- [Karori Normal School](https://www.educationcounts.govt.nz/find-school/school/profile?school=2874) 的两层教学楼参考 [Prolam 的立面实拍](https://www.prolamnz.com/inspiration/case-studies/karori-normal-school)，处理深色竖板、窄窗、木框和竖排校名。其余教学楼按航片拆分，门窗和连廊做了简化。
+- [Karori Pool](https://karori.org.nz/directory/karori-swimming-pool/) 的单坡屋面由西向东从约 175 米升至 179 米，入口参考[商会照片](https://karori.org.nz/wp-content/uploads/Karori-Swimming-Pool-entrance.jpg)。楼梯和栏杆适配游戏地面。
+- 西侧住宅及附属长屋、Donald Street 对街住宅按航片轮廓、屋顶分区和测高近似还原。立面、植被和细部为简化表达，未制作室内。照片仅作参考。
