@@ -9,9 +9,9 @@
 
 尺寸取自[铃木规格表](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/160.pdf)（[存档](docs/spec-2005.pdf)）。[原厂前斜照](photos/launch-2005.jpg)与 [Goo-net 同年款](https://www.goo-net.com/catalog/SUZUKI/SWIFT/10029640/)的[后斜照](photos/rear-2005.jpg)用于校核透视。其余[照片](photos/)仅作辅助，未核实来源的 front-three-quarter.jpg 不用于量尺寸。
 
-[铃木发布资料](https://www.suzuki.co.jp/release/a/a050907.htm)列出专用 16 英寸铝轮毂。[原厂轮毂特写](photos/wheel-2005.jpg)可见十五根等距细直辐，根部加宽，每三辐对应一颗螺栓。[同年款 5MT 轮辋数据](https://spectank.jp/whl/008102693.html)为 16 × 6J、5 × 114.3 mm。
+[铃木发布资料](https://www.suzuki.co.jp/release/a/a050907.htm)列出专用 16 英寸铝轮毂。[原厂轮毂特写](photos/wheel-2005.jpg)可见五根细辐从螺栓座延伸到轮缘。相邻螺栓座之间各有一个抬高的宽辐根部，向外分成两支，共十五辐。[同年款 5MT 轮辋数据](https://spectank.jp/whl/008102693.html)为 16 × 6J、5 × 114.3 mm。
 
-[正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png) · [共用五门线稿的标定、局限和导出步骤](../swift/README.md)
+[原厂轮面与游戏装车对照](checks/model-rim.png) · [宽辐根部放大对照](checks/model-fork.png) · [轮心放大对照](checks/model-roots.png) · [轮心正视和斜视](checks/model-hub.png) · [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png) · [共用五门线稿的标定、局限和导出步骤](../swift/README.md)
 
 ## 车尾复核
 
@@ -19,7 +19,7 @@
 
 [2006 年日规五门 Sport](https://www.goo-net-exchange.com/usedcars/SUZUKI/SWIFT/700040388830240529002/) 的[白车侧照](photos/side-sport-2006.jpg)用于核对后窗、尾翼和后杠。轮心约在 (116, 327)、(531, 321)，估计方位 89.57°、俯角 2.10°。车轮和窗眉附件不作尺寸依据。另用[黄色五门 Sport](https://www.goo-net-exchange.com/usedcars/SUZUKI/SWIFT/700090030430250508001/) 的[后斜照](photos/rear-side-sport-2006.jpg)确认玻璃下角和翼下刹车灯。
 
-2005 年同款后斜照按方位 −149.55°、俯角 3.70°估算。右尾灯用原图 (165, 70) 起的 84 × 64 px，手描外沿与可见灯面的交并比约从 81% 升至 89%。只比较这一角度，背光处按灯罩与车漆的交界取点。
+2005 年同款后斜照按方位 −149.55°、俯角 3.70°估算。右尾灯用原图 (165, 70) 起的 84 × 64 px，手描外沿与可见灯面的交并比约从 81% 升至 87%。只比较这一角度，背光处按灯罩与车漆的交界取点。
 
 两侧尾灯共 32 面，高位制动灯 2 面，玻璃 92 面，窗框 40 面，车顶 72 面，车漆 594 面，尾翼 44 面。其余 530 面包含前灯、格栅、饰件、轮拱内衬、后视镜及两根立体尾管。 [共用测点、误差和导出记录](../swift/README.md#后窗尾门与灯罩)。
 

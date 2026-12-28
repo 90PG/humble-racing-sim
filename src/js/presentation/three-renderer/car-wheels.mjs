@@ -18,11 +18,15 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   const faceY=Math.min(seat-.004,Math.max(.044,seat-.004-step*radius));
   // Bike spokes sit between the braking surfaces on the two sides.
   const hubY=bike?.006:Math.min(seat-.005,Math.max(.040,faceY-dish*radius));
-  const height=r=>bike?hubY:lerp(hubY,faceY,clamp((r-hub)/(edge-hub),0,1));
+  // The mounting pads can extend beyond the circular centre into individual spokes.
+  const padRadius=design.padRadius??hub;
+  const height=r=>bike?hubY:lerp(hubY,faceY,clamp((r-padRadius)/(edge-padRadius),0,1));
   const vertices=[],colors=[],indices=[];
   function vertex(r,a,y,tint,x=0,z=0,paint=1){
     vertices.push(radius*(x+r*Math.cos(a)),y,radius*(z-r*Math.sin(a)));
     // Alpha masks paint so polished lips and hardware can share the draw call.
+    // Single-finish castings get all shading from their normals and lighting.
+    if(design.singleFinish&&paint)tint=1;
     if(typeof tint==='number')colors.push(tint,tint,tint,paint);
     else colors.push(tint.r,tint.g,tint.b,paint);
     return vertices.length/3-1;
@@ -31,11 +35,11 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
     indices.push(a,b,c,a,c,d);
   }
   // Split normals across profile creases, share them around the circumference.
-  function band(r0,y0,r1,y1,tint,{n=DRIVING_WHEEL_SEGMENTS,x=0,z=0,paint=1}={}){
+  function band(r0,y0,r1,y1,tint,{n=DRIVING_WHEEL_SEGMENTS,x=0,z=0,paint=1,phase=0}={}){
     const start=vertices.length/3;
     if(!r0||!r1)vertex(0,0,r0?y1:y0,tint,x,z,paint);
     for(let j=0;j<n;j++){
-      const a=turn*j/n;
+      const a=turn*j/n+phase;
       if(r0)vertex(r0,a,y0,tint,x,z,paint);
       if(r1)vertex(r1,a,y1,tint,x,z,paint);
       const k=(j+1)%n;
@@ -45,7 +49,11 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
     }
   }
   const barrel=inner/radius;
-  band(barrel,-seat,barrel,faceY-.011,.29);
+  // Deep cast windows taper inward from the front lip, ahead of the brake.
+  const casting=design.castWindow;
+  const throat=casting?.inset.at(-1)[0]??edge;
+  const backY=casting?Math.max(.028,faceY-casting.depth):faceY-.011;
+  band(barrel,-seat,barrel,backY,.29,casting?{n:count*6}:undefined);
   band(1,-seat,barrel,-seat,.5);
   if(beadRadius<radius){
     const bead=beadRadius/radius;
@@ -53,12 +61,12 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
     band(bead,seat-.009,bead,.009-seat,.64);
     band(bead,.009-seat,1,-seat,.64);
   }else band(1,seat-.003,1,-seat,.64);
-  band(edge,bike?-.009:faceY-.011,edge,faceY,.42);
-  band(barrel,faceY-.011,edge,faceY-.011,.54);
+  if(!casting)band(throat,bike?-.009:backY,edge,faceY,.42);
+  if(!casting)band(barrel,backY,throat,backY,.54);
   const shelf=bolts?1-lip*.41:edge+lip*.19;
   const shoulder=1-Math.min(.043,lip*.43);
   const polished=bolts||design.machined?{paint:0}:undefined;
-  band(edge,faceY,shelf,faceY,bolts?.46:.92,polished);
+  band(edge,faceY,shelf,faceY,bolts?.46:.92,casting?{n:count*6}:polished);
   band(shelf,faceY,shoulder,seat-.003,.72,polished);
   // 12R has a narrow machined line on the outside of the black forged rim.
   const bevelEnd=design.cutLip?shoulder+.009:(shoulder+.99)/2;
@@ -75,11 +83,12 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   // Only the two thin front lands are diamond cut. The sides and central
   // arm retain the selected wheel finish, using the existing paint mask.
   const machined=[[-1,-.012,.24],[-1,-.002,.46],[-.56,0,.83,0],[.56,0,.83,0],[1,-.002,.46],[1,-.012,.24]];
+  const crownShade=crown=>1.14+(design.crownTint??.15)*crown;
   function castProfile(half,land,crown,shift){
     // Keep the shoulder and the face independent. The two tiny bevels
     // prevent black vertex paint from bleeding into the machined surface.
     const centre=shift/half,w=land/half,y=(1+crown)*.001;
-    const sheen=1.14+.15*crown,left=centre-w,right=centre+w;
+    const sheen=crownShade(crown),left=centre-w,right=centre+w;
     if(design.teardrop){
       // The raised facet starts as a point half way along each broad spoke.
       const ridge=Math.max(0,crown)*.001,highlight=1.16+Math.min(.48,ridge*225);
@@ -91,6 +100,14 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
       ?[[left,y-.0005,.85],[left,y,sheen,0],[right,y,sheen,0],[right,y-.0005,.85]]
       :[[left,y,sheen],[right,y,sheen]];
     return [[-1,-.012,.21],[-1,y-.005,.52],...face,[1,y-.005,.52],[1,-.012,.21]];
+  }
+  // Reuse the actual shoulders as the outer boundary of the bolt pads.
+  const shoulders=[],landNormals=[];
+  // Use the longitudinal slope of the casting, independent of how the
+  // quads were triangulated or which edge touches the socket wall.
+  function landNormal(id,a,slope,across=0){
+    const c=Math.cos(a),s=Math.sin(a),k=1/Math.hypot(1,slope,across);
+    landNormals.push([id,k*(-slope*c-across*s),k,k*(slope*s-across*c)]);
   }
   function blade(angle,sign,path,cross){
     let previous,joined=false;
@@ -104,9 +121,18 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
       for(const [j,[u,depth,tint,paint=1]] of section.entries()){
         const k=sign>0?j:section.length-1-j;
         if(stem&&(k===1||k===2)){
-          peak??=vertex(r,angle,top+(1+crown)*.001,1.14+.15*crown);
+          peak??=vertex(r,angle,top+(1+crown)*.001,crownShade(crown));
           row.push(peak);
         }else row.push(vertex(r,angle+(sign*offset+u*half)/r,top+depth,tint,0,0,paint));
+      }
+      if(!previous&&design.socket)shoulders.push(row[2],row[3]);
+      if(design.socket&&design.joinedRoot&&offset&&r<.5){
+        const j=sign>0?4:1;
+        landNormal(row[j],angle,.1,sign*2.8);
+      }
+      if(design.socket&&r<.5){
+        const axis=angle+sign*offset/r;
+        for(const index of [2,3])landNormal(row[index],axis,.06);
       }
       if(previous)for(let j=0;j<row.length;j++){
         if(stem&&joined&&j===(sign>0?0:row.length-2))continue;
@@ -134,6 +160,61 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
       const y=lerp(height(r0)+h0*.001,height(r)+h*.001,t)+.0013;
       band(0,y,.016,y,.19,dot);
       band(.016,y,.024,y+.0004,.58,dot);
+    }
+  }
+  // Each half-window runs from the rounded root along one spoke, then
+  // across the rim to the opening centreline. The front and back contours
+  // have separate widths so the casting does not pinch to a point.
+  function castBlade(angle){
+    const pitch=Math.PI/count;
+    for(const sign of [-1,1]){
+      let previous;
+      function strip(row){
+        if(previous)for(let j=0;j<row.length-1;j++){
+          if(sign>0)quad(previous[j],row[j],row[j+1],previous[j+1]);
+          else quad(previous[j+1],row[j+1],row[j],previous[j]);
+        }
+        previous=row;
+      }
+      const root=vertex(hub,angle,hubY+.006,1);
+      const corner=vertex(hub,angle+sign*pitch,hubY+.006,1);
+      function wall(r,a,y,innerR,b){
+        return [vertex(lerp(r,innerR,.13),lerp(a,b,.13),y-.004,.87),
+          vertex(innerR,b,backY,.47)];
+      }
+      const rear=[];
+      for(const [i,[r,,half]] of sections.entries()){
+        const [innerR,innerHalf]=casting.inset[i];
+        const a=angle+sign*(i?half/r:pitch);
+        const b=angle+sign*(i?innerHalf/innerR:pitch);
+        const y=height(r)+.006*(edge-r)/(edge-hub);
+        rear.push(vertex(innerR,b,backY,.5));
+        strip([i?vertex(r,angle,y,1):root,i?vertex(r,a,y,.99):corner,...wall(r,a,y,innerR,b)]);
+      }
+      // Close the back of the spoke, then turn the outer edge of the
+      // aperture into the barrel. Keep back normals off the polished face.
+      const spine=casting.inset.map(([r])=>vertex(r,angle,backY,.5));
+      const centre=vertex(0,0,backY,.5);
+      if(sign>0)indices.push(centre,rear[0],spine[0]);
+      else indices.push(centre,spine[0],rear[0]);
+      for(let i=1;i<rear.length;i++){
+        if(sign>0)quad(spine[i-1],rear[i-1],rear[i],spine[i]);
+        else quad(spine[i-1],spine[i],rear[i],rear[i-1]);
+      }
+      const arc=[spine.at(-1),rear.at(-1)];
+      const rearTip=casting.inset.at(-1)[1];
+      previous=previous.slice(1);
+      for(const t of [.5,1]){
+        const a=angle+sign*pitch*(1+2*t)/3;
+        const b=angle+sign*lerp(rearTip/throat,pitch,t);
+        strip([vertex(edge,a,faceY,.98),...wall(edge,a,faceY,throat,b)]);
+        arc.push(vertex(throat,b,backY,.5));
+      }
+      const outer=arc.map((_,i)=>vertex(barrel,angle+sign*pitch*i/3,backY,.5));
+      for(let i=0;i<3;i++){
+        if(sign>0)quad(arc[i],arc[i+1],outer[i+1],outer[i]);
+        else quad(outer[i],outer[i+1],arc[i+1],arc[i]);
+      }
     }
   }
   // Castings specify the exact endpoints. Plain blades extend into both rings.
@@ -179,6 +260,7 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   const path=design.stamped||design.aeroDisc?null:span(sections),intermediate=design.intermediate&&span(design.intermediate);
   for(let i=0;path&&i<count;i++){
     const angle=turn*i/count+(design.phase??0);
+    if(casting){castBlade(angle);continue;}
     if(centreArm)blade(angle,1,centreArm,bevel);
     if(intermediate){
       blade(angle+Math.PI/count,1,intermediate,bevel);
@@ -199,20 +281,120 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
     band(r+.018,y+.001,r+.018,y-.008,.51);
   }
 
+  // Each sector spans one bolt. Connect the mouth directly to the cap
+  // and spoke roots, leaving the entire bore open down to the nut.
+  function socketHub({depth,shoulder}){
+    const lugs=design.lugs,pitch=Math.PI/lugs,d=pcd/(2*radius);
+    const bore=Math.min(.017/radius,(hub-d)*.91,(d-cap)*.91);
+    const lipY=hubY+(casting ? .004 : shoulder), floor=Math.max(.028,lipY-depth);
+    const sides=16,recess=cap+.012;
+    // Each ridge is shared by the two neighbouring lug seats. It climbs
+    // from the cap, then meets the centre of the fork at full thickness.
+    const ridges=casting?[]:Array.from({length:lugs},(_,i)=>{
+      const a=design.phase+turn*i/lugs;
+      return [vertex(hub,a,hubY+shoulder+.009,1),
+        vertex(.318,a,hubY+shoulder+.007,1),
+        vertex(.243,a,hubY+.005,1),vertex(recess,a,hubY+.002,1)];
+    });
+    if(!casting){
+      band(cap-.016,hubY,cap,hubY+.001,.32,{n:20,phase:design.phase});
+      band(cap,hubY+.001,recess,hubY+.002,.85,{n:20,phase:design.phase});
+    }
+    for(let i=0;i<lugs;i++){
+      const a=turn*(i+design.lugPhase)/lugs+design.phase;
+      const x=d*Math.cos(a),z=-d*Math.sin(a);
+      const rim=[],mouth=[],bevel=[],seat=[];
+      if(!casting){
+        const base=6*i,right=(i+1)%lugs,leftRoot=ridges[i],rightRoot=ridges[right];
+        // The narrow spoke opens around the bore. Each side then flows
+        // into the next wide spoke rather than ending on a circular pad.
+        rim.push(leftRoot[0],shoulders[base+5],shoulders[base],shoulders[base],
+          shoulders[base+1],shoulders[6*right+2],...rightRoot,
+          vertex(recess,a+pitch/2,hubY+.002,1),vertex(recess,a,hubY+.002,1),
+          vertex(recess,a-pitch/2,hubY+.002,1),leftRoot[3],leftRoot[2],leftRoot[1]);
+      }
+      for(let index=0;index<sides;index++){
+        const j=index-3,t=j*turn/sides;
+        if(casting){
+          if(j<=3)rim.push(vertex(hub,a+pitch*j/3,hubY+shoulder,1));
+          else if(j===4||j===12)rim.push(vertex(d,a+(j===4?pitch:-pitch),hubY+shoulder*.73,1));
+          else rim.push(vertex(cap,a+pitch*(8-j)/3,hubY+.001,.88));
+        }
+        const rise=casting?0:.002*(Math.cos(t)-1);
+        mouth.push(vertex(bore,a+t,lipY+rise,casting ? .94 : .46,x,z));
+        if(!casting)landNormal(mouth.at(-1),a+t,.13);
+        bevel.push(vertex(bore*.87,a+t,lipY+rise-.002,.34,x,z,0));
+        seat.push(vertex(bore*.78,a+t,floor,.095,x,z,0));
+      }
+      // The broad spoke continues past the fork towards the cap. Its
+      // two flanks descend independently into neighbouring bolt pockets.
+      if(!casting)for(const sign of [-1,1]){
+        const outer=sign>0?5:1,step=sign;
+        const at=k=>(outer+step*k+16)%16;
+        const edge=[rim[outer],vertex(.318,a+sign*.334,hubY+.012,1),
+          vertex(.243,a+sign*.313,hubY+.004,1),rim[at(4)]];
+        const axis=a+sign*pitch;
+        landNormal(rim[at(2)],axis,.33);
+        landNormal(rim[at(3)],axis,.41);
+        landNormal(edge[1],axis,.33,-sign*.16);
+        landNormal(edge[2],axis,.41,-sign*.16);
+        for(const id of [edge[0],rim[at(1)]])landNormal(id,axis,.06);
+        // Keep the steep flank separate from the top along the waist.
+        const flank=edge.map((id,k)=>{
+          const v=vertex(0,0,vertices[id*3+1],1,
+            vertices[id*3]/radius,vertices[id*3+2]/radius);
+          landNormal(v,axis,.2,-sign*[2.8,2.1,.8,.12][k]);
+          return v;
+        });
+        rim[outer]=flank[0];
+        const face=(...v)=>indices.push(...(sign>0?v:v.reverse()));
+        for(let k=0;k<3;k++){
+          const p=edge[k],q=edge[k+1],u=at(k),v=at(k+1);
+          face(p,rim[v],q);
+          if(k<2)face(q,rim[v],rim[at(k+2)]);
+          face(mouth[u],flank[k],flank[k+1]);
+          face(mouth[u],flank[k+1],mouth[v]);
+        }
+        face(mouth[at(3)],flank[3],mouth[at(4)]);
+      }
+      if(!casting)for(let j=9;j<=13;j++)landNormal(rim[j],a+pitch*(11-j)/2,.34);
+      for(let j=0;j<sides;j++){
+        const k=(j+1)%sides;
+        if(casting||(j>=1&&j<=4)||(j>=9&&j<=12)){
+          if(rim[j]===rim[k])indices.push(mouth[j],rim[j],mouth[k]);
+          else quad(mouth[j],rim[j],rim[k],mouth[k]);
+        }
+        quad(bevel[j],mouth[j],mouth[k],bevel[k]);
+        quad(seat[j],bevel[j],bevel[k],seat[k]);
+      }
+      // Return the two exposed shoulders between blades into the back plate.
+      if(!casting)for(const j of [1,4]){
+        const side=k=>vertex(0,0,hubY-.012,.34,vertices[3*k]/radius,vertices[3*k+2]/radius);
+        const front=k=>vertex(0,0,vertices[3*k+1],.74,vertices[3*k]/radius,vertices[3*k+2]/radius);
+        quad(front(rim[j]),side(rim[j]),side(rim[j+1]),front(rim[j+1]));
+      }
+      const nut={n:6,x,z,paint:0},top=floor+.006;
+      band(0,floor,bore*.785,floor,.04,{...nut,n:sides});
+      band(bore*.59,floor,bore*.59,top-.0015,.41,nut);
+      band(bore*.59,top-.0015,bore*.45,top,.94,nut);
+      band(0,top,bore*.45,top,.62,nut);
+    }
+  }
+  if(design.socket)socketHub(design.socket);
   // Cast spoke roots merge into a smooth centre. Leave the mounting
   // holes at the real pitch circle when the player changes rim diameter.
-  if(pcd){
+  if(pcd&&!design.socket){
     if(design.cutCentre)band(cap,hubY+.001,design.cutCentre,hubY+.001,1.24,polished);
     band(design.cutCentre??cap,hubY+.001,hub,hubY+.001,1.15);
     band(hub,hubY+.001,hub,hubY-.012,.42);
-  }else{
+  }else if(!design.socket){
     band(hub-.017,hubY+.001,hub,hubY-.002,.86);
     band(hub,hubY-.002,hub,hubY-.012,.48);
     band(cap,hubY+.001,hub-.017,hubY+.001,.94);
   }
-  band(hub,hubY-.012,0,hubY-.012,.52);
-  band(cap-.016,hubY,cap,hubY+.001,.18);
-  const cover={n:design.hex?6:20,paint:0};
+  if(!casting)band(hub,hubY-.012,0,hubY-.012,.52);
+  if(!design.socket||casting)band(cap-.016,hubY,cap,hubY+.001,.18,casting?{n:count*6}:undefined);
+  const cover={n:design.hex?6:20,paint:design.singleFinish?1:0};
   if(design.hex)band(0,hubY-.001,cap,hubY-.001,.22);
   const capTint=design.capColor!=null?new T.Color(design.capColor):design.capTint??(design.hex?.66:.074);
   band(0,hubY+.003,cap-.035,hubY+.003,capTint,cover);
@@ -229,7 +411,7 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   }
   if(design.emblem==='S'){
     // Two opposed strokes on the rotating centre cap.
-    const size=cap-.035,tint=capTint<.2?1.6:.055;
+    const size=cap-.035,tint=design.emblemTint??(capTint<.2?1.6:.055);
     const mark=(x,z)=>vertex(0,0,hubY+.0035,tint,z*size,-x*size,0);
     for(const sign of [1,-1]){
       const [a,b,c,d,e]=[[-.89,.33],[.06,.94],[.87,.34],[.45,.12],[-.28,.425]]
@@ -274,7 +456,7 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
       band(size*.59,y+.002,size,y+.0003,.042,bolt);
     }
   }
-  if(pcd&&!design.covered){
+  if(pcd&&!design.covered&&!design.socket){
     const d=pcd/(2*radius),size=.016/radius;
     for(let i=0;i<lugs;i++){
       const a=turn*(i+(design.lugPhase??0))/lugs+(design.phase??0);
@@ -286,13 +468,14 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
       band(0,hubY+.0041,size*.42,hubY+.0041,.75,nut);
       band(size*.42,hubY+.0041,size*.64,hubY+.0016,.32,nut);
     }
-  }else if(cap<.2&&!design.covered)hardware(lugs,.224,.056,hubY+.001,design.lugPhase);
+  }else if(cap<.2&&!design.covered&&!design.socket)hardware(lugs,.224,.056,hubY+.001,design.lugPhase);
   if(bolts)hardware(bolts,(shelf+edge)/2,.021,faceY);
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geometry.setAttribute('color',new T.Float32BufferAttribute(colors,4));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
+  for(const [id,x,y,z] of landNormals)geometry.attributes.normal.setXYZ(id,x,y,z);
   return geometry;
 }
 export function wheelLathe(profile){

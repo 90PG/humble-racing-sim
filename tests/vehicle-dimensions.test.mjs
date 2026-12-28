@@ -4517,17 +4517,76 @@ test('Swift keeps the centre stop on the hatch header and the side glass uninter
 test('Swift XS and Sport keep distinct factory bumpers, wheels, exhausts and roof equipment',()=>{
   const ray=new T.Raycaster();
   for(const id of swiftModels){
+test('ZC31S factory alloy has a single finish across all painted vertices',()=>{
+  const {front,faces:{A:face}}=CAR_SPECS.zc31s.wheels;
+  const bead=front.rimIn*.0127;
+  const {color}=buildSpokeRim(bead+face.flangeHeight,bead-.01,front.rimWidthIn*.0254,face,face.lugs,false,bead).attributes;
+  let painted=0;
+  for(let i=0;i<color.count;i++)if(color.getW(i)){
+    painted++;
+    assert.deepEqual([color.getX(i),color.getY(i),color.getZ(i)],[1,1,1]);
+  }
+  assert.ok(painted>0);
+});
+
+test('ZC31S wide spoke roots rise from the cap and stay joined up to the fork',()=>{
+  const {front,faces:{A:face}}=CAR_SPECS.zc31s.wheels;
+  const bead=front.rimIn*.0127,r=bead+face.flangeHeight;
+  const wheel=new T.Mesh(buildSpokeRim(r,bead-.01,front.rimWidthIn*.0254,face,face.lugs,false,bead));
+  const ray=new T.Raycaster();
+  for(let i=0;i<5;i++){
+    const a=face.phase+2*Math.PI*i/5;
+    const surface=(d,offset=0)=>{
+      ray.set(new T.Vector3(r*d*Math.cos(a+offset),.2,-r*d*Math.sin(a+offset)),new T.Vector3(0,-1,0));
+      return ray.intersectObject(wheel)[0]?.point.y;
+    };
+    const foot=surface(.18),crest=surface(.37);
+    assert.ok(crest-foot>.01&&surface(.31)>foot+.007);
+    for(const side of [-1,1])assert.ok(Math.abs(surface(.37,side*.22)-crest)<.002);
+    assert.equal(surface(.43),undefined);
+  }
+});
+
+test('Swift factory wheel nuts sit below the lip with the floor visible beside each hex',()=>{
+  const ray=new T.Raycaster();
+  for(const id of swiftModels){
+    const {front,faces:{A:face}}=CAR_SPECS[id].wheels;
+    const bead=front.rimIn*.0127,r=bead+face.flangeHeight;
+    const wheel=new T.Mesh(buildSpokeRim(r,bead-.01,front.rimWidthIn*.0254,face,face.lugs,false,bead));
+    for(let i=0;i<face.lugs;i++){
+      const a=face.phase+2*Math.PI*(i+face.lugPhase)/face.lugs;
+      const surface=offset=>{
+        const d=face.pcd/2+offset;
+        ray.set(new T.Vector3(d*Math.cos(a),.2,-d*Math.sin(a)),new T.Vector3(0,-1,0));
+        return ray.intersectObject(wheel)[0].point.y;
+      };
+      const lip=surface(.0171),nut=surface(.001),floor=surface(.0115);
+      assert.ok(lip-nut>.008&&nut-floor>.005,id+' recessed nut '+i);
+    }
+  }
+});
+
     const sport=id==='zc31s',spec=CAR_SPECS[id];
     const {headCenter,frontIndicator,rearIndicator}=CAR_SHAPES[id];
     const {shell,factoryWing,paint}=models[id];
     shell.updateMatrixWorld(true);
     assert.deepEqual(spec.axleTracks,sport?[1.46,1.47]:[1.47,1.48]);
-    assert.equal(spec.wheels.faces.A.count,sport?15:5);
+
     const {front,rear,faces:{A:stock}}=spec.wheels;
     for(const axle of [front,rear]){
       assert.deepEqual([axle.rimIn,axle.rimWidthIn],sport?[16,6]:[15,5.5]);
     }
-    assert.deepEqual([stock.lugs,stock.pcd,stock.lugPhase],sport?[5,.1143,0]:[4,.1,0]);
+    assert.deepEqual([stock.lugs,stock.pcd,stock.lugPhase],sport?[5,.1143,.5]:[4,.1,0]);
+    assert.deepEqual([stock.count,!!stock.paired,stock.emblem],[5,sport,'S']);
+    if(sport){
+      assert.ok(stock.joinedRoot&&stock.sections.slice(0,2).every(([,offset,half])=>offset===half),
+        'each pair shares one root before it splits');
+      assert.ok(stock.intermediate[0][2]>stock.intermediate.at(-1)[2]*1.8&&
+        stock.intermediate.at(-1)[2]<stock.sections.at(-1)[2],'bolt pads taper into the narrow spokes');
+    }else{
+      const widths=stock.sections.map(row=>row[2]);
+      assert.ok(widths[0]>widths[3]&&widths.at(-1)>widths[3],'five blades flare at both ends');
+    }
     assert.equal(!!factoryWing,sport);
     if(sport){
       assert.equal(factoryWing.material,paint);

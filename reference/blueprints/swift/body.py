@@ -121,7 +121,7 @@ BROW = [(577,1440,272),(570,1457,88),(567,1464,-310),(558,1454,-778),
 # The C pillar ends at the lamp crown. Its return to the rear glass is
 # one plane through both end corners and the intermediate glass station.
 C_SIDE = [BROW[-1],(593.097,1378,-1230.23),(670.044,1196,-1341.848),(702.102,1044.468,-1449.997)]
-TAIL_CROWN = (719.741,1040.489,-1358.351)
+TAIL_CROWN = (718.569,1044.115,-1358.042)
 SILL_END = (733.823,1046.915,-1266.902)
 
 
@@ -178,6 +178,10 @@ def arch(m, sign):
         lip.append((round(x,2),round(319+354*sin(t),2),round(z,2)))
         flare.append((round(821+(edge-821)*max(0,dx-.6)/.4+8*sin(t),2),
                       round(319+398*sin(t),2),round(sign*(AXLE-398*cos(t)),2)))
+    if sign < 0:
+        # Match the rear arch shoulder to the plane under the lamp elbow.
+        flare[7] = (823.571, *flare[7][1:])
+        flare[8] = (823.774, *flare[8][1:])
     lip[6] = (845,673,sign*AXLE)
     lip = [(817,m.sill,sign*841),*lip,(edge+5,m.sill,sign*1549)]
     # Square off the hidden well at the original crown height. The outer
@@ -226,8 +230,8 @@ def skirt(m, sign, lip, flare):
 # towards the fuel door above, rather than continuing down into the arch.
 FRONT = [(808.4,877,797),(816,869,996),(814,840,1195),(807,783,1378),
          (798,701,1510),(783,627,1593)]
-REAR = [(801.2,949,-797),(800.4,957,-987),(795.432,964.772,-1195),(788.516,950.3,-1299.441),
-        (774.194,922.305,-1498.641),(774.322,742,-1568.01)]
+REAR = [(801.2,949,-797),(800.4,957,-987),(795.432,964.772,-1195),(794.544,950.327,-1303.693),
+        (786.184,916.739,-1485.919),(774.322,742,-1568.01)]
 HEAD = [
     [(453,569,1827),(560,576,1790),(650,589,1746),(690,603,1710)],
     [(476,641,1797),(606,647,1736),(710,661,1652)],
@@ -241,8 +245,9 @@ HEAD = [
 TAIL_BASE = [(495.0,742,-1685.463),(732.445,742,-1619.957),REAR[-1]]
 TAIL_INNER = [(554.572,874.435,-1652.186),(588.0,928,-1636.152),
               (615.0,990.927,-1579.905)]
-TAIL_BROW = (741.204,1019.583,-1311.034)
-TAIL_FLANK = (781.205,830.383,-1525.39)
+TAIL_BROW = (743.175,1020.978,-1311.382)
+# Keep the brow almost level before the diagonal turn into the upright.
+TAIL_ELBOW = (788.07,933.947,-1406.152)
 
 
 def quarter(m, flare, waist, post):
@@ -256,12 +261,12 @@ def quarter(m, flare, waist, post):
     m.face('paint',waist[1],*flare[4:6],waist[2])
     m.face('paint',waist[2],*flare[5:7])
     m.face('paint',waist[2],*flare[6:8],waist[3])
-    m.face('paint',waist[3],*flare[7:9],waist[4])
     if waist is REAR:
-        m.face('paint',waist[4],flare[8],TAIL_FLANK)
-        m.face('paint',TAIL_FLANK,flare[8],flare[9],waist[5])
+        m.face('paint',waist[3],flare[7],TAIL_ELBOW)
+        m.face('paint',TAIL_ELBOW,flare[7],flare[8],waist[4])
     else:
-        m.face('paint',waist[4],*flare[8:10],waist[5])
+        m.face('paint',waist[3],*flare[7:9],waist[4])
+    m.face('paint',waist[4],*flare[8:10],waist[5])
     m.face('paint',waist[5],*flare[9:11],post[-2])
     for a,b in zip(post[2:-2],post[3:-1]):
         m.face('paint',a,b,flare[10])
@@ -388,16 +393,17 @@ def hatch(m):
     lower,upper,knee = TAIL_INNER
     tip,corner = REAR[3:5]
     root = (705.049,844.253,-1614.512)
-    ridge = (748.783,956.485,-1516.982)
+    ridge = (750.35,960.489,-1513.499)
     m.face('tail',base,heel,root,lower)
     m.face('tail',root,upper,lower)
-    m.face('tail',heel,outer,TAIL_FLANK,root)
-    m.face('tail',root,TAIL_FLANK,corner,ridge)
+    m.face('tail',heel,outer,corner,root)
+    m.face('tail',root,corner,ridge)
     m.face('tail',upper,root,ridge,knee)
     m.face('tail',knee,ridge,C_SIDE[-1])
     m.face('tail',C_SIDE[-1],ridge,TAIL_CROWN)
-    m.face('tail',ridge,corner,TAIL_BROW,TAIL_CROWN)
-    m.face('tail',TAIL_BROW,corner,tip)
+    m.face('tail',ridge,corner,TAIL_ELBOW,TAIL_CROWN)
+    m.face('tail',TAIL_CROWN,TAIL_ELBOW,TAIL_BROW)
+    m.face('tail',TAIL_BROW,TAIL_ELBOW,tip)
     # Match the rear lens plane below the shoulder, then crease up to the
     # glass. Constant transverse slopes keep both halves of each panel flat.
     flat = transverse_slope(BACKLIGHT[0],BACKLIGHT[1])

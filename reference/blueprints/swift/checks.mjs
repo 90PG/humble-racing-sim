@@ -110,6 +110,46 @@ async function review({car,object,faces,previous,images,views}){
     ctx.drawImage(renderer.domElement,left,top,w,h);
   }
 
+  {
+    const ss=car.code==='ZC31S',c=layer(440,476,true);
+    const [x,y,d]=ss?[216,146,278]:[268,246,89];
+    c.drawImage(assets.rim,x-d/2,y-d/2,d,d,0,18,220,220);
+    c.fillStyle="#22262b";c.fillRect(220,18,220,220);
+    project(current,c,220,18,220,220,{angle:ss?114:44,pitch:0,span:ss?.52:.51,center:[ss?.81:.805,.301,1.195]});
+    c.font='bold 11px system-ui';c.fillStyle='#26384a';c.fillText(car.code+'   原厂宣传图',7,13);c.fillText('游戏原装轮毂',228,13);
+    // The side shots show the openings head-on. They are adjacent-year
+    // references, so keep the launch image above for trim identification.
+    const [cx,cy,crop]=ss?[116,328,96]:[209,504,142];
+    c.drawImage(assets['photo-side'],cx-crop/2,cy-crop/2,crop,crop,0,256,220,220);
+    c.fillStyle='#22262b';c.fillRect(220,256,220,220);
+    project(current,c,220,256,220,220,{angle:90,span:ss?.523:.506,center:[.8,.301,1.195]});
+    c.fillStyle='#26384a';
+    c.fillText(ss?'2006 Sport 侧照':'2005 同代 VVT 侧照',7,251);
+    c.fillText('游戏轮面正视',228,251);
+    save('model-rim',c);
+    const detail=layer(480,240);
+    detail.fillStyle='#24282b';detail.fillRect(0,0,480,240);
+    for(const [i,angle] of [90,128].entries()){
+      project(current,detail,i*240,0,240,240,{angle,span:.245,center:[ss?.804:.798,.301,1.195]});
+    }
+    save('model-hub',detail);
+    if(ss){
+      const pair=layer(540,291,true);
+      pair.fillStyle='#223648';pair.font='bold 11px system-ui';
+      pair.fillText('ZC31S   原厂轮毂特写',9,15);
+      pair.fillText('游戏原装轮毂',280,15);
+      pair.drawImage(assets.rim,156,86,120,120,0,21,270,270);
+      project(current,pair,270,21,270,270,{angle:114,span:.225,center:[.784,.3005,1.195]});
+      save('model-roots',pair);
+      const fork=layer(480,211,true);
+      fork.fillStyle='#223648';fork.font='bold 11px system-ui';
+      fork.fillText('ZC31S   原厂宽辐根部',9,15);
+      fork.fillText('游戏原装轮毂',250,15);
+      fork.drawImage(assets.rim,216,123,60,47.5,0,21,240,190);
+      fork.drawImage(pair.canvas,810,208.5,270,213.75,240,21,240,190);
+      save('model-fork',fork);
+    }
+  }
   // Every before/after pair shares all camera parameters and lighting.
   const board=layer(1740,818,true);
   const label=(str,x,y,size,color='#152939',weight=600)=>{
@@ -355,6 +395,7 @@ try{
     file('photo-side','photos/'+car.profile.photo);
     if(existsSync(new URL('checks/model-profile-before.png',base)))file('beforeProfile','checks/model-profile-before.png');
     file('photo-front','photos/launch-'+car.year+'.jpg');
+    file('rim',car.code==='ZC31S'?'photos/wheel-2005.jpg':'photos/launch-2004.jpg');
     file('photo-rear','photos/rear-'+car.year+'.jpg');
     for(const key of ['front','rear']){
       const path='checks/model-previous-'+key+'.png';
