@@ -570,8 +570,9 @@ def body(c):
     if c.code=='GK5':
         paint(seal,back[-1],lintel[-1])
         paint(seal,deck[2],lintel[-1])
-        paint(deck[2],lintel[-1],D)
-        paint(D,lintel[-1],r4)
+        # Keep the long diagonal aligned with the outer C-pillar fold.
+        paint(deck[2],lintel[-1],r4)
+        paint(deck[2],r4,D)
     elif rear_post is None:
         face('frame',back[-1],D,r4,lintel[-1])
     else:
