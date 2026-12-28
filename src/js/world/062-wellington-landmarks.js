@@ -13277,7 +13277,209 @@ const CUBA_RETAIL_ROWS=[
   cubaRow('Cuba West Narrow Studio',-75,852,-8.4,507.6,513,14,7.6,2,'deco',0xd3cfc0,0x345453),
 ];
 
+// Karori Road, LINZ Wellington 2025 BQ31_1000_2028/2029/1930, BQ31_10000_0203
+// (CC BY 4.0). Local +X follows the shopping strip east. Pump islands,
+// posts, illuminated canopy bands and collision remain owned by nzFuelBatch.
+function karoriFront(add,x,z,y,width,height,count,angle,band){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const panel=(u,v,t,w,h,d,colour)=>{
+    const g=new T.BoxGeometry(w,h,d).rotateY(angle);
+    add(g,colour,x+c*u+s*t,y+v,z-s*u+c*t);
+  };
+  const pitch=width/count;
+  panel(0,height/2,.04,width,height,.14,0x304751);
+  panel(0,.22,.14,width,.44,.18,0x66665f);
+  panel(0,height-.34,.2,width,.68,.43,band);
+  panel(0,height-1.18,.15,width,.075,.13,0xbcbeb7);
+  for(let i=0;i<=count;i++){
+    const u=-width/2+pitch*i;
+    panel(u,height*.5,.18,.115,height,.23,0xd7d9d4);
+    if(i===count)break;
+    panel(u+pitch/2,height*.48,.15,.064,height*.88,.11,0x212d32);
+    if(i%3===0)panel(u+pitch/2,1.32,.135,pitch*.65,.88,.04,i%2?0xc3ad79:0x607e83);
+  }
+}
+function karoriDoors(add,x,z,y,angle,width){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  function panel(u,v,t,w,h,d,col){
+    add(new T.BoxGeometry(w,h,d).rotateY(angle),col,x+c*u+s*t,y+v,z-s*u+c*t);
+  }
+  panel(0,1.28,0,width,2.56,.12,0x182a31);
+  for(const side of [-1,1]){
+    const u=side*width/4;
+    panel(u,1.24,.078,width/2-.12,2.32,.05,0x466371);
+    panel(u,1.1,.12,width/2-.12,.088,.04,0xe9e4ca);
+    panel(side*width/2,1.28,.11,.092,2.56,.16,0x9da5a5);
+    panel(side*.12,1.09,.16,.042,.5,.06,0xabb2b3);
+  }
+  panel(0,2.55,.09,width+.26,.22,.28,0x50585d);
+}
+function karoriMall(add,box){
+  const concrete=0xc3bfb3,roof=0xb7b9b6,red=0xb3222d,green=0x167241;
+  // The two supermarkets share the street arcade. Stagger the rear loading
+  // wing, clerestories, and the higher plant volumes on the western roof.
+  function wing(x,z,w,d,h,tint){
+    box(x,(h-6)/2,z,w,h+6,d,concrete);
+    box(x,h+.08,z,w+.24,.16,d+.24,tint);
+    for(const side of [-1,1]){
+      box(x,h+.23,z+side*d/2,w+.3,.43,.19,roof);
+      box(x+side*w/2,h+.23,z,.19,.43,d,roof);
+    }
+  }
+  wing(-17.2,-28.4,34.6,27,6.45,0xc8c9c3);
+  wing(-2.7,2.7,63.6,34.9,4.8,0xcecfca);
+  wing(-28.3,3.7,11.8,32.9,6.86,roof);
+  wing(9.5,-23.7,18.6,17.6,6.9,0x6e7376);
+  wing(10.7,29.62,60.6,18.94,4.24,0xb7b9b6);
+  wing(-24.4,29.62,17.7,18.94,4.72,0xd5d4cc);
+  for(const x of [-15.1,-11.4,7.3,11]){
+    box(x,5.1,4,2.15,.54,26.3,0x858a89);
+    box(x,5.4,4,1.75,.1,25.9,0xcbd5d3);
+  }
+  for(const x of [-14,-7,1,8])for(const z of [-35,-31]){
+    box(x,7.19,z,3.2,1.2,2.5,0x878e8d);
+    box(x,7.81,z,3.1,.08,2.4,0x505c61);
+  }
+  for(let i=0;i<18;i++)box(-15.6,5.34,21+i,3.6,.18,.28,0x777f80);
+  karoriFront(add,-27.3,39.1,0,11.75,3.91,4,0,green);
+  karoriFront(add,11.4,39.1,0,58.91,3.89,18,0,0x445158);
+  karoriFront(add,29.12,1.4,-.8,33.7,4.5,11,Math.PI/2,red);
+  karoriFront(add,-34.55,1,-.6,32,4.3,10,-Math.PI/2,green);
+  // Street canopy, recessed entrance and the two raised sign panels.
+  box(3.85,3.05,40.22,74.3,.24,2.57,0x777c79);
+  box(3.85,3.09,41.56,74.3,.39,.15,0xededdf);
+  for(let i=0;i<=15;i++)box(-32.9+i*4.88,.91,41.16,.15,4.19,.15,0x565956);
+  box(-14.35,3.23,40.13,11.55,6.08,2.22,0x34484c);
+  for(let i=-3;i<=3;i++)box(-14.35+i*1.68,2,41.33,.13,4.3,.12,0xcacbc8);
+  karoriDoors(add,-14.35,41.47,.04,0,3.33);
+  karoriDoors(add,29.56,1,-.43,Math.PI/2,3.12);
+  box(-14.35,5.33,41.41,11.95,2.34,.54,0x384346);
+  box(-14.35,6.56,41.37,12.51,.18,.93,0xe4e1d4);
+  box(-26.46,4.43,39.35,12.74,1.98,.48,green);
+  box(13.65,4.4,39.35,15.22,1.88,.48,red);
+  box(29.4,3.87,1,.61,1.91,13.2,red);
+  box(30.14,2.7,1,2.42,.23,14.24,0xdedfd6);
+  for(const z of [-5,7])box(31.05,.49,z,.19,4.45,.19,0x535854);
+}
+function karoriFourSquare(add,box){
+  const cream=0xddd9c7,green=0x146234;
+  box(.5,-.14,1.55,10.9,8.42,13.6,cream);
+  box(-2.16,-.24,12.65,5.58,8.22,8.6,0xb8b4aa);
+  box(-2.16,3.96,12.65,5.9,.22,8.8,0x939c9a);
+  const roof=new T.BufferGeometry();
+  const a=[-5.14,4.06,-5.42],b=[6.13,4.06,-5.42],c=[6.13,4.06,8.57],d=[-5.14,4.06,8.57];
+  const u=[.5,5.44,.19],v=[.5,5.44,2.96];
+  roof.setAttribute('position',new T.Float32BufferAttribute([a,u,b,b,u,v,b,v,c,c,v,d,d,v,u,d,u,a].flat(),3));
+  roof.computeVertexNormals();add(roof,0xafb29b);
+  karoriFront(add,.5,-5.27,0,10.89,3.86,5,Math.PI,green);
+  karoriDoors(add,.5,-5.67,.02,Math.PI,2.65);
+  box(.5,3.04,-6.51,11.22,.22,2.62,cream);
+  box(.5,3.26,-7.82,11.27,.85,.2,green);
+  box(.5,2.89,-7.94,11.3,.106,.06,0xf2c335);
+  box(.5,4.45,-5.44,8.53,1.5,.31,green);
+  for(const x of [-4.65,5.65]){
+    box(x,1,-7.46,.13,4,.13,green);
+    box(x,1,-5.53,.49,4,.44,cream);
+  }
+  for(const x of [-3.72,-2.75,3.43,4.41]){
+    box(x,.44,-5.98,.85,.86,.71,0x8c6845);
+    for(let j=0;j<3;j++)box(x,.43+j*.19,-6.35,.87,.115,.08,0xbf9561);
+    for(let j=-1;j<=1;j++)add(new T.IcosahedronGeometry(.2),j?0x558339:0xe5a940,x+j*.24,.94,-6);
+  }
+}
+function karoriBP(add,box){
+  const green=0x047442,white=0xe7e7db;
+  box(11.87,-.45,7.8,8.45,8.43,15.8,white);
+  box(11.87,3.89,7.8,8.87,.26,16.2,0xbdbfba);
+  karoriFront(add,7.61,7.8,0,15.6,3.56,6,-Math.PI/2,green);
+  karoriDoors(add,7.23,8.1,.04,-Math.PI/2,2.45);
+  box(11.88,3.36,15.83,8.56,1.18,.33,green);
+  box(11.88,2.72,15.87,8.56,.15,.36,0xf3d52a);
+  box(11.87,-.19,-7.96,8.6,9.86,15.51,0xaca8a0);
+  for(let i=0;i<3;i++){
+    box(11.87,4.93,-13.18+5.15*i,9.12,.39,5.15,i===1?white:0xa45f40);
+    for(let j=0;j<9;j++)box(7.53,.45+j*.345,-13.18+5.15*i,.15,.31,4.57,0x575e60);
+  }
+  box(7.37,4.06,-7.97,.49,.89,15.68,green);
+  for(let j=0;j<4;j++)box(7.33,1.55,-15.69+j*5.15,.37,5.46,.29,white);
+}
+function karoriMobil(add,box){
+  const blue=0x124c90,steel=0x697478;
+  box(-3.53,-.24,4.86,7.6,7.82,12.72,0xe0dfd5);
+  box(-3.53,3.78,4.86,7.98,.27,13.04,0xd2d3cc);
+  karoriFront(add,-3.53,-1.53,0,7.53,3.4,3,Math.PI,blue);
+  karoriFront(add,.31,4.86,0,12.59,3.4,5,Math.PI/2,blue);
+  karoriDoors(add,-3.53,-1.94,.08,Math.PI,2.48);
+  box(-3.53,3.5,-1.77,7.91,.97,.24,0xf7f6eb);
+  // Open wash tunnel against the rear boundary. Keep both portals clear.
+  for(const z of [21.6,26.03]){
+    box(-7.68,.86,z,11.73,4.8,.26,steel);
+    for(let j=0;j<6;j++)box(-12.85+j*2.08,1.72,z,.14,3.47,.37,blue);
+  }
+  box(-7.68,3.46,23.82,12.15,.42,5.08,0xc7c7bf);
+  for(const x of [-12.4,-3])for(const z of [22.28,25.32])
+    add(new T.CylinderGeometry(.42,.42,2.31,10),blue,x,1.24,z);
+  box(-7.68,3.06,21.37,11.96,.89,.18,blue);
+}
+function karoriLots(kind){
+  const mall=kind==='mall',bp=kind==='bp';
+  return {
+    name:mall?'Karori Mall parking':bp?'BP Karori forecourt':'Mobil Karori forecourt',
+    clear:(x,z)=>mall?x>=-35&&x<=42&&z>=-43&&z<=42:bp?Math.abs(x)<17&&z>=-22&&z<=21:Math.abs(x)<22&&Math.abs(z)<27,
+    cars:()=>mall?[['fit14',.43,34,-22,90],['nhw20',.8,34,-14,90],['gti7',.2,34,9,90]]:
+      bp?[['nhw20',.4,-9,-19,0],['fit14',.82,-3,-19,0]]:[['fit14',.1,-18,9,0]],
+    paint(strip){
+      const tar=0x747674,white=0xedead8,yellow=0xe8bc50;
+      const line=(a,b,u,v,col=white)=>strip(a,b,u,v,col,.015);
+      if(mall){
+        strip(29.3,42,-30,17,tar);strip(19,29.3,-30,-15,tar);
+        strip(42,45,-25,-18,tar);strip(-33.3,41.1,39.15,42.63,0xb5b1a5);
+        for(let j=0;j<=16;j++)line(31.4,36.6,-29+j*2.66,-28.9+j*2.66);
+        for(let j=0;j<8;j++)line(36.6+j*.64,36.95+j*.64,-.25,1.16);
+        return;
+      }
+      if(bp){
+        strip(-16.8,7.42,-22,17.9,tar);
+        strip(-16.8,7.42,17.9,21.9,tar);
+        strip(7.42,16.43,16.1,21.9,0xa1a29e);
+        for(const z of [-.32,15.72])for(const x of [-8.7,2.4])line(x,x+3.36,z,z+.105);
+        for(let i=0;i<7;i++)line(5.25,7.38,4+i*.76,4.32+i*.76);
+        for(let j=0;j<=6;j++)line(-13.05+2.74*j,-12.94+2.74*j,-21.9,-16.6);
+        line(-11,5,-7.14,-6.99,yellow);
+        return;
+      }
+      strip(-21.5,20.55,-19,26.1,tar);
+      strip(-13.5,12.2,-24.4,-19,0xb4b1a7);
+      for(let j=0;j<5;j++)line(-10+j*4.2,-7.7+j*4.2,18.3,18.44,yellow);
+      strip(-21.5,-13.5,-24.4,-19,tar);
+      strip(12.2,20.55,-24.4,-19,tar);
+      for(let j=0;j<10;j++)line(-1,.92,-19+j*.87,-18.55+j*.87);
+      for(const x of [-11.2,-8.5,-5.8,4.7,7.4,10.1])line(x,x+.105,-18.9,-14.4);
+      line(1.44,1.6,-1.48,5.3,yellow);line(1.44,5.41,5.2,5.31,yellow);
+    }
+  };
+}
+const KARORI_RETAIL=[
+  {n:'Karori Mall · New World & Woolworths',x:-3217.4,z:-177.72,yaw:22.46,datumY:159.4,
+    blocks:[[-3243,-196],[-3211,-166],[-3209,-186]],model:karoriMall,lot:karoriLots('mall'),
+    signs:[{text:'KARORI MALL',x:-14.35,y:5.33,z:41.7,w:11.38,h:1.58},
+      {text:'Woolworths',x:-26.46,y:4.51,z:39.62,w:11.64,h:1.44},
+      {text:'NEW WORLD',x:13.65,y:4.47,z:39.62,w:13.1,h:1.52},
+      {text:'NEW WORLD',x:29.74,y:3.87,z:1,w:11.84,h:1.53,yaw:Math.PI/2}]},
+  {n:'Four Square Karori',x:-2545.16,z:-379.78,yaw:22.46,datumY:175.55,blocks:[[-2542,-372]],model:karoriFourSquare,
+    pavement:strip=>strip(-5.05,6.08,-10.48,-5.21,0xbab8ae),
+    signs:[{text:'FOUR SQUARE',x:.5,y:4.45,z:-5.62,w:7.94,h:1.19,yaw:Math.PI},
+      {text:'FOUR SQUARE   •   KARORI',x:.5,y:3.33,z:-7.95,w:8.56,h:.51,yaw:Math.PI}]},
+  {n:'BP 2go Karori',x:-3345.78,z:-100.83,yaw:22.46,datumY:160.25,blocks:[[-3346,-99]],model:karoriBP,lot:karoriLots('bp'),
+    signs:[{text:'bp 2go',x:11.88,y:3.37,z:16.02,w:5.77,h:.94},
+      {text:'Service',x:7.09,y:4.06,z:-7.97,w:7.1,h:.75,yaw:-Math.PI/2}]},
+  {n:'Mobil Karori',x:-3190.74,z:-105.41,yaw:22.46,datumY:159.95,blocks:[[-3189,-105]],model:karoriMobil,lot:karoriLots('mobil'),
+    signs:[{text:'Mobil',x:-3.53,y:3.52,z:-1.92,w:4.22,h:.86,yaw:Math.PI,ink:0x145796},
+      {text:'Car Wash',x:-7.68,y:3.07,z:21.24,w:7.1,h:.72,yaw:Math.PI}]}
+];
+
 const WELLINGTON_SHOPS=[
+  ...KARORI_RETAIL,
   ...CUBA_RETAIL_ROWS,
   lowerCuba('Logan Brown National Bank',[[-108,929]],-8.8,586.3,
     vivianCorner(-1,1,21,16.4,2.45,13.15,0xc7c0b2,vivianBank),[

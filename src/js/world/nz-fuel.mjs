@@ -188,6 +188,15 @@ function canopyLayout(pts) {
   return { rect, columns, islands, pumps, lightBars };
 }
 
+// LINZ Wellington 2025 BQ31_1000_2028/2029. Survey only the pump
+// roofs, excluding the attached shop and workshop. The two Mobil ways
+// describe the same span. Use the same corners before deduplication.
+const karoriRoofs = new Map([
+  ['n995646591', [161950.04,-22139.29,161965.09,-22144.70,161969.80,-22131.48,161954.75,-22126.08]],
+  ['w264836999', [162093.32,-22143.82,162128.12,-22156.32,162130.74,-22148.96,162095.95,-22136.46]],
+]);
+karoriRoofs.set('w587376621', karoriRoofs.get('w264836999'));
+
 export function nzFuelIndex(pack, tileSize = 160) {
   const stations = [];
   const canopyBins = new Map(), pieceBins = new Map(), tilePieces = new Map();
@@ -213,10 +222,11 @@ export function nzFuelIndex(pack, tileSize = 160) {
     if (![ax, az, b].every(Number.isFinite)) continue;
     const canopies = [];
     for (const c of canArr || []) {
-      const flat = c?.[0];
+      const roof = karoriRoofs.get(id);
+      const flat = roof || c?.[0];
       if (!Array.isArray(flat) || flat.length < 6 || flat.length % 2) continue;
       const pts = [];
-      for (let i = 0; i < flat.length; i += 2) pts.push({ x: ax + flat[i], z: az + flat[i + 1] });
+      for (let i = 0; i < flat.length; i += 2) pts.push({ x: (roof ? 0 : ax) + flat[i], z: (roof ? 0 : az) + flat[i + 1] });
       let ccx = 0, ccz = 0;
       for (const p of pts) { ccx += p.x; ccz += p.z; }
       ccx /= pts.length; ccz /= pts.length;

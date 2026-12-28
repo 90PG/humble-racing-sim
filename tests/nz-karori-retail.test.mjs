@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import proj4 from 'proj4';
+import {nzFuelIndex} from '../src/js/world/nz-fuel.mjs';
+
+const read=path=>readFileSync(new URL('../'+path,import.meta.url));
+const T=new Function('window',read('src/vendor/three.js')+';return window.THREE')({});
+const shops=new Function('T',read('src/js/world/170-props-kit.js')+'\n'+read('src/js/world/062-wellington-landmarks.js')+
+  ';return WELLINGTON_SHOPS.filter(m=>KARORI_RETAIL.includes(m))')(T);
+const city=JSON.parse(gunzipSync(read('src/data/wellington.gz')));
+const project=proj4('+proj=utm +zone=60 +south +datum=WGS84',
+  '+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m');
+const down=new T.Vector3(0,-1,0);
+function model(site){
+  const root=new T.Group();
+  function add(g,c,x=0,y=0,z=0){
+    const mesh=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide}));
+    mesh.position.set(x,y,z);
+    root.add(mesh);
+  }
+  site.model(add,(x,y,z,w,h,d,c)=>add(new T.BoxGeometry(w,h,d),c,x,y,z));
+  root.updateMatrixWorld(true);
+  return (x,z)=>new T.Raycaster(new T.Vector3(x,20,z),down).intersectObject(root,true)[0]?.point.y;
+}
+
+test('Karori retail replaces the correct city buildings and preserves the mall parking aisle',()=>{
+  assert.equal(shops.length,4);
+  for(const shop of shops)for(const [x,z] of shop.blocks)
+    assert.ok(city.buildings.some(b=>b[0]===x&&b[1]===z),shop.n);
+  const mall=shops.find(s=>s.n.includes('Mall'));
+  assert.ok(['NEW WORLD','Woolworths'].every(text=>mall.signs.some(s=>s.text===text)));
+  const height=model(mall);
+  assert.ok(height(-25,-30)>6&&height(-25,-30)<7);
+  for(let z=-28;z<16;z+=2)assert.equal(height(39,z),undefined);
+  const four=model(shops.find(s=>s.n.includes('Four Square')));
+  assert.ok(four(.5,1)>5.3);
+  assert.equal(four(.5,-11),undefined);
+});
+
+test('each Karori fuel roof serves four pumps clear of storefronts and driveways',()=>{
+  const fuel=nzFuelIndex(JSON.parse(gunzipSync(read('maps/nz-fuel.gz'))));
+  for(const brand of ['BP','Mobil']){
+    const site=shops.find(m=>m.n.startsWith(brand)),height=model(site);
+    const [east,north]=project.forward([313781.06982+site.x,5427052.79588-site.z]);
+    const angle=site.yaw*Math.PI/180-.0483,c=Math.cos(angle),s=Math.sin(angle);
+    const roofs=fuel.nearCanopies(east,-north,18).filter(r=>r.brand===brand);
+    assert.equal(roofs.length,1);
+    const {pumps,columns}=roofs[0].layout;
+    assert.equal(pumps.length,4);
+    for(const p of [...columns,...pumps]){
+      const x=c*(p.x-east)-s*(p.z+north),z=s*(p.x-east)+c*(p.z+north);
+      assert.equal(height(x,z),undefined,brand+' obstruction at '+[x,z]);
+      if(brand==='Mobil')assert.ok(z> -9.25&&z< -2.6);
+      else assert.ok(x> -9&&x<6&&z>1&&z<15);
+    }
+    if(brand==='Mobil'){
+      for(let x=-16;x<19;x++)assert.equal(height(x,-11.4),undefined);
+      assert.ok(height(-6,24)>3.5);
+    }else for(let z=-14;z<22;z++)assert.equal(height(-14,z),undefined);
+  }
+});
