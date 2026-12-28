@@ -132,9 +132,14 @@ function carDetailParamsHTML(tt){
   const acc=benchmarkAcceleration(sp,'tarmac'),accG=benchmarkAcceleration(sp,'gravel');
   const row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
   if(sp.bicycle)return mountainBikeStats(sp,row);
+  const rotary=rotaryLabel(sp);
   return [
     row(t('cars.make'),t('cars.make.'+CAR_CATALOG[tt].make)),
     row(t('garage.spec.driveMassWd'),t(DRIVE_LABELS[sp.drive][0])+' · '+sp.mass+' kg · '+Math.round((sp.wdF||.5)*100)+':'+(100-Math.round((sp.wdF||.5)*100))),
+    ...(rotary?[
+      row(t('carSpec.engineName'),rotary),
+      row(t('carSpec.gearbox'),gearboxLabel(sp,sp.final))
+    ]:[]),
     row(t('garage.spec.powerTorque'),pk.ps+' PS @ '+pk.pR+' rpm · '+pk.tQ+' N·m'),
     row(t('garage.spec.z100Both'),(acc.zeroTo100==null?'—':acc.zeroTo100.toFixed(2)+' s')+' / '+(accG.zeroTo100==null?'—':accG.zeroTo100.toFixed(2)+' s')),
     row(t(sp.speedLimiter===false?'carSpec.estTopSpeed':'carSpec.speedLimit'),Math.round(sp.topSpeed*3.6)+' km/h'),

@@ -237,7 +237,19 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'nd':
     case 'cayman98727':
     case 'cayman987':
+    case 'rx8base':
+    case 'rx8e':
     case 'rx8':
+    case 'rx8ms':
+    case 'rx8e06':
+    case 'rx840mt':
+    case 'rx840at':
+    case 'rx8base08':
+    case 'rx8e08':
+    case 'rx8s08':
+    case 'rx8rs':
+    case 'rx8spirit':
+    case 'rx8spiritat':
     case '787b':
     case 'r32':
     case 'sport95':

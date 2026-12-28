@@ -2,15 +2,26 @@
   "id": "rx8",
   "prototype": "马自达 RX-8 Type S（SE3P，2003 日规，13B-MSP RENESIS 双转子，250 PS）",
   "catalog": {"group": "street", "make": "mazda", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "rx8",
+    "rank": 2,
+    "badge": "Type S",
+    "year": 2003,
+    "gearbox": "6MT",
+    "market": "jp",
+    "cover": true
+  },
   "zh": {
     "name": "马自达 RX-8 Type S（SE3P，2003）",
     "tag": "马自达 RX-8 Type S（SE3P，2003）",
-    "aliases": "RX8 SE3P LA-SE3P RENESIS 13B-MSP 双转子 转子引擎 6MT 对开门"
+    "compact": "RX-8 Type S 2003",
+    "aliases": "RX8 SE3P LA-SE3P RENESIS 13B-MSP 13BMSP 6MT 250PS 18in 双转子 转子引擎 对开门 日规 日本 前期 手动 手动挡 六进气口 六口"
   },
   "en": {
     "name": "Mazda RX-8 Type S (SE3P, 2003)",
     "tag": "Mazda RX-8 Type S (SE3P, 2003)",
-    "aliases": "RX8 SE3P LA-SE3P RENESIS 13B-MSP twin rotor rotary Wankel 6MT"
+    "compact": "RX-8 Type S 2003",
+    "aliases": "RX8 SE3P LA-SE3P RENESIS 13B-MSP 13BMSP 6MT 250PS 18in twin rotor rotary Wankel JDM Japan S1 Series I MT manual 6-port TypeS"
   },
   "spec": {
     "name": "马自达 RX-8 Type S（SE3P，2003）",
@@ -25,6 +36,11 @@
     "brakeForce": 21100,
     "cgHeight": 0.465,
     "maxSteer": 0.56,
+    "toeF": 0.091667,
+    "toeR": 0.133333,
+    "camF": -0.1,
+    "camR": -1.116667,
+    "casterF": 6.25,
     "wdF": 0.5,
     "bal": 0.04,
     "tw": 1.5025,
@@ -109,6 +125,12 @@
         "name": {"en": "Brilliant Black", "zh": "亮黑"},
         "hex": "#222326",
         "press": false
+      },
+      {
+        "id": "snowflake",
+        "name": {"en": "Snowflake White Pearl Mica", "zh": "雪花白珍珠云母"},
+        "hex": "#ebecec",
+        "press": false
       }
     ]
   },
@@ -139,16 +161,16 @@
     "inertia": 0.18,
     "limiterBand": 90
   },
-  "engineLab": {"litres": 1.308},
+  "engineLab": {"litres": 1.308, "code": "13B-MSP RENESIS", "intakePorts": 6},
   "wing": {"seat": 0.959, "span": 0.78, "styles": ["factory", "street", "gt"], "universal": true},
   "exhaust": {
-    "native": false,
+    "native": true,
     "tips": [
-      {"x": 625, "y": 323, "depth": 2156, "rx": 65, "ry": 60, "style": "round"},
-      {"x": -625, "y": 323, "depth": 2156, "rx": 65, "ry": 60, "style": "round"}
+      {"x": 613, "y": 348, "depth": 2105, "rx": 38, "ry": 38, "style": "round"},
+      {"x": -613, "y": 348, "depth": 2105, "rx": 38, "ry": 38, "style": "round"}
     ]
   },
-  "traffic": {"value": 46},
+  "traffic": {"value": 184},
   "notes": {
     "spec": ["2003.04 日规 LA-SE3P。13B-MSP 的两只转子每轴转合计点火两次。"],
     "sound": ["13B-MSP. One exhaust pulse per rotor per shaft revolution."]

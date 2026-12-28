@@ -1,7 +1,7 @@
 // ---------- 车辆规格面板与选车/镜头控制器 ----------
 // 纯计算（峰值扭矩/加速基准/差速器文案/nextCarType）在 car-ui.mjs，经 RallyRuntime 暴露；
 // 本壳把它们解构回既有全局名（530/542/545/415 与台架的裸调用零改动），DOM 控制器留在这里。
-const {specPeaks,benchmarkAcceleration,diffLabel,diffText,nextCarType,DRIVE_LABELS,accelerationCache}=RallyRuntime.createCarUi({
+const {specPeaks,gearboxLabel,rotaryLabel,benchmarkAcceleration,diffLabel,diffText,nextCarType,DRIVE_LABELS,accelerationCache}=RallyRuntime.createCarUi({
   settings,CAR_ORDER,engineTorque,resetPowertrain,vehicleWheels,stepVehicleMotion,upgradeSig,setupSig,
 });
 function selectCar(type,toast=false){
@@ -58,6 +58,7 @@ function renderSpecSheets(){
     $('car-spec').innerHTML=mountainBikeStats(sp,row);
     return;
   }
+  const rotary=rotaryLabel(sp);
   const frontWeight=Math.round((sp.wdF||.5)*100);
   const finalStr=sp.highFinal?t('carSpec.dualFinal',{loEnd:sp.highFinal.from-1,lo:sp.final,hiStart:sp.highFinal.from,hiEnd:sp.gears.length,hi:sp.highFinal.ratio.toFixed(3)}):sp.final;
   $('car-spec').innerHTML=[
@@ -76,14 +77,13 @@ function renderSpecSheets(){
     row(t('carSpec.suspK'),Math.round(sp.suspK/1000)+' kN/m'),
     row(t('carSpec.suspD'),(sp.suspD/1000).toFixed(1)+' kN·s/m'),
     row(t(sp.rearTravel?'carSpec.axleTravel':'carSpec.travel'),suspensionTravelMm(sp)+' mm'),
+    ...(rotary?[row(t('carSpec.engineName'),rotary)]:[]),
     row(t('carSpec.peakTorque'),pk.tQ+' N·m @ '+pk.tR+' rpm'+(sp.electric?t('carSpec.dualMotorNote'):'')),
     row(t('carSpec.peakPower'),pk.pKw+' kW · '+pk.ps+' PS @ '+pk.pR+' rpm'+(sp.burstCapacity?t('carSpec.burstNote'):'')),
     ...(sp.burstCapacity?[row(t('carSpec.cruisePower'),sp.cruisePower/1000+' kW')]:[]),
     row(t('carSpec.pwrWeight'),Math.round(pk.pKw/(sp.mass/1000))+' kW/t'),
     row(t(sp.electric?'carSpec.motorRpm':'carSpec.engineRpm'),(sp.idleRpm||0)+' – '+sp.maxRpm+' rpm'),
-    row(t('carSpec.gearbox'),sp.electric?t('carSpec.singleSpeed',{final:sp.final}):
-      sp.cvt?t('carSpec.cvt',{max:sp.gears[0],min:sp.cvt.min,final:finalStr}):
-      t(sp.bike?'carSpec.sequential':sp.rig?'carSpec.shiftPilot':sp.reverseRatio?'carSpec.gearboxManual':'carSpec.gearboxAuto',{n:sp.gears.length,ratios:sp.gears.join(' / '),final:finalStr})),
+    row(t('carSpec.gearbox'),gearboxLabel(sp,finalStr)),
     row(t('carSpec.brakes'),(sp.brakeForce/1000).toFixed(1)+' kN ≈ '+(sp.brakeForce/sp.mass/9.81).toFixed(2)+' g'),
     ...(sp.electric?[row(t('carSpec.regen'),sp.regenBrake+' m/s²')]:[]),
     row(t('carSpec.aeroDrag'),(sp.aeroDrag*REF_MASS/.6).toFixed(2)+' m²'),

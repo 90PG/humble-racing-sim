@@ -1,0 +1,180 @@
+{
+  "id": "rx8e",
+  "prototype": "马自达 RX-8 Type E（LA-SE3P，2003 日规，13B-MSP RENESIS 双转子，210 PS）",
+  "catalog": {"group": "street", "make": "mazda", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "rx8",
+    "rank": 1,
+    "badge": "Type E",
+    "year": 2003,
+    "gearbox": "4AT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "马自达 RX-8 Type E（SE3P，2003）",
+    "tag": "马自达 RX-8 Type E（SE3P，2003）",
+    "compact": "RX-8 Type E 2003",
+    "aliases": "RX8 SE3P LA-SE3P RENESIS 13B-MSP 13BMSP 4AT 210PS 16in 双转子 转子引擎 对开门 日规 日本 前期 自动 自动挡 四进气口 四口"
+  },
+  "en": {
+    "name": "Mazda RX-8 Type E (SE3P, 2003)",
+    "tag": "Mazda RX-8 Type E (SE3P, 2003)",
+    "compact": "RX-8 Type E 2003",
+    "aliases": "RX8 SE3P LA-SE3P RENESIS 13B-MSP 13BMSP 4AT 210PS 16in twin rotor rotary Wankel JDM Japan S1 Series I AT automatic 4-port TypeE"
+  },
+  "spec": {
+    "name": "马自达 RX-8 Type E（SE3P，2003）",
+    "tag": "马自达 RX-8 Type E（SE3P，2003）",
+    "rotors": 2,
+    "drive": "rwd",
+    "caliperColor": 9212054,
+    "rideLift": 0,
+    "wheelbase": 2.7,
+    "bodyLength": 4.435,
+    "mass": 1330,
+    "brakeForce": 19300,
+    "cgHeight": 0.465,
+    "maxSteer": 0.56,
+    "wdF": 0.5,
+    "bal": 0.04,
+    "tw": 1.5025,
+    "axleTracks": [1.5, 1.505],
+    "rollF": 0.52,
+    "diff": {"rear": {"preload": 0, "lock": 0.23, "coast": 0.08}},
+    "maxRpm": 7600,
+    "redline": 7500,
+    "shiftUp": 7400,
+    "shiftDn": 3100,
+    "idleRpm": 850,
+    "launchRpm": 2800,
+    "pedalRate": 10,
+    "shiftTime": 0.31,
+    "gears": [2.785, 1.545, 1, 0.694],
+    "final": 4.3,
+    "reverseRatio": 9.7696,
+    "torqueCurve": [
+      [850, 84],
+      [1600, 137],
+      [2600, 172],
+      [3700, 201],
+      [4500, 217],
+      [5000, 222],
+      [5800, 214],
+      [6500, 211],
+      [7000, 208],
+      [7200, 204.85],
+      [7400, 197],
+      [7600, 186]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.0003713,
+    "suspK": 31000,
+    "suspD": 2870,
+    "travel": 0.14,
+    "driveEfficiency": 0.845,
+    "launchInFirstOnly": true,
+    "toeF": 0.091667,
+    "toeR": 0.133333,
+    "camF": 0.066667,
+    "camR": -0.933333,
+    "casterF": 6.1
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/mazda/rx-8/F001/M001G003/",
+    "options": [
+      {
+        "id": "velocity-red",
+        "name": {"en": "Velocity Red Mica", "zh": "速度红云母"},
+        "hex": "#bd202b",
+        "press": false
+      },
+      {
+        "id": "winning-blue",
+        "name": {"en": "Winning Blue Metallic", "zh": "胜利蓝金属"},
+        "hex": "#296aab",
+        "press": false
+      },
+      {
+        "id": "lightning-yellow",
+        "name": {"en": "Lightning Yellow", "zh": "闪电黄"},
+        "hex": "#f1c22e",
+        "press": false
+      },
+      {
+        "id": "nordic-green",
+        "name": {"en": "Nordic Green Mica", "zh": "北欧绿云母"},
+        "hex": "#254945",
+        "press": true
+      },
+      {
+        "id": "sunlight-silver",
+        "name": {"en": "Sunlight Silver Metallic", "zh": "日光银金属"},
+        "hex": "#b9c1ca",
+        "press": false
+      },
+      {
+        "id": "titanium-gray",
+        "name": {"en": "Titanium Gray Metallic II", "zh": "钛灰金属 II"},
+        "hex": "#63676c",
+        "press": false
+      },
+      {
+        "id": "brilliant-black",
+        "name": {"en": "Brilliant Black", "zh": "亮黑"},
+        "hex": "#222326",
+        "press": false
+      },
+      {
+        "id": "snowflake",
+        "name": {"en": "Snowflake White Pearl Mica", "zh": "雪花白珍珠云母"},
+        "hex": "#ebecec",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "rotary", "tach": 9, "accent": "#ff6243", "needle": "#ff432d"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.49,
+    "jitter": 0.34,
+    "banks": [[[0, 360], 1, 0], [[180, 540], 1, 0]],
+    "body": 226,
+    "bodyGain": [2.6, 0.85],
+    "resonance": 745,
+    "resonanceGain": 2.9,
+    "mechanical": 0.014,
+    "muffleScale": 0.76,
+    "exhaust": {
+      "bank": 0.93,
+      "bankB": 0.93,
+      "collector": 1.12,
+      "refl": 0.39,
+      "damp": 0.53,
+      "muffler": [0.35, 0.18, 0.12],
+      "tailpipes": [0.91, 0.94],
+      "crossoverMix": 0.72,
+      "pipeMix": 0.63
+    },
+    "gas": 1.23,
+    "inertia": 0.22,
+    "limiterBand": 90
+  },
+  "engineLab": {"litres": 1.308, "code": "13B-MSP RENESIS", "intakePorts": 4},
+  "wing": {"seat": 0.959, "span": 0.78, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 613, "y": 348, "depth": 2105, "rx": 38, "ry": 38, "style": "round"},
+      {"x": -613, "y": 348, "depth": 2105, "rx": 38, "ry": 38, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 383.333333333},
+  "notes": {
+    "spec": ["2003 日规 LA-SE3P。13B-MSP，4 个进气口，4AT，16 英寸轮组。"],
+    "sound": ["13B-MSP. One exhaust pulse per rotor per shaft revolution."]
+  }
+}

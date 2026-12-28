@@ -1,0 +1,58 @@
+{
+  "id": "rx8base",
+  "sources": [
+    {
+      "scope": "RX-8 2004 北美版",
+      "url": "https://xr793.com/wp-content/uploads/2017/01/2004-Mazda-RX-8.pdf#page=16",
+      "ratio": 16.4
+    },
+    {
+      "scope": "北美 RX-8 2004，齿条电动助力",
+      "url": "https://rx8-blog-passion.fr/document/Pdf/RX-8/Service%20Highlight/Mazda%20RX-8%20Service%20Highlight%202004.pdf#page=342",
+      "turns": 2.99,
+      "assist": "EPS"
+    },
+    {
+      "scope": "北美 RX-8 2004，16 英寸，满油空载，按同代底盘参照",
+      "url": "https://rx8-blog-passion.fr/document/Pdf/RX-8/Service%20Highlight/Mazda%20RX-8%20Service%20Highlight%202004.pdf#page=175",
+      "innerDeg": 38.683333,
+      "outerDeg": 33.25,
+      "casterDeg": 6.1,
+      "camberFrontDeg": 0.066667,
+      "toeFrontDeg": 0.183333,
+      "camberRearDeg": -0.933333,
+      "toeRearDeg": 0.266667
+    },
+    {
+      "scope": "2003 日规 标准版，原厂最小转弯半径 5.3 m",
+      "url": "https://www.carsensor.net/catalog/mazda/rx-8/F001/M001G001/",
+      "diameterM": 10.6
+    }
+  ],
+  "estimated": {
+    "lockDeg": 35.789,
+    "mechanicalTrailMm": 29.7,
+    "pneumaticTrailMm": 12.9,
+    "yawKgM2": 1964.2,
+    "frontNPerRad": 94702,
+    "rearNPerRad": 94702,
+    "shaftDampingNms": 0.465
+  },
+  "control": {
+    "driverRate": 28,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "assist": "related",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related",
+    "camberRearDeg": "related",
+    "toeRearDeg": "related",
+    "innerDeg": "related",
+    "outerDeg": "related",
+    "diameterM": "exact"
+  }
+}

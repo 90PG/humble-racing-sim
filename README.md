@@ -127,7 +127,7 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `987` 或 `卡曼` 可选美规 [Cayman 2.7](reference/blueprints/Porsche-Cayman-987/README.md)（2007，248 PS，5MT）和 [Cayman S 3.4](reference/blueprints/Porsche-Cayman-S-987/README.md)（2006，299 PS，6MT）。两车均为中置后驱水平对置六缸。[试驾 2.7](http://127.0.0.1:8137/?stage=nz-wellington&car=cayman98727&drive=manual&autostart=1&imagery=0) · [试驾 S](http://127.0.0.1:8137/?stage=nz-wellington&car=cayman987&drive=manual&autostart=1&imagery=0)
 
-搜索 `RX8`、`SE3P` 或 `13B-MSP` 可选[马自达 RX-8 Type S](reference/blueprints/Mazda-RX-8-SE3P/README.md)，也可在「街车」中筛选「双转子」。2003 年日规六速手动版，原厂 250 PS。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=rx8&drive=manual&autostart=1&imagery=0)。
+在车库搜索 `RX8`、`SE3P` 或 `13B-MSP`，或[直接打开 RX-8 的 13 个版本](http://127.0.0.1:8137/?stage=nz-wellington&car=rx8&lang=zh&fast=1#/garage?stage=nz-wellington&car=rx8&list=1&view=make&q=RX8&versions=rx8base)。可按年份、变速箱或版本名筛选，详见[日规车系参数与外形对照](reference/blueprints/Mazda-RX-8-SE3P/series.md)。原有 `rx8` 保留为 [2003 Type S 6MT](http://127.0.0.1:8137/?stage=nz-wellington&car=rx8&drive=manual&autostart=1&imagery=0)，可直接试驾 [2008 Type RS](http://127.0.0.1:8137/?stage=nz-wellington&car=rx8rs&drive=manual&autostart=1&imagery=0) 和 [SPIRIT R 6AT](http://127.0.0.1:8137/?stage=nz-wellington&car=rx8spiritat&drive=auto&autostart=1&imagery=0)。
 
 搜索 `787B`、`R26B` 或 `四转子` 可选[马自达 787B](reference/blueprints/Mazda-787B/README.md)。在[车库涂装页](http://127.0.0.1:8137/?car=787b&imagery=0&fast=1#/garage?car=787b&edit=787b&section=paint)可切换默认的橙绿菱格和白蓝条带，两款都省略车号与赞助商文字。[两款涂装预览](reference/blueprints/Mazda-787B/checks/model-liveries.png)
 

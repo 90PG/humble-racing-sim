@@ -4,27 +4,34 @@
     {
       "scope": "RX-8 2004 北美版",
       "url": "https://xr793.com/wp-content/uploads/2017/01/2004-Mazda-RX-8.pdf#page=16",
-      "ratio": 16.4,
-      "turns": 3
+      "ratio": 16.4
     },
     {
-      "scope": "RX-8 2009–11 标准悬架满油参考",
-      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=304664&ModelName=RX-8%2CStd.%C2%A0Suspension%2C%28Fuel%C2%A0tank%C2%A0full%29&brand=MAZDA%28NA%29",
-      "casterDeg": 6.33,
-      "camberFrontDeg": -0.05,
-      "toeFrontDeg": 0.18,
-      "camberRearDeg": -0.75,
-      "toeRearDeg": 0.32
-    },
-    {
-      "url": "https://news.mazdausa.com/download/RX-8-Full-line-release-Final.pdf#page=3",
-      "scope": "2004 RX-8 北美版",
+      "scope": "北美 RX-8 2004，齿条电动助力",
+      "url": "https://rx8-blog-passion.fr/document/Pdf/RX-8/Service%20Highlight/Mazda%20RX-8%20Service%20Highlight%202004.pdf#page=342",
+      "turns": 2.99,
       "assist": "EPS"
+    },
+    {
+      "scope": "北美 RX-8 2004，18 英寸，满油空载，按同代底盘参照",
+      "url": "https://rx8-blog-passion.fr/document/Pdf/RX-8/Service%20Highlight/Mazda%20RX-8%20Service%20Highlight%202004.pdf#page=175",
+      "innerDeg": 38.6,
+      "outerDeg": 33.116667,
+      "casterDeg": 6.25,
+      "camberFrontDeg": -0.1,
+      "toeFrontDeg": 0.183333,
+      "camberRearDeg": -1.116667,
+      "toeRearDeg": 0.266667
+    },
+    {
+      "scope": "2003 日规 Type S，原厂最小转弯半径 5.3 m",
+      "url": "https://www.carsensor.net/catalog/mazda/rx-8/F001/M001G004/",
+      "diameterM": 10.6
     }
   ],
   "estimated": {
-    "lockDeg": 32.927,
-    "mechanicalTrailMm": 31.1,
+    "lockDeg": 35.677,
+    "mechanicalTrailMm": 30.7,
     "pneumaticTrailMm": 12.9,
     "yawKgM2": 1964.2,
     "frontNPerRad": 94702,
@@ -43,6 +50,9 @@
     "camberFrontDeg": "related",
     "toeFrontDeg": "related",
     "camberRearDeg": "related",
-    "toeRearDeg": "related"
+    "toeRearDeg": "related",
+    "innerDeg": "related",
+    "outerDeg": "related",
+    "diameterM": "exact"
   }
 }

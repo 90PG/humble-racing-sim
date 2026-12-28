@@ -1,0 +1,27 @@
+{
+  "id": "rx8s08",
+  "front": {
+    "sources": "DTS",
+    "diameter": 323,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": [54]
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 302,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": [42.85]
+  },
+  "note": "2008 日规 Type S，18 英寸轮组。前 323、后 302 mm 通风盘，缸径参考同平台维修资料。",
+  "references": [
+    "https://rx8-blog-passion.fr/document/Pdf/RX-8/Service%20Highlight/Mazda%20RX-8%20Service%20Highlight%202004.pdf#page=215",
+    "https://www.rakuten.ne.jp/gold/hakuraishop/tk/p5/dixcel/matsuda/b6705/cars3791d1.html",
+    "https://foxed.ca/rx7manual/manuals/Mazda%20RX-8%20Service%20Highlight%202009.pdf#page=130"
+  ]
+}

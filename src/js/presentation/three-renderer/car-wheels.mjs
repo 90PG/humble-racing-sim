@@ -93,18 +93,39 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
     return [[-1,-.012,.21],[-1,y-.005,.52],...face,[1,y-.005,.52],[1,-.012,.21]];
   }
   function blade(angle,sign,path,cross){
-    let previous;
+    let previous,joined=false;
     for(const [r,offset,half,land,crown=0,shift=0] of path){
       const top=height(r),row=[];
       const section=land==null?cross:castProfile(half,land,crown,sign*shift);
-      for(const [u,depth,tint,paint=1] of section){
-        row.push(vertex(r,angle+(sign*offset+u*half)/r,top+depth,tint,0,0,paint));
+      // A split casting starts as one broad spoke. Where the two inner
+      // edges meet, span the crown to the centre and omit the hidden wall.
+      const stem=design.joinedRoot&&offset===half;
+      let peak;
+      for(const [j,[u,depth,tint,paint=1]] of section.entries()){
+        const k=sign>0?j:section.length-1-j;
+        if(stem&&(k===1||k===2)){
+          peak??=vertex(r,angle,top+(1+crown)*.001,1.14+.15*crown);
+          row.push(peak);
+        }else row.push(vertex(r,angle+(sign*offset+u*half)/r,top+depth,tint,0,0,paint));
       }
       if(previous)for(let j=0;j<row.length;j++){
+        if(stem&&joined&&j===(sign>0?0:row.length-2))continue;
         const next=(j+1)%row.length;
-        quad(previous[j],row[j],row[next],previous[next]);
+        if(row[j]!==row[next])indices.push(previous[j],row[j],row[next]);
+        if(previous[j]!==previous[next])indices.push(previous[j],row[next],previous[next]);
       }
       previous=row;
+      joined=stem;
+    }
+    // Paired small reliefs on the flat spoke pad. The paint mask keeps
+    // these dark at every finish, in the same draw call as the alloy.
+    if(design.padRecesses){
+      const [station,offset,size]=design.padRecesses;
+      const [r,,,,rise]=path[station],y=height(r)+(1+rise)*.001+.0005;
+      for(const side of [-1,1]){
+        const a=angle+side*offset/r;
+        band(0,y,size,y,.035,{n:6,x:r*Math.cos(a),z:-r*Math.sin(a),paint:0});
+      }
     }
     if(design.tipRecess){
       const [r,o,,,h]=path.at(-1),[r0,o0,,,h0]=path.at(-2),d=edge-.043,t=(d-r0)/(r-r0);

@@ -54,7 +54,7 @@ test('off-centre impact spins a saloon and a secondary collision transfers momen
   assert.ok(crash(25,0,'sedan05',true).second.x>4.1);
 });
 
-for(const id of ['r53','r56','f56','r53jcw','r56jcw','f56jcw','city13','zc31s','zc32s','zc33s','r35','e90','sq7','x7g07','fl5','dc2r96','dc2','db8r96','db8'])test(id+' player tuning does not transfer to traffic mass, tyres or crash dynamics',()=>{
+for(const id of ['r53','r56','f56','r53jcw','r56jcw','f56jcw','city13','zc31s','zc32s','zc33s','r35','rx8base','rx8e','rx8','rx8ms','rx8e06','rx840mt','rx840at','rx8base08','rx8e08','rx8s08','rx8rs','rx8spirit','rx8spiritat','e90','sq7','x7g07','fl5','dc2r96','dc2','db8r96','db8'])test(id+' player tuning does not transfer to traffic mass, tyres or crash dynamics',()=>{
   const stock=crash(16,.6,id),tuned=crash(16,.6,id,false,true);
   assert.deepEqual(tuned.first.body.rb,stock.first.body.rb);
   assert.deepEqual(tuned.first.body.tyreState,stock.first.body.tyreState);

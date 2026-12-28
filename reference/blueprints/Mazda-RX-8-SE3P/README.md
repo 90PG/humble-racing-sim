@@ -1,28 +1,23 @@
 # Mazda RX-8 Type S · LA-SE3P
 
+[RX-8 日规 13 个版本对照](series.md) · [前后期车身对比](checks/model-series.png)
+
 游戏编号 `rx8`，2003 年 4 月日本市场首发，四门四座、前中置后驱、6MT，无外置尾翼。[马自达发布资料](https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html)与[Goo-net 规格](https://www.goo-net.com/catalog/MAZDA/RX8/10003877/)。
 
-[四角投影](checks/model-quarters.png) · [前后斜照对照](checks/model-photo-comparison.png) · [四视叠图](checks/model-overlay.png) · [灯罩边界](checks/model-lamps.png) · [左右后斜视](checks/model-rear-quarters.png) · [旋转光源](checks/model-light.png) · [Blender 场景](docs/SE3P.blend) · [车型索引](../README.md)
+[修前修后](checks/model-revision.png) · [线稿对比](checks/model-overlay-revision.png) · [四角投影](checks/model-quarters.png) · [前后斜照对照](checks/model-photo-comparison.png) · [四视叠图](checks/model-overlay.png) · [灯罩边界](checks/model-lamps.png) · [左右后斜视](checks/model-rear-quarters.png) · [旋转光源](checks/model-light.png) · [Blender 场景](docs/SE3P.blend) · [车型索引](../README.md)
 
 ## 原型与装配
 
 - 长、宽、高 4435 × 1770 × 1340 mm，轴距 2700 mm，前后轮距 1500 / 1505 mm。前后悬依侧视取 830 / 905 mm。以两轴中点的地面投影为原点，车头朝 +Z，车顶朝 +Y。轮心 X 为 ±750 / ±752.5 mm，Z 为 +1350 / −1350 mm，车身两端 Z 为 +2180 / −2255 mm。
-- [马自达日本](https://newsroom.mazda.com/ja/publicity/release/2003/200304/0409.html)列出 18×8JJ、225/45 R18。游戏沿用 8J 宽度记法，几何半径 329.85 mm。A 款按下方日规照片的银色五辐设计。B 石墨双五辐、C 弯十辐、D 铜色六辐及 17 / 19 英寸替换组合为游戏选项。七种车漆参考 [Car Sensor 同款目录](https://www.carsensor.net/catalog/mazda/rx-8/F001/M001G004/)，默认速度红云母，色值为屏幕近似。
-- 整备质量 1310 kg。13B-MSP RENESIS 自吸双转子，654 × 2 cm³，250 PS（184 kW）/ 8500 rpm，216 N·m / 5500 rpm。六个前进挡为 3.760、2.269、1.539、1.187、1.000、0.843，倒挡 3.564，终传 4.444，后桥 LSD。按项目日规车规则限速 180 km/h。
-- 红区 9000 rpm，仪表采用中央转速和数字车速。[声音模型](../../../src/js/presentation/audio/474-audio.js)按两只转子每轴转合计两次点火，在 720° 周期排布四个脉冲。沿用现有排气合成器近似声浪。曲线中间点、限转、差速器锁止、制动、悬挂、风阻和车流权重含游戏估值。[物理基线](../../physics-baseline.json)原厂沥青路面 0–100 km/h 为 6.16 s，80–120 km/h 连续加速 4.12 s，均为游戏模拟。
+- A 前期18寸宽五辐 · B 后期17寸侧翼五辐 · C 后期18寸转子十辐 · D RS 19寸锻造十辐。A 款采用 225/45 R18、8J。
+- 整备质量 1310 kg。13B-MSP RENESIS 自吸双转子，654 × 2 cm³，250 PS（184 kW）/ 8500 rpm，216 N·m / 5500 rpm。六个前进挡为 3.760、2.269、1.539、1.187、1.000、0.843，倒挡 3.564，终传 4.444，后桥 LSD。日规电子限速设定为 180 km/h，游戏默认关闭限速器。
+- 红区 9000 rpm，仪表采用中央转速和数字车速。[声音模型](../../../src/js/presentation/audio/474-audio.js)按两只转子每轴转合计两次点火，在 720° 周期排布四个脉冲。沿用现有排气合成器近似声浪。曲线中间点、限转、差速器锁止、制动、悬挂、风阻和车流权重含游戏估值。[物理基线](../../physics-baseline.json)原厂沥青路面 0–100 km/h 为 6.17 s，80–120 km/h 连续加速 4.13 s，均为游戏模拟。
 
 ## 线稿与实车
 
-四图取自 [FindBlueprints · Mazda RX-8 Coupe 2003](https://findblueprints.com/catalog/cars/mazda/mazda-rx-8-coupe-2003) 的[原始预览](https://findblueprints.s3.us-west-1.amazonaws.com/preview/1595664948009/Mazda%20RX-8%20Coupe%202003)（[本地原图](source-findblueprints.jpg)，561 × 392 px）。侧视可见一只外把手，前门后缝与后轮前的独立短后门开口。俯视门缝、座舱宽度标线与两侧窗开口对应。前后视同页前期车灯和车身，与[马自达四门说明](https://newsroom.mazda.com/en/publicity/release/2003/200304/0409e.html)和日规实车交叉核对。侧视图有选装尾翼，未用于标定车顶、尾厢末端或灯组。
+四视图采用[马自达技术报告 2003 年第 21 期第 39 页图 1](https://www.mazda.com/content/dam/mazda/corporate/mazda-com/ja/pdf/innovation/monozukuri/technology/tech-review/2003/2003_no007.pdf#page=2)。用 [crop.py](docs/crop.py) 从[原始 PDF](source-mazda-2003-no007.pdf)提取 253 × 336 原图，按 [versions.py](docs/versions.py) 的像素边界等比裁切。正后车宽均约 90 px 对应 1770 mm，侧视轴心 49.5 / 186.5 px 对应 2700 mm，俯视长 225.7 px 对应 4435 mm。每像素约 20 mm。[旧预览](auxiliary/source-findblueprints.jpg)的尾杠与灯组属改款外形，已移出前期标定。
 
-分图 | 左上、右下裁切边界（px） | 分图定位点（px） | 等比尺度
---- | --- | --- | ---
-[正视](front.png) | 58,80,192,180 | 中线 66.5，地面 94.5 | 117 px / 1770 mm
-[后视](rear.png) | 58,198,192,298 | 中线 66，地面 92.5 | 117 px / 1770 mm
-[侧视](side.png) | 202,80,512,181 | 前后轴 63.5 / 242.5，中点 153，地面 96.5 | 179 px / 2700 mm
-[俯视](top.png) | 202,182,512,309 | 纵向中线 v = 63，前杠 u ≈ 6 | 297 px / 4435 mm
-
-原像素裁切，侧俯车头均向左，未镜像或拉伸。侧视轴距占车长约 179 / 297 = 0.603，目录为 0.609。余长按图中前后悬比例分配。俯视从前杠向后 2180 mm 定位轴心中点，u ≈ 152。正后视按不含镜壳的车宽对齐中线、地面，车顶约高 87–88 px，轮胎外缘距中线约 57–58 px，镜端约 63 px。左右接地点与车顶线基本水平，反向观察未见明显汇聚。俯视轮拱宽约 116–118 px。线稿每像素约 15 mm，局部取点有约 1–3 px 判读差异，采用目录整车尺寸。
+[前照](photos/front-uk.jpg)、[侧照](photos/side-uk.jpg)、[后照](photos/rear-uk.jpg)借同车英规照片核对灯角及尾管，中央保留日规暗色转子形嵌件。
 
 另查 [Outlines 7422](https://getoutlines.com/vector-drawings/7422/2002-2008-mazda-rx-8-blueprints) 的侧图轮心间距约 175 px、全长 276 px，比例偏大。[8896](https://getoutlines.com/blueprints/8896/2003-mazda-rx8-coupe-blueprints) 标有 2009 及改绘俯视，前杠不符。[13130](https://getoutlines.com/blueprints/13130/2003-mazda-rx-8-coupe-blueprints) 分辨率更低。这三份候选原图仅留在 auxiliary/，均未用于标定。
 
@@ -30,31 +25,40 @@
 
 ## 建模与复核
 
-[建模脚本](docs/model.py)在独立米制场景中装入四张正交线稿，先构造左右轮拱及内衬，再接侧板、前后围、车肩、机盖和座舱。前后拱顶外缘分别高 842 和 853 mm。灯罩与邻接钣金共边。后窗下沿中线 Z 为 −1735 mm，接入无外置翼短厢盖。两侧对开门玻璃各合成一片，省略窗中立柱、门缝、徽标与灯内纹理。镜座插入车门漆面。仅同片车窗使用连续法线。
+[修前修后](checks/model-revision.png)和[四视叠图对比](checks/model-overlay-revision.png)左列为原装配，右列为本次装配。统一用速度红、原厂五辐轮、相同灯光和等比投影。三对斜侧图的方位角 / 俯角分别为 59° / 14°、90° / 2°、143° / 9°，从车头向车辆左侧量方位角。叠图橙色为线稿，蓝色为装配网格。
 
-Blender 坐标 (X,Y,Z) 转为游戏 (X,Z,−Y)。[网格](../../../src/js/simulation/vehicle-dynamics/rx8-mesh.mjs)保留毫米顶点、逐组索引、玻璃法线及米制窗框轮廓。复用 [86 的通用装配提取脚本](../Toyota-GR86/docs/assembly.mjs)对照实际 makeCar 结果。原厂车身 **544 个三角面**，含底板、内衬、灯组、镜体及外饰，不含车轮。12 个分组逐顶点顺序一致，最大坐标差约 0.00012 mm，只表示导出与装配的数值精度。
+### 本次修订
 
-[正视](checks/model-front.png) · [侧视](checks/model-side.png) · [后视](checks/model-rear.png) · [俯视](checks/model-top.png)。叠图橙线为外部线稿，蓝线为游戏装配网格。以 [车辆尺寸测试](../../../tests/vehicle-dimensions.test.mjs) 核对灯面正向及 35° 遮挡、镜像灯位、双出排气、街道低翼和 GT 高翼支脚、玻璃与车流装配。车库缩略图对照 DC5、Supra 与 R33。
+前期车身从 1472 减至 1312 个三角面，合并轮拱下沿、轮罩内侧、门把手及侧标志灯周边的碎面。前杠收窄中网，下部进气口加宽。后杠以两侧斜肋分隔横向格栅和尾管凹槽。前期双尾管口径取 [76 mm](https://minkara.carview.co.jp/userid/270702/car/164232/380324/note.aspx)，中心 (±613,348,−2105) mm。后期按[马自达改款资料第 2 页](https://news.mazdausa.com/download/2009-RX-8-Release.pdf#page=2)取 90 mm，中心 (±613,302,−2160) mm。中心坐标依线稿和实车估读，内腔深 102 mm。
 
-取候选轮组最大宽 235 mm、最大半径 334.35 mm，前轮在 ±0.56 rad 间等距检查 257 个转向角，后轮直行。按测试中的轮胎截面计算最小径向间隙。
+[灯具叠图](checks/model-lamps-revision.png)按正、后、侧视核对。下表为正半车灯罩与水平面相交范围，单位 mm，纵向距离取绝对值。
 
-降低量 | 前轮 | 后轮
---- | --- | ---
-0 mm | 42.77 mm | 60.65 mm
-20 mm | 38.33 mm | 51.79 mm
-40 mm | 19.07 mm | 32.59 mm
+灯具 | 高度 | 距中线 | 距轴距中点
+--- | ---: | ---: | ---:
+前灯 | 607 | 444–644 | 1858–2003
+前灯 | 648 | 477–756 | 1756–1960
+前灯 | 686 | 508–771 | 1709–1919
+尾灯 | 800 | 382–707 | 1987–2154
+尾灯 | 840 | 396–745 | 1904–2155
+尾灯 | 880 | 418–739 | 1859–2152
+
+[共用尾灯叠图](checks/model-tail-series2.png)采用后期线稿，左侧为正后视，右侧为侧视。蓝线取自实装可见灯面，橙线为线稿。
+
+更多版本的轮圈、装配面数、转向和降低车身后的间隙见[车系复核表](series.md)。
 
 ## 本地复现
 
-使用 Blender 5.2、Node 和带 NumPy、Pillow 的 Python。参考媒体、场景与检查图按项目约定只留本地。新环境先将上方原始线稿和两张照片按本地文件名放回本目录。仓库根目录运行以下命令，先看草模投影，确认后再同步导出的网格和场景。
+使用 Blender 5.2、Node 和带 NumPy、PyMuPDF、Pillow 的 Python。参考媒体、场景和检查图按项目约定保留在本机。新环境需先按本目录文件名放回原始线稿和照片。已核准快照可单独运行 `/Users/junhao/.codex/blender-racing/export Mazda-RX-8-SE3P`。本次脚本有变动，旧快照仍会生成旧车壳，复现本次模型按项目审批流程运行工作区脚本。
 
 ```sh
 d=reference/blueprints/Mazda-RX-8-SE3P
 work=$(mktemp -d)
 python3 "$d/docs/crop.py"
-blender -b --factory-startup --python-exit-code 1 -P "$d/docs/model.py" -- "$work/out"
+python3 tools/blender-bg.py --factory-startup --python-exit-code 1 -P "$d/docs/model.py" -- "$work/out"
 python3 "$d/docs/checks.py" "$work" draft
 cmp "$work/out/rx8/rx8-mesh.mjs" src/js/simulation/vehicle-dynamics/rx8-mesh.mjs
 node reference/blueprints/Toyota-GR86/docs/assembly.mjs "$work/game" rx8
 python3 "$d/docs/checks.py" "$work" game
 ```
+
+返修前可先运行 `node reference/blueprints/Toyota-GR86/docs/assembly.mjs "$work/before" rx8` 保存原装配。核对独立导出目录的草模后再同步网格和场景。若有 `before` 数据，最后一步会同时生成同机位返修对照图。

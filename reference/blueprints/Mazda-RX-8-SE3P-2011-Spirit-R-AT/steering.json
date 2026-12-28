@@ -1,0 +1,58 @@
+{
+  "id": "rx8spiritat",
+  "sources": [
+    {
+      "scope": "RX-8 2004 北美版",
+      "url": "https://xr793.com/wp-content/uploads/2017/01/2004-Mazda-RX-8.pdf#page=16",
+      "ratio": 16.4
+    },
+    {
+      "scope": "北美 RX-8 2004，齿条电动助力",
+      "url": "https://rx8-blog-passion.fr/document/Pdf/RX-8/Service%20Highlight/Mazda%20RX-8%20Service%20Highlight%202004.pdf#page=342",
+      "turns": 2.99,
+      "assist": "EPS"
+    },
+    {
+      "scope": "北美 RX-8 2009，18 英寸，满油空载，按同代底盘参照",
+      "url": "https://foxed.ca/rx7manual/manuals/Mazda%20RX-8%20Service%20Highlight%202009.pdf#page=108",
+      "innerDeg": 38.6,
+      "outerDeg": 33.3,
+      "casterDeg": 6.333333,
+      "camberFrontDeg": -0.05,
+      "toeFrontDeg": 0.183333,
+      "camberRearDeg": -0.75,
+      "toeRearDeg": 0.316667
+    },
+    {
+      "scope": "2011 日规 SPIRIT R 6AT，原厂最小转弯半径 5.3 m",
+      "url": "https://www.carsensor.net/catalog/mazda/rx-8/F001/M005G005/",
+      "diameterM": 10.6
+    }
+  ],
+  "estimated": {
+    "lockDeg": 35.781,
+    "mechanicalTrailMm": 31.1,
+    "pneumaticTrailMm": 13.5,
+    "yawKgM2": 2059.5,
+    "frontNPerRad": 98509,
+    "rearNPerRad": 98509,
+    "shaftDampingNms": 0.483
+  },
+  "control": {
+    "driverRate": 28,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "related",
+    "turns": "related",
+    "assist": "related",
+    "casterDeg": "related",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related",
+    "camberRearDeg": "related",
+    "toeRearDeg": "related",
+    "innerDeg": "related",
+    "outerDeg": "related",
+    "diameterM": "exact"
+  }
+}

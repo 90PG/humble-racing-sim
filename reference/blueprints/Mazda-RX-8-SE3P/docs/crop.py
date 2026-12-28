@@ -1,10 +1,16 @@
-"""Native-pixel crops of the 2003 four-door production car, nose left."""
+"""Mazda Technical Review 21 (2003), no. 007, p.39 Fig.1. Native pixels."""
+from io import BytesIO
 from pathlib import Path
+
+import pymupdf
 from PIL import Image
 
+from versions import drawing_2003
+
 root = Path(__file__).resolve().parents[1]
-image = Image.open(root/'source-findblueprints.jpg')
-assert image.size == (561,392)
-for name,box in dict(front=(58,80,192,180), rear=(58,198,192,298),
-                     side=(202,80,512,181), top=(202,182,512,309)).items():
-    image.crop(box).save(root/(name+'.png'))
+with pymupdf.open(root/'source-mazda-2003-no007.pdf') as doc:
+    raw = doc.extract_image(doc[1].get_images()[0][0])
+    image = Image.open(BytesIO(raw['image'])).convert('RGB')
+    assert image.size == (253,336)
+    for name,(box,*_) in drawing_2003.items():
+        image.crop(box).save(root/(name+'.png'))
