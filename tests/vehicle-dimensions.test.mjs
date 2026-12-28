@@ -3112,8 +3112,8 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['cl7',958,1042,740],['r53',642,546,798],['r56',682,565,800],['f56',757,598,1214],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828,604],
     ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,668],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],
     ...['rx8base','rx8e','rx8','rx8e06','rx840mt','rx840at'].map(id=>[id,830,905,1336]),
-    ['rx8ms',830,905,1378],['rx8rs',840,930,1388],['rx8spirit',840,930,1388],
-    ...['rx8base08','rx8e08','rx8s08','rx8spiritat'].map(id=>[id,840,930,1318]),
+    ['rx8ms',830,905,1378],['rx8rs',840,930,1324],['rx8spirit',840,930,1324],
+    ...['rx8base08','rx8e08','rx8s08','rx8spiritat'].map(id=>[id,840,930,1254]),
     ['gryaris',805,630,744],
     ['gti7',870,767,754],['golf7r',875,771,984],['focusrs',940,803,708],
     ['city13',743,562,null],['zc31s',780,595,null],
@@ -3322,7 +3322,7 @@ test('each SE3P nose, rear light carrier and wing matches its equipment',()=>{
       if(back){
         assert.equal(rear(.49,.844),player.tail,id+' inner tail lamp');
         assert.equal(rear(.62,.844),player.tail,id+' outer tail lamp');
-        assert.notEqual(rear(.555,.844),player.tail,id+' dark gap between lights');
+        for(const x of [.426,.555,.697])assert.equal(rear(x,.844),player.tail,id+' continuous red lens at '+x);
         assert.equal(rear(.613,.420).color.getHex(),0xe31e32,id+' bumper reflector');
       }else assert.equal(rear(.555,.82),player.tail,id+' continuous early lens');
     }

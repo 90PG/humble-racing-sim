@@ -17,7 +17,7 @@
 
 同机位参考为日规 Type RS 的[前斜照](photos/type-rs-front-quarter.jpg)和[后斜照](photos/type-rs-rear-quarter.jpg)。方位角、俯角、距离估计为前斜 45.3°、2.9°、14.91 m，后斜 133.9°、4.6°、7.93 m。马自达终版官图为手动版，红色卡钳及黑色灯框参考该图，轮圈和包围另按具体版本取舍。 本车参照图见 [front-mazda](photos/front-mazda.jpg)、[rx8rs-wheel-19](photos/rx8rs-wheel-19.jpg)。
 
-[Blender 场景](docs/SE3P-RS.blend)和[建模源](docs/model.py)按米建模，脚本选择 `rx8rs`。网格以毫米导出至 [rx8rs-mesh.mjs](../../../src/js/simulation/vehicle-dynamics/rx8rs-mesh.mjs)，装配选用 `rx8spirit`。采用 1500 面档，原厂实装 **1388 个三角面**，计入镜体、车底、排气及原厂翼，车轮和驾驶员另计。
+[Blender 场景](docs/SE3P-RS.blend)和[建模源](docs/model.py)按米建模，脚本选择 `rx8rs`。网格以毫米导出至 [rx8rs-mesh.mjs](../../../src/js/simulation/vehicle-dynamics/rx8rs-mesh.mjs)，装配选用 `rx8spirit`。采用 1500 面档，原厂实装 **1324 个三角面**，计入镜体、车底、排气及原厂翼，车轮和驾驶员另计。
 
 按实际满舵 ±0.624496 rad 扫掠 257 个角度。采用可选轮组最大宽度 235 mm、最大半径 334.35 mm 的包络，车身降低 40 mm 后前后最小径向间隙为 18.36 / 14.90 mm。
 

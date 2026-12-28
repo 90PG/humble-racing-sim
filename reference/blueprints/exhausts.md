@@ -37,12 +37,12 @@
 马自达 RX-8 Type E（SE3P，2006 6AT） | `rx8e06` | 双边双出 | 1336
 马自达 RX-8 转子 40 周年（SE3P，2007 6MT） | `rx840mt` | 双边双出 | 1336
 马自达 RX-8 转子 40 周年（SE3P，2007 6AT） | `rx840at` | 双边双出 | 1336
-马自达 RX-8 标准版（SE3P，2008 5MT） | `rx8base08` | 双边双出 | 1318
-马自达 RX-8 Type E（SE3P，2008 6AT） | `rx8e08` | 双边双出 | 1318
-马自达 RX-8 Type S（SE3P，2008 6MT） | `rx8s08` | 双边双出 | 1318
-马自达 RX-8 Type RS（SE3P，2008 6MT） | `rx8rs` | 双边双出 | 1388
-马自达 RX-8 SPIRIT R（SE3P，2011 6MT） | `rx8spirit` | 双边双出 | 1388
-马自达 RX-8 SPIRIT R（SE3P，2011 6AT） | `rx8spiritat` | 双边双出 | 1318
+马自达 RX-8 标准版（SE3P，2008 5MT） | `rx8base08` | 双边双出 | 1254
+马自达 RX-8 Type E（SE3P，2008 6AT） | `rx8e08` | 双边双出 | 1254
+马自达 RX-8 Type S（SE3P，2008 6MT） | `rx8s08` | 双边双出 | 1254
+马自达 RX-8 Type RS（SE3P，2008 6MT） | `rx8rs` | 双边双出 | 1324
+马自达 RX-8 SPIRIT R（SE3P，2011 6MT） | `rx8spirit` | 双边双出 | 1324
+马自达 RX-8 SPIRIT R（SE3P，2011 6AT） | `rx8spiritat` | 双边双出 | 1254
 马自达 787B（1991） | `787b` | [右侧单出](Mazda-787B/checks/model-details.png) | 1678
 丰田 Crown Athlete G Package（GRS184，2005） | `grs184` | 双边双出 | 735
 丰田 Crown Majesta C-type（UZS186，2004） | `majesta04` | 双边双出 | 703

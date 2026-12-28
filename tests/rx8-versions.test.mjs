@@ -94,7 +94,7 @@ test('SE3P standard, sport, anniversary and final edition equipment follows the 
     assert.equal(!!mesh.fog?.length,id!=='rx8ms'&&(gear==='6MT'||year===2007||year===2011),id);
     assert.equal((mesh.wing?.length??0)/3,body==='rx8ms'?68:body==='rx8rs'?52:0,id);
     assert.equal(vehicles[id].wing.styles.includes('none'),!!mesh.wing,id);
-    assert.equal(mesh.tail.length/3,year>=2008?24:16,id);
+    assert.equal(mesh.tail.length/3,16,id);
     const colors=vehicles[id].paint.options;
     assert.equal(colors.filter(p=>p.press).length,1,id);
     if(year===2003)assert.equal(colors.at(-1).id,'snowflake');

@@ -638,32 +638,13 @@ def build():
     if facelift:
         low = [(371,768,-2183),(431,770,-2179),(556,771,-2149),
                (680,785,-2063),(743,836,-1884)]
-        # Both LED carriers lean forward at 1:12. Keeping this slope
-        # constant makes each ring planar through Blender triangulation.
+        # Keep the facelift lens tilt at 1:12.
         edges = [(x,h,z+(h-y)/12) for (x,y,z),h in zip(low[1:4],(904,929,925))]
         high = [(399,858,-2172), *edges, (741,884,-1846)]
-        # Two round LED lamps share a dark carrier on each side. Inset the
-        # octagons in the two centre facets so each lens is a closed cutout.
-        strip('trim',low[:2],high[:2])
-        strip('trim',low[3:],high[3:])
-        for j in (1,2):
-            a,b,c,d = low[j],low[j+1],high[j+1],high[j]
-            ring = []
-            for n in range(8):
-                q = (n+4.5)*math.pi/4
-                u,v = .5+.479*math.cos(q),.504+.391*math.sin(q)
-                ring.append(tuple((1-v)*((1-u)*s+u*t)+v*((1-u)*x+u*y)
-                                  for s,t,x,y in zip(a,b,d,c)))
-            # Starting just above/below the four diagonals keeps the infill
-            # entirely outside the illuminated area.
-            for k,p in enumerate([a,b,c,d]):
-                i = 2*k
-                face('trim',p,ring[i],ring[i+1])
-                face('trim',p,[b,c,d,a][k],ring[(i+2)%8],ring[i+1])
-            xyz = np.round(ring,3)
-            normals = np.cross(xyz[2]-xyz[0],xyz[4]-xyz[0])
-            assert np.max(np.abs((xyz-xyz[0]) @ normals))/np.linalg.norm(normals)<.005
-            face('tail',*ring)
+        # A single red lens spans the entire housing, including its wrap.
+        for i in range(4):
+            face('tail',low[i],low[i+1],high[i])
+            face('tail',high[i],low[i+1],high[i+1])
     else:
         strip('tail',low[:4],high[:4])
         face('tail',low[3],low[4],high[3])
