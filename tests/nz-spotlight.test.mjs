@@ -629,3 +629,22 @@ test('aerial parking layouts keep the Tile Space aisle, Reading hatching and Tor
     else assert.ok(yaw%180===0&&Math.abs(z+35)>4);
   }
 });
+
+test('gravel path shoulders meet the grade and sink below the surrounding grass',()=>{
+  const store=new T.Mesh(),beds=[];
+  const paint=strip=>strip(-1,1,0,1,0x958d78,0,(u,v)=>[1.7*u,20*v]);
+  const yard=gradedLot(store,(x,z)=>.1*z,{name:'Path',paint},beds,true);
+  const p=yard.children[0].geometry.attributes.position;
+  for(const side of [-1,1]){
+    let seam=0,toe=0;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),z=p.getZ(i),dy=p.getY(i)-store.yardGrade(x,z);
+      if(Math.abs(side*x-1.7)<1e-5){assert.ok(Math.abs(dy)<1e-5);seam++}
+      if(Math.abs(side*x-2.16)<1e-5){assert.ok(dy<-.37);toe++}
+    }
+    assert.ok(seam&&toe);
+  }
+  const raw=new Float32Array([0,1,0,0,1.1,1,1,1,0]);
+  const bed=beds[0](0,10,1,raw,[0,1,2]);
+  assert.ok(store.yardGrade(0,10)-bed[1]>.069);
+});

@@ -13964,9 +13964,31 @@ function wellingtonGradedLot(store,sample,{name,paint,clear,bed:makeBed=wellingt
     }
     return out;
   }
-  function strip(left,right,start,end,color,lift=0,transform=null){
-    const pos=[];
-    const emit=([u,v])=>pos.push(u,lift,v);
+  const shoulders=[],paths=[];
+  function strip(left,right,start,end,color,lift=0,transform=null,shoulder=null){
+    // Path sections use signed width and normalized distance along the path.
+    // Continue their clipped edge into the grass without cutting the terrain
+    // beneath the outer lip. Adjacent sections share the same end profiles.
+    const path=transform&&!lift&&!shoulder&&left===-1&&right===1&&start===0&&end===1;
+
+    if(path){
+      for(const side of [-1,1]){
+        const edge=t=>transform(side,t);
+        const a=edge(0),b=edge(1),dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+        if(length<.001)continue;
+        const border=(u,t)=>{
+          const p=edge(t),q=transform(0,t),r=Math.hypot(p[0]-q[0],p[1]-q[1])||1;
+          return p.map((v,i)=>v+u*.46*(v-q[i])/r);
+        };
+        strip(0,1,0,1,color,0,border,(x,z)=>Math.min(1,Math.abs(dx*(z-a[1])-dz*(x-a[0]))/(length*.46)));
+      }
+    }
+    const pos=[],shades=[];
+    const emit=([u,v])=>{
+      const t=shoulder?shoulder(u,v):0;
+      pos.push(u,shoulder?-.38*t:lift,v);
+      if(shoulder)shades.push(1-.54*t,1-.33*t,1-.68*t);
+    };
     let outline;
     if(transform){
       outline=[[left,start],[left,end],[right,end],[right,start]].map(([u,v])=>transform(u,v));
@@ -14002,18 +14024,23 @@ function wellingtonGradedLot(store,sample,{name,paint,clear,bed:makeBed=wellingt
     }
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-    if(!lift)paving.push(geo);
-    parts.push([geo,color,xform(0,0,0)]);
+    if(shoulder)geo.setAttribute('color',new T.Float32BufferAttribute(shades,3));
+    if(path)paths.push(geo);
+    if(!lift&&!shoulder)paving.push(geo);
+    (shoulder?shoulders:parts).push([geo,color,xform(0,0,0)]);
   }
   paint(strip);
   if(cells)wellingtonParkingGrade(cells,vertex);
-  for(const [geo] of parts){
+  for(const [geo] of parts.concat(shoulders)){
     const p=geo.attributes.position;
     for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+grade(p.getX(i),p.getZ(i)));
     geo.computeVertexNormals();
   }
   if(lotBeds){
+    // Increase clearance under narrow paths without lifting the riding surface.
+    for(const g of paths)g.translate(0,-.045,0);
     const bed=makeBed(store,paving);
+    for(const g of paths)g.translate(0,.045,0);
     if(clear)bed.clearTree=(x,z)=>{
       const dx=x-origin.x,dz=z-origin.z;
       return Math.abs(dx)<160&&Math.abs(dz)<160&&clear(c*dx-s*dz,s*dx+c*dz);
@@ -14040,6 +14067,13 @@ function wellingtonGradedLot(store,sample,{name,paint,clear,bed:makeBed=wellingt
     }));
   }
   for(const [geo] of parts)geo.dispose();
+  if(shoulders.length){
+    const verge=new T.Mesh(mergeGeo(shoulders),store.material);
+    for(const [g] of shoulders)g.dispose();
+    verge.name=name+' shoulders';
+    verge.receiveShadow=true;
+    yard.add(verge);
+  }
   yard.name=name;
   yard.receiveShadow=true;
   store.add(yard);
