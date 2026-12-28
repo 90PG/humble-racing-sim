@@ -19,7 +19,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from e9x_refs import DIMS, TRIMS, calibrations, directory
 from panels import Body
 
-COLOURS = dict(paint='497ead',roof='497ead',wing='497ead',frame='497ead',head='f7fbff',tail='ed192c',
+COLOURS = dict(paint='497ead',roof='497ead',wing='497ead',frame='497ead',head='f7fbff',tail='ed192c',stop='86131d',
                mirror='65768c',housing='497ead',grille='0b1016',trim='24282f',
                metal='a6afb9',fog='edf1f5',seat='333942',glass='253345',surround='707885')
 
@@ -125,7 +125,7 @@ def build(code,out):
         name = kind(f)
         tri = [game(v) for v in f.verts]
         assert f.calc_area()>1e-9, ('degenerate',code,name,tri)
-        if name in ('head','tail','mirror'):
+        if name in ('head','tail','stop','mirror'):
             assert f.normal.y*(-1 if name=='head' else 1)>0, ('inverted',code,name,tri)
         if f[moving]:
             module.setdefault(name,[]).append(len(triangles.get(name,())))

@@ -119,6 +119,9 @@ for(const id of ids)test(id+' opens the real deck and parks the complete roof be
     near(box(front).max.y,1.372);
   }else{
     assert.equal(part('moving tail').material,player.tail);
+    assert.equal(part('moving stop').material,shell.stopLamp);
+    assert.equal(part('moving stop').parent,lid.parent);
+    assert.equal(part('moving stop').geometry.attributes.position.count,shape.mesh.stop.length);
     assert.equal(part('centre panel skin').material,roof);
     assert.ok(part('door seal').visible);
     const edge=side.geometry.attributes.position;
@@ -199,7 +202,25 @@ for(const id of ids)test(id+' opens the real deck and parks the complete roof be
       assert.equal(part('moving seat').material,shell.getObjectByName(prefix+'stationary seat').material);
       assert.ok(box(shell.getObjectByName(prefix+'stationary seat')).max.y<1.25);
       assert.ok(shell.getObjectByName(prefix+'stationary paint'));
-      if(!isCloth)assert.equal(shell.getObjectByName(prefix+'stationary tail').material,player.tail);
+      if(!isCloth){
+        assert.equal(shell.getObjectByName(prefix+'stationary tail').material,player.tail);
+        // The two cuts share the entire lower lid radius in the closed
+        // pose. Only the lid half may move when the roof enters the boot.
+        const fixed=shell.getObjectByName(prefix+'stationary paint');
+        const corner=(node,sign)=>{
+          const p=node.geometry.attributes.position;
+          for(let n=0;n<p.count;n++){
+            if(Math.abs(p.getX(n)-sign*.425)<1e-5&&p.getY(n)>.66&&p.getY(n)<.69&&p.getZ(n)<-2.3)
+              return localPoint(shell,node,n);
+          }
+          assert.fail(id+' missing lower corner on '+node.name);
+        };
+        for(const sign of [-1,1]){
+          const edge=corner(fixed,sign);
+          near(edge.y,id==='e93m3'?.671:id==='e93330i'?.679:.673);
+          assert.ok(corner(lid,sign).distanceTo(edge)>.05,id+' lower corner opens with lid');
+        }
+      }
       assert.deepEqual(fleet(model,id),stock);
     }
     if(i>=88){

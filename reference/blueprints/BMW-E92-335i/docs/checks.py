@@ -13,6 +13,8 @@ from e9x_refs import ROOT, TRIMS, LCI, calibrations, directory, drawing, photo_n
 sys.path.insert(0, str(ROOT))
 from mesh_checks import camera, overlay, palette, photo_pair, render, rotating_light, sheet, unit
 
+palette.update(stop="86131d")
+
 # Approximate photo registration. Fit the two near wheel centres and radii,
 # lamp centres, plate and header. No non-uniform scaling of the image or model.
 # Each row is (photo width, yaw, pitch, roll, px/m, centre u/v, distance in m).

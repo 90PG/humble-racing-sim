@@ -21,6 +21,9 @@ jp = variant=='323i'
 width,length = (1815,4525) if jp else (1817,4520)
 drop = 11 if jp else 0
 folder = Path(__file__).resolve().parents[2]/('BMW-E90-'+variant)
+sys.path.insert(0, str(folder.parent/'BMW-E92-335i/docs'))
+import side_panels
+
 out = (Path(args[0]).resolve() if args
        else Path(tempfile.mkdtemp(prefix='e90-')))
 out.mkdir(parents=True, exist_ok=True)
@@ -202,8 +205,8 @@ bridge = End(1,lip_height,*nose_planes(2135,-0.178,lip_height))
 fog_start = bridge.point(1,642,lip_height)
 # Both use the drawing's 755 mm front overhang and the same wheel centres.
 rear_end = 2135-length
-bumper = [(0,575,rear_end),(369,575,rear_end+20.295),(634,575,-2320),(752,575,-2195),
-          at_side(-1980,575)]
+bumper = [(0,575,rear_end),(369,575,rear_end+20.295),(634,575,-2308-5*jp),(740,575,-2234-4*jp),
+          at_side(-2080,575)]
 
 def intersect(a,b,c,line):
     # Plane through three points. The lamp seat has no horizontal edge.
@@ -400,7 +403,9 @@ def valance(line,rake,rise):
     band('paint',line,pts)
     return pts
 
-heel = valance(bumper,-.186,.061)
+# Bring the lower edge back to the stock exhaust tips as the crown tapers.
+rear_rake = -.166 if jp else -.158
+heel = valance(bumper,rear_rake,.061)
 
 # Full-depth returns leave room for the maximum steering angle and the
 # widest and tallest optional tyres at a 40 mm suspension drop.
@@ -424,14 +429,23 @@ front,front_floor,skirt_f = arch(1380,433,386,0)
 rear,rear_floor,skirt_r = arch(-1380,600,380,.061)
 paint(toe[-1],corner_fold,front[1],front[0])
 paint(corner_fold,nose_low[-1],knee,front[2],front[1])
-paint(knee,F,K,*rear[3:0:-1],skirt_r,skirt_f,*front[5:1:-1])
+# Keep the original straight shoulder, with stations at both door returns.
+front_waist = at_side(925,crease(925))
+rear_waist = at_side(-928,crease(-928))
+front_edge,rear_edge = side_panels.doors(paint,(front_waist,skirt_f),(rear_waist,skirt_r))
+paint(knee,F,front[2])
+side_panels.front_return(paint,front_edge,F,front[2:6])
+side_panels.rear_return(paint,rear_edge,(K,R),rear[1:6])
 paint(skirt_f,skirt_r,rear[0],front[-1])
-paint(K,R,tail_low[-1],bumper[-1],heel[-1],*rear[:2:-1])
+paint(R,tail_low[-1],bumper[-1])
+paint(R,rear[5],bumper[-1])
+fan('paint',bumper[-1],heel[-1],rear[6],rear[5])
 face('trim',*toe,*front_floor,*rear_floor[:2],(0,169,-1000))
 face('trim',(0,169,-1000),*rear_floor[1:],*heel[::-1])
 
 # Fold at the base of the C-pillar, keeping each shoulder panel planar.
-paint(front_ridge,F,K,D,A)
+paint(front_ridge,F,A)
+fan('paint',A,F,front_waist,rear_waist,K,D)
 paint(K,R,r2,D)
 
 # The two hood ridges converge beside the grille. The screen edge bows
@@ -522,7 +536,7 @@ def air(x,h):
     segment = 1 if x<=valance_front.joint(2,h)[0] else 2
     return valance_front.point(segment,x,h)[2]
 
-diffuser = panel(bumper,-.186)
+diffuser = panel(bumper,rear_rake)
 # The front drawing distinguishes the slats (y=345) from the lower
 # surround (y=354–355). Preserve the shallower inboard corner and let
 # the outboard edge turn upwards in two steps towards the headlight.

@@ -175,6 +175,28 @@ test('EF8 has two real openings between the three wing feet, above a framed vert
   }
 });
 
+test('E92 header and E93 lid carry one brake-only lamp visible from behind',()=>{
+  const {makeCar}=createCarObject({
+    game,settings:game.settings,CAR_ORDER,CAR_SPECS,resetPowertrain,
+    carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture(),contactHeight:()=>0
+  });
+  for(const id of e9xModels.filter(id=>/^e9[23]/.test(id))){
+    const car=makeCar(id,true),{shell}=car.models[id],lamp=shell.stopLamp;
+    const {mesh}=CAR_SHAPES[id];
+    const y=mesh.stop.reduce((s,i)=>s+mesh.xyz[3*i+1],0)/mesh.stop.length/1000;
+    assert.ok(id.startsWith('e92')?y>1.3:y>.94&&y<1.01,id);
+    shell.updateWorldMatrix(true,true);
+    const ray=new T.Raycaster(shell.localToWorld(new T.Vector3(.04,y,-3)),new T.Vector3(0,0,1));
+    assert.equal(ray.intersectObject(shell,true)[0].object.material,lamp,id);
+    assert.notEqual(lamp,car.tail);
+    assert.equal(lamp.emissiveIntensity,0);
+    car.updateVisual(.04,{brake:1});
+    assert.ok(lamp.emissiveIntensity>2,id);
+    for(let i=0;i<10;i++)car.updateVisual(.04,{brake:0});
+    assert.ok(lamp.emissiveIntensity<.001,id);
+  }
+});
+
 test('EF rear reflectors stay unlit between the two brake lights, separate from the high stop light',()=>{
   for(const [id,lightY,stopY] of [['ef8',710,944],['ef9',735,1288]]){
     const {shell}=models[id],hit=efRear(shell);
@@ -301,7 +323,8 @@ test('only the fixed-roof E9x M3s have a removable painted boot lip over a compl
     assert.ok(CAR_SHAPES[id].wingFit.styles.includes('none'));
     shell.updateMatrixWorld(true);
     for(const x of [-.56,-.24,.24,.56]){
-      const z=(id==='e90m3'?-2.31:-2.35)+(Math.abs(x)>.4?.025:0);
+      // Probe just inside the rolled edge, following its sweep towards the lamps.
+      const z=id==='e90m3'?(Math.abs(x)>.4?-2.285:-2.31):(Math.abs(x)>.4?-2.216:-2.289);
       const ray=new T.Raycaster(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
       const [top]=ray.intersectObject(factoryWing),[lid]=ray.intersectObject(shell.children[0]);
       assert.ok(top&&lid&&top.point.y-lid.point.y>.008&&top.point.y-lid.point.y<.03,id+' lip at '+x);
@@ -419,7 +442,7 @@ test('pre-LCI 323i M Sport shares the E90 shell and has a left pair of exhaust t
   for(const part of ['glass','roof','frame','head','tail','housing','mirror']){
     assert.equal(mesh[part],CAR_SHAPES.e90.mesh[part],part);
   }
-  assert.equal(shell.children.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0),906);
+  assert.equal(shell.children.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0),966);
   assert.deepEqual(sp.tyreProfile,[[45,17],[40,17]]);
   assert.deepEqual(sp.tyreW,[225,255]);
   for(const axle of [0,1]){
@@ -1534,7 +1557,9 @@ for(const [id,border,panels] of [
     [[.856,1.45],[.918,.74],[.954,0],[.969,-.8],[.98,-1.47]]
   ]],
   ['e90',[.934,1.36],[
-    [[.55,.86],[.55,-.86],[.7,0],[.45,-.25]],
+    // The rising shoulder, upper fold and central door are distinct planes.
+    [[.74,.86],[.765,0],[.8,-.86]],
+    [[.55,.86],[.63,-.86],[.7,0],[.62,-.25]],
     [[.811,1.15],[.845,.55],[.857,0],[.907,-.8],[.935,-1.42]]
   ]],
   ...golfModels.map(id=>[id,[.935,1.37],[
@@ -3464,7 +3489,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['fd2',890,950,626],['fl5',940,920,null],['ek9',860,700,590],['ek9race',860,700,590],
     ['ek9fl',865,700,594],['ek9flrace',865,700,594],['ek9rx',865,700,594],
     ['ef8',810,690,null],['ef9',794,701,null], // EF9 overhangs from FIA A-5400, p. 2
-    ['eg6',800,700],['dc5',925,890,null],['dc5raunz',925,890,null],['dc5fl',915,900,null],['dc5is',925,890,null],['dc5s',915,900,null],['dc5saunz',915,900,null],['e90',755,1005,918],['e90323',755,1010,906],['f45tourer',850,822,400],
+    ['eg6',800,700],['dc5',925,890,null],['dc5raunz',925,890,null],['dc5fl',915,900,null],['dc5is',925,890,null],['dc5s',915,900,null],['dc5saunz',915,900,null],['e90',755,1005,978],['e90323',755,1010,966],['f45tourer',850,822,400],
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],

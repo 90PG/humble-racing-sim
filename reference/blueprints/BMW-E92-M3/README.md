@@ -31,13 +31,17 @@
 
 [底图取点](docs/e9x_refs.py) · [车身截面](docs/panels.py) · [Blender 导出](docs/model.py) · [本地场景](docs/e92m3.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/e92m3-mesh.mjs) · [装配核对](docs/checks.py)
 
-通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1278 个三角面**，不含轮组及驾驶员。原厂小尾翼可拆，拆除后为 1210 面，保留完整厢盖。左右侧玻璃分别保持连续反光，窗框保留硬边。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
+通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1330 个三角面**，不含轮组及驾驶员。原厂小尾翼可拆，拆除后为 1278 面，保留完整厢盖。左右侧玻璃分别保持连续反光，窗框保留硬边。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
 
 [四视投影](checks/model-views.png) · [线稿叠图](checks/model-overlay.png) · [灯角放大](checks/model-lamps.png) · [左右前后斜视](checks/model-quarters.png) · [实车机位对照](checks/model-photos.png) · [转光检查](checks/model-light.png) · [后肩修正前后](checks/model-deck-revision.png)
 
 ## 车身返修
 
 与同款 E93 共用风挡前方的灯罩、前围和机盖。按固定顶侧视收紧后侧窗回勾，车顶最高截面从轴距中点后 709 mm 前移至 556 mm，后玻璃中线下缘保留在后方 1921 mm。
+
+后备箱盖上沿与[前期及 LCI 双门版](../BMW-E92-335i/checks/model-e92-roll.png)共用俯视轮廓，随 M3 后肩降低 8 mm。原厂小尾翼单独可拆，中心高出盖板 17 mm，两端收至盖板表面。尺寸均为游戏模型取值。[厢盖实车与修改前后对照](checks/model-lid-photo.png)
+
+按 2009 年手册第 31 页复核这次厢盖调整前后的单侧尾灯投影，正后方交并比从 92.6% 变为 92.0%，侧面保持在 87.4%。误差主要集中在外角和侧面下沿。
 
 [实车、修前、修后](checks/model-revision-photos.png) · [修前与修后线稿叠图](checks/model-revision-overlay.png) · [四款 335i 同角度](../BMW-E92-335i/checks/model-family.png) · [补充图册、取点与核验](../BMW-E92-335i/docs/E9x.md#车身取点与交叉核对)
 

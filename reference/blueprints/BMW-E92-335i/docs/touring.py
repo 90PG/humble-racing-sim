@@ -1,5 +1,6 @@
 """Join the Touring to the E90 shell. The LCI gets its own M Sport valance."""
 import json
+import side_panels
 from e9x_refs import ROOT
 
 
@@ -11,6 +12,11 @@ def front(body):
     for key in ('paint','head','trim','grille','metal'):
         for tri in parts[key]:
             if min(z for x,y,z in tri)<=0 or (key=='trim' and min(y for x,y,z in tri)>800):
+                continue
+            # The saloon shoulder continues to a different door station.
+            # Rebuild its return from the common wheel opening below.
+            if key=='paint' and any(abs(x)>850 and (z in (925,929,963,1161) or
+                                                     (y,z)==(734,1380)) for x,y,z in tri):
                 continue
             insert = key in ('grille','metal')
             # On the facelift keep the arch, floor, bonnet and lamp seats.
@@ -72,21 +78,28 @@ def sport_bumper(body):
               outward=(0,0,1))
 
 
-def join(body,r,floor):
-    # The last edge of the front tub, and the diagonal under the A pillar.
+def join(body,r,floor,rear_lip):
+    # Coordinates on the shared E90 wheel opening, in installed mm.
     inner,lip,skirt = (433,169,994),(880.841,169,994),(868.492,236.114,994)
-    arch = [(879.516,476,996),(886.725,653,1180),(889.952,755.543,1473.462)]
+    arch = [(884.695,653,1580),(888.562,715,1380),(886.725,653,1180),(879.516,476,996)]
+    crest = (889.952,755.543,1473.462)
     a = (798.53,884.167,705)
     seam = (876,773,705)
     b = floor[0]
     rib = (b[0]-10,270,b[2])
-    body.split(b,r[0],rib)
-    body.face('paint',lip,skirt,rib,b)
-    body.face('paint',skirt,*arch[:2],seam,r[0],rib)
-    body.face('paint',arch[1],arch[2],seam)
-    body.face('paint',arch[2],a,seam)
+    def paint(*points):
+        body.face('paint',*points)
+    paint(lip,skirt,rib,b)
+    paint(crest,a,seam)
+    body.fan('paint',rib,[b,*rear_lip[:2]])
+    front,rear = side_panels.doors(paint,(seam,skirt),(r[0],rib),touring=True)
+    side_panels.front_return(paint,front,crest,arch)
+    side_panels.rear_return(paint,rear,r[1:],rear_lip[1:-1],pivot=body.bumper_joint)
     body.face('trim',(0,169,994),inner,lip,*floor[:3],(0,169,floor[2][2]))
     return seam,a
+
+
+SHELF_END = ((791,615,-2038),(805,615,-2038))
 
 
 def hatch(body, bumper, floor, apron):
@@ -99,19 +112,20 @@ def hatch(body, bumper, floor, apron):
     # the registration recess, retaining a constant depth gradient there.
     def gate(x,y):
         return (x,y,-2299-depth+.085*x+.035*(y-598))
-    root = [gate(0,598),gate(429,598),gate(520,626),(590,728,-2228-depth)]
-    lip = [(0,581,-2336-depth),(428,581,-2302-depth),(530,604,-2287-depth),
-           (613,638,-2241-depth),(714,635,-2157),(791,615,-2038)]
-    body.face('paint',bumper[0],bumper[1],lip[1],lip[0])
-    body.strip('paint',bumper[1:5],lip[1:5])
-    body.face('paint',bumper[4],bumper[5],bumper[6],lip[5],lip[4])
+    root = [gate(0,598),gate(429,598),gate(516,607),(590,728,-2228-depth)]
+    # Let the loading step die into the hatch radius at a shared vertex.
+    lip = [(0,581,-2336-depth),(426,581,-2300-depth),root[2],
+           (623,592,-2252) if late else (615,596,-2238),
+           (713,642,-2157) if late else (709,632,-2152),
+           (774,669,-2066) if late else (780,660,-2053),SHELF_END[late]]
+    # Carry each change in slope through the step to the lamp edge.
+    body.strip('paint',bumper,lip)
     body.strip('paint',lip[:4],root)
     toe = (799,714,-2004) if late else (791,710,-1999)
     outer = [(590,728,-2228-depth),(714,718,-2127),(775,715,-2044),toe]
     if late:
         outer[1:3] = [(714,719,-2127),(775,715,-2044)]
-    body.face('paint',root[3],lip[3],lip[4],outer[1])
-    body.face('paint',outer[1],lip[4],lip[5],toe,outer[2])
+    body.strip('paint',lip[3:],outer)
     # The facelift has a steeper inner edge and a step at the hatch joint.
     if late:
         start = (406,874,-2267)

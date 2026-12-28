@@ -31,7 +31,7 @@
 
 [底图取点](docs/e9x_refs.py) · [车身截面](docs/panels.py) · [Blender 导出](docs/model.py) · [本地场景](docs/e93m3.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/e93m3-mesh.mjs) · [装配核对](docs/checks.py)
 
-通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1428 个三角面**，不含轮组及驾驶员。按四座开篷状态装配，驾驶员独立显示，车高量至前挡上框。开篷时侧窗全部降下，只保留前风挡。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
+通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1498 个三角面**，不含轮组及驾驶员。按四座开篷状态装配，驾驶员独立显示，车高量至前挡上框。开篷时侧窗全部降下，只保留前风挡。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
 
 [四视投影](checks/model-views.png) · [线稿叠图](checks/model-overlay.png) · [灯角放大](checks/model-lamps.png) · [左右前后斜视](checks/model-quarters.png) · [实车机位对照](checks/model-photos.png) · [转光检查](checks/model-light.png) · [后肩修正前后](checks/model-deck-revision.png)
 
