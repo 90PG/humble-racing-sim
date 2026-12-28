@@ -54,7 +54,7 @@ class Body:
         self.module = set()
         self.tips = []
         # 2009 brochure silhouette in axle coordinates, separate from homologated dimensions.
-        self.profile_height = {'e92335i':1421,'e92325i':1421,'e93335i':1370,'e93325i':1370}.get(code,self.height)
+        self.profile_height = 1421 if code.startswith('e92') else 1370 if code in ('e93335i','e93325i') else self.height
         self.roofline = []
         self.roof_edges = []
         self.window = []
@@ -795,7 +795,7 @@ class Body:
         # and the two outer corners of the moving cover.
         cab_x = 729.832 if m else 728.347 if self.lci else 729.857
         d = ((776,969,-1925) if t else (774,976,-1530) if s else
-             (cab_x,998,-1475) if self.open else (763,979,-1473))
+             (cab_x,998,-1475) if self.open else (744,979,-1473))
         cowl = [(0,970,945),(386,955,896),(717,932,a[2]+23)]
         if self.two_door:
             rise = (976-929)/(1340-945)
@@ -820,7 +820,7 @@ class Body:
         elif self.open:
             back = [(0,1046,-1799),(499,1042,-1734),(710,1018,-1504)]
         else:
-            back = [(0,1066-18*m,-1921),(503,1057-15*m,-1842),(614,1048-14*m,-1677)]
+            back = [(0,1066,-1921),(564,1055,-1790),(609,1059,-1677)]
         self.face('paint',self.waist[6],self.waist[7],back[-1],d)
         if self.two_door:
             coachwork.deck_skin(self,back)
@@ -908,10 +908,18 @@ class Body:
     def screen(self,base,top,sign):
         # Lower edge may include extra stations from the bonnet ridges.
         start = [base[0],base[-3],base[-1]] if len(base)>3 else base
-        middle = []
-        for i,(p,q) in enumerate(zip(start,top)):
-            x,y,z = mix(p,q,.49)
-            middle.append((x+[0,7,14][i],y+[27,24,4][i],z+sign*[20,14,2][i]))
+        if self.two_door:
+            # The two coupe screens meet the roof at different inclinations.
+            # Keep the backlight centre below the tangent of the roof.
+            if sign < 0:
+                middle = [(0,1221,-1578),(452,1207,-1504),(591,1184,-1408)]
+            else:
+                middle = [(0,1154,570),(356,1149,525),(655,1126,425)]
+        else:
+            middle = []
+            for i,(p,q) in enumerate(zip(start,top)):
+                x,y,z = mix(p,q,.49)
+                middle.append((x+[0,7,14][i],y+[27,24,4][i],z+sign*[20,14,2][i]))
         self.strip('glass',start,middle)
         self.strip('glass',middle,top)
         if len(base)>3:
@@ -922,31 +930,14 @@ class Body:
 
     def cabin(self,cowl,back,a,d,shoulder):
         t,s = self.tour,self.sedan
-        height = self.height-(42 if t else 0)
-        front = [(0,height-65,128),(345,height-71,109),(604,height-99,60)]
-        high = [(0,height-6,-275),(345,height-14,-275),(587,height-40,-275)]
-        crown = [(0,height,-709),(345,height-8,-709),(587,height-34,-709)]
-        edge = -1840 if t else -1150 if s else -1183
-        drop = 56 if t else 88 if s else 100
-        rear = [(0,height-drop,edge-95),(345,height-drop-8,edge-72),
-                (615 if t else 595,height-drop-34,edge)]
-        if self.two_door:
-            front = [(0,height-55,172),(360,height-63,150),(558,height-91,97)]
-            high = [(0,height-6,-275),(360,height-14,-275),(524,height-42,-275)]
-            crown = [(0,height,-556),(360,height-7,-556),(522,height-40,-556)]
-            rear = [(0,height-54,-1235),(360,height-66,-1209),(553,height-98,-1142)]
-        elif t:
+        # Locate the fixed roof by the cowl and the base of the backlight.
+        # E92 side elevations coincide there regardless of ride height.
+        if t:
             front = [(0,1350,128),(345,1343,109),(604,1310,60)]
+            high = [(0,1394,-275),(345,1386,-275),(587,1360,-275)]
+            crown = [(0,1400,-709),(345,1392,-709),(587,1366,-709)]
             rear = [(0,1342,-1892),(345,1336,-1862),(610,1280,-1712)]
-        traced = self.profile_height == 1421
-        if traced:
-            front = [(0,1344,172),(360,1335,150),(558,1294,97)]
-            rise = [(0,1395,-50),(360,1385,-50),(536,1333,-50)]
-            high = [(0,1416,-275),(360,1406,-275),(524,1359,-275)]
-            crown = [(0,1421,-556),(360,1411,-556),(522,1362,-556)]
-            fall = [(0,1402,-920),(360,1390,-920),(534,1323,-920)]
-            rear = [(0,1340,-1235),(360,1328,-1209),(553,1259,-1142)]
-        if s:
+        elif s:
             # M3 sedan side elevation, measured from the axle midpoint.
             front = [(0,1324,200),(345,1316,174),(593,1285,118)]
             rise = [(0,1390,-12),(345,1382,-12),(576,1341,-12)]
@@ -954,9 +945,21 @@ class Body:
             crown = [(0,1447,-585),(345,1436,-585),(566,1382,-585)]
             fall = [(0,1410,-942),(345,1402,-942),(578,1360,-942)]
             rear = [(0,1360,-1240),(345,1350,-1216),(600,1311,-1156)]
+        else:
+            # E92: trace the longitudinal arc at the centre, the transverse
+            # camber at the crown and the header at the top of the backlight.
+            front = [(0,1341,176),(326,1330,151),(558,1303,101)]
+            rise = [(0,1390,-4),(326,1378,-4),(543,1347,-4)]
+            high = [(0,1414,-212),(326,1402,-212),(534,1369,-212)]
+            crown = [(0,1421,-489),(326,1408,-489),(532,1378,-489)]
+            fall = [(0,1415,-797),(326,1402,-797),(536,1364,-797)]
+            slope = [(0,1390,-1036),(326,1377,-1036),(544,1330,-1036)]
+            rear = [(0,1358,-1192),(326,1331,-1196),(552,1299,-1142)]
         mid = self.screen(cowl,front,1)
         terminal = rear
-        rows = [front,rise,high,crown,fall,rear] if traced or s else [front,high,crown,rear]
+        rows = ([front,high,crown,rear] if t else
+                [front,rise,high,crown,fall,rear] if s else
+                [front,rise,high,crown,fall,slope,rear])
         self.roof_edges = [row[-1] for row in rows]
         for one,two in zip(rows,rows[1:]):
             self.strip('roof',one,two)
@@ -978,12 +981,13 @@ class Body:
             # lower edge, so there is no second surface over the glass.
             _,y,z = rear[0]
             terminal = [(0,y-18,z-48),*rear[1:]]
-            upper = mix(rear[0],rear[1],.4)
-            lower = mix(terminal[0],terminal[1],.42)
+            upper = (140,y-3,z+6)
+            lower = (145,y-20,z-39)
             self.split(rear[0],rear[1],upper)
             self.face('stop',rear[0],upper,lower,terminal[0])
             self.face('roof',upper,rear[1],lower)
         aft = self.screen(back,terminal,-1)
+        rear_edge = [aft,back[-1]]
         if self.two_door:
             self.split(terminal[0],terminal[1],lower)
         # The side window sits in a single plane at the seal. Slight
@@ -992,38 +996,40 @@ class Body:
                 (-1440,1287),(-1597,1232),(-1729,1127),(-1747,1084),(-1669,993)] if t else
                [(593,911),(295,1150),(-45,1292),(-321,1330),(-715,1332),
                 (-1108,1284),(-1302,1201),(-1388,1128),(-1336,990)] if s else
-               [(665,916),(250,1179),(-46,1299),(-292,1327),(-665,1326),
-                (-948,1278),(-1159,1204),(-1273,1145),(-1312,1091),(-1264,1019),(-1180,1000)])
-        delta = height-(1400 if t else 1447 if s else 1395)
-        if traced:
-            delta = 3
+               [(665,916),(334,1136),(131,1244),(-58,1307),(-240,1327),
+                (-490,1334),(-728,1322),(-958,1277),(-1146,1213),(-1260,1156),
+                (-1316,1108),(-1293,1051),(-1255,1014),(-1180,1000)])
         # Both ends of the painted sill lie on the glass boundary plane.
         # Otherwise the back of the window overhangs the top of the door.
-        sweep = (d[0]-a[0]+.389*(d[1]-a[1]))/(a[2]-d[2])
+        rake = .474 if self.two_door else .389
+        sweep = (d[0]-a[0]+rake*(d[1]-a[1]))/(a[2]-d[2])
         def pillar(z,h):
-            return (a[0]-.389*(h-a[1])+sweep*(a[2]-z),h,z)
-        w = [pillar(z,h+delta*max(0,min(1,(h-970)/350))) for z,h in win]
-        self.face('frame',a,cowl[-1],mid,front[-1],*reversed(w[:3]))
-        self.face('frame',front[-1],*([rise[-1]] if traced or s else []),high[-1],w[3],w[2])
-        self.face('frame',high[-1],crown[-1],w[4],w[3])
-        self.face('frame',crown[-1],*([fall[-1]] if traced or s else []),rear[-1],w[5],w[4])
+            return (a[0]-rake*(h-a[1])+sweep*(a[2]-z),h,z)
+        w = [pillar(z,h) for z,h in win]
         if self.two_door:
-            # Keep the return around the quarter window in its own plane.
-            # Route the main fold to the foot of the rear screen so its
-            # midpoint cannot form a bright wedge across the window corner.
-            self.face('frame',rear[-1],w[6],w[5])
-            self.face('frame',rear[-1],w[7],w[6])
-            self.face('frame',rear[-1],aft,w[7])
-            self.face('frame',aft,back[-1],w[7])
-            self.face('frame',back[-1],d,w[7])
-            self.face('frame',d,*reversed(w[7:]))
+            # Pair each arc of the side glass with its nearest roof section.
+            self.face('frame',a,cowl[-1],mid,w[1],w[0])
+            self.face('frame',mid,front[-1],w[2],w[1])
+            for i,(p,q) in enumerate(zip(rows,rows[1:]),2):
+                self.face('frame',p[-1],q[-1],w[i+1],w[i])
+            self.face('frame',rear[-1],aft,w[9],w[8])
+            self.face('frame',aft,back[-1],w[10],w[9])
+            self.face('frame',back[-1],d,*reversed(w[10:]))
+            # Return the glass into the deck on the plane of the C-pillar.
+            corner = (613,1081,-1606)
+            self.split(aft,back[-1],corner)
+            rear_edge.insert(1,corner)
         else:
+            self.face('frame',a,cowl[-1],mid,front[-1],*reversed(w[:3]))
+            self.face('frame',front[-1],*([rise[-1]] if not t else []),high[-1],w[3],w[2])
+            self.face('frame',high[-1],crown[-1],w[4],w[3])
+            self.face('frame',crown[-1],*([fall[-1]] if not t else []),rear[-1],w[5],w[4])
             self.face('frame',rear[-1],terminal[-1],aft,back[-1],d,*reversed(w[5:]))
         self.face('frame',*shoulder,w[-1],w[0])
         x,y,z = pillar(-617 if t else -400,1118)
-        self.fan('glass',(x+21,y,z),w+[w[0]])
+        self.fan('glass',(x+(6 if self.two_door else 21),y,z),w+[w[0]])
         self.window = w
-        self.roofline = [a,cowl[-1],mid,*self.roof_edges,*([terminal[-1]] if t else []),aft,back[-1],d,shoulder[1]]
+        self.roofline = [a,cowl[-1],mid,*self.roof_edges,*([terminal[-1]] if t else []),*rear_edge,d,shoulder[1]]
 
     def loft(self,mat,rings):
         self.face(mat,*rings[0])

@@ -246,6 +246,61 @@ test('E9x bumper corners taper to the BMW plan sections',()=>{
   }
 });
 
+test('E92 coupes share the roof, pillars, glazing and brake light in body coordinates',()=>{
+  function faces(id,part){
+    const {mesh}=CAR_SHAPES[id],triangles=[];
+    for(let j=0;j<mesh[part].length;j+=3){
+      const points=mesh[part].slice(j,j+3).map(i=>mesh.xyz.slice(3*i,3*i+3));
+      triangles.push(JSON.stringify(points.sort()));
+    }
+    return triangles.sort();
+  }
+  for(const part of ['roof','frame','glass','stop']){
+    const reference=faces('e92335i',part);
+    assert.ok(reference.length);
+    for(const id of ['e92325i','e92335d','e92330i','e92m3'])
+      assert.deepEqual(faces(id,part),reference,id+' '+part);
+  }
+  assert.equal(CAR_SHAPES.e92m3.roofColor,0x252934);
+});
+
+function extent(points,axis,at){
+  let far=-Infinity;
+  for(let i=0;i<points.length;i++){
+    const a=points[i],b=points[i%3===2?i-2:i+1];
+    if((a[axis]<at)===(b[axis]<at))continue;
+    const t=(at-a[axis])/(b[axis]-a[axis]);
+    far=Math.max(far,a[1-axis]*(1-t)+b[1-axis]*t);
+  }
+  return far;
+}
+
+test('E92 roof and window arcs follow the 2009 BMW coupe elevations',()=>{
+  // Page 24, aligned at the lower centre of the backlight (1066 mm).
+  // Sample projected edges, so a different tessellation can still pass.
+  const {mesh}=CAR_SHAPES.e92335i;
+  const cabin=['roof','frame','glass','stop'].flatMap(part=>mesh[part]);
+  const points=indices=>indices.map(i=>mesh.xyz.slice(i*3,i*3+3));
+  const rear=points(cabin).map(([x,y])=>[x,y]);
+  const side=points(cabin).map(([,y,z])=>[-z,y]);
+  const pane=[];
+  for(let i=0;i<mesh.glass.length;i+=3){
+    const tri=points(mesh.glass.slice(i,i+3));
+    if(tri.every(([x,,z])=>Math.abs(x)<=615&&z<-1100))
+      pane.push(...tri.map(([x,y])=>[x,y]));
+  }
+  for(const [outline,samples] of [
+    [rear,[[320,1406],[490,1386],[555,1360],[600,1288],[670,1139],[700,1076]]],
+    [pane,[[0,1342],[220,1336],[400,1323],[505,1310]]],
+    [side,[[190,1409],[490,1421],[970,1397],[1150,1367],[1450,1270],[1630,1197]]],
+  ]){
+    for(const [x,y] of samples){
+      const height=extent(outline,0,x);
+      assert.ok(Math.abs(height-y)<9,'E92 at '+x+' mm, expected '+y+', got '+height);
+    }
+  }
+});
+
 test('E92 deck runs from the base of the glass to a rolled edge above the plate recess',()=>{
   // The traced 335i lid is almost vertical down to the upper plate lip.
   // The M3 lip sits on the regular coupe roll, 8 mm lower at the shoulder.
@@ -256,7 +311,7 @@ test('E92 deck runs from the base of the glass to a rolled edge above the plate 
     const station=(y,z)=>assert.ok(centre.some(([,h,d])=>Math.abs(h-y)<4&&Math.abs(d-z)<4),
       id+' missing station '+[y,z]);
     const m=id==='e92m3';
-    station(m?1048:1066,-1921);
+    station(1066,-1921);
     station(m?1009:1017,-2321);
     station(m?973:981,-2347);
     station(m?869:875,-2345);
@@ -587,22 +642,12 @@ function checkRearPlan(id,widths,depths,stations,ends,tolerance){
   const {mesh:{paint,xyz}}=CAR_SHAPES[id];
   for(const side of [-1,1]){
     const plan=paint.map(i=>[side*xyz[3*i],-xyz[3*i+2]]);
-    function extent(axis,at){
-      let far=-Infinity;
-      for(let i=0;i<plan.length;i++){
-        const a=plan[i],b=plan[i%3===2?i-2:i+1];
-        if((a[axis]<at)===(b[axis]<at))continue;
-        const t=(at-a[axis])/(b[axis]-a[axis]);
-        far=Math.max(far,a[1-axis]*(1-t)+b[1-axis]*t);
-      }
-      return far;
-    }
     for(const [i,x] of widths.entries()){
-      const z=extent(0,x);
+      const z=extent(plan,0,x);
       assert.ok(Math.abs(z-depths[i])<10,id+' plan at X='+x+' depth '+z);
     }
     for(const [i,z] of stations.entries())
-      assert.ok(Math.abs(extent(1,z)-ends[i])<tolerance,id+' wrap at depth '+z);
+      assert.ok(Math.abs(extent(plan,1,z)-ends[i])<tolerance,id+' wrap at depth '+z);
   }
 }
 
