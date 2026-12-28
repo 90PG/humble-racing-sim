@@ -84,6 +84,10 @@ int main(int argc,char** argv) {
     // Thresholds and shortened acoustic lengths are initial modeled values.
     if((config.id=="M54B30"||config.id=="M54B25")&&rpm>=4050)
         profile.referenceIntakeM*=.73f;
+    // N53B30O0 has two DISA valves. Use the reference path in the middle
+    // stage. The fixed N53B30U0 manifold retains its own length at all speeds.
+    if(config.id=="N53B30O0")
+        profile.referenceIntakeM*=rpm<3900 ? 1.15f : rpm<5200 ? 1.f : .82f;
     if(config.id=="CP4-R1"&&rpm>=10000)profile.referenceIntakeM*=.65f;
     if(config.id=="13B-MSP"){
         const auto& port=engine.referenceAcoustics.rotaryPorts;

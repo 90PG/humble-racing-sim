@@ -1,0 +1,87 @@
+{
+  "id": "N53B30O0",
+  "name": "N53B30O0",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 6,
+  "layout": "inline",
+  "displacementCc": 2996,
+  "boreMm": 85,
+  "redlineRpm": 7100,
+  "compressionRatio": 12,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "coupe",
+  "massKg": 1540,
+  "rimInch": 17,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "grouped_inline",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "fuelSystem": "direct",
+  "referenceIntakeM": 0.37,
+  "referenceFiringOrder": [
+    1,
+    5,
+    3,
+    6,
+    2,
+    4
+  ],
+  "referenceFiringDegrees": [
+    0,
+    120,
+    240,
+    360,
+    480,
+    600
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.47,
+    0.47,
+    0.47,
+    0.485,
+    0.485,
+    0.485
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.75,
+    3.82
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 228,
+  "camLiftMm": 9.52,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    228,
+    232,
+    109,
+    109
+  ],
+  "referenceIntakePhaseDeg": 45,
+  "referenceExhaustPhaseDeg": 45
+}

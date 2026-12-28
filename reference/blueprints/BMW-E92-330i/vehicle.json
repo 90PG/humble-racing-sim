@@ -1,0 +1,191 @@
+{
+  "id": "e92330i",
+  "prototype": "宝马 330i 双门 后期（E92 2010 欧规，N53B30O0 3.0 L 自吸直六，272 PS，6MT）",
+  "catalog": {"group": "street", "make": "bmw", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "e92",
+    "rank": 1,
+    "badge": "330i",
+    "year": 2010,
+    "gearbox": "6MT",
+    "market": "eu",
+    "cover": false
+  },
+  "zh": {
+    "name": "宝马 330i 双门 后期（E92，2010）",
+    "tag": "宝马 330i 双门 后期（E92，2010）",
+    "aliases": "宝马3系 E9x 双门轿跑 轿跑车 后期 改款 LCI N53B30O0 3.0 L 自吸直六 手动"
+  },
+  "en": {
+    "name": "BMW 330i Coupé LCI (E92, 2010)",
+    "tag": "BMW 330i Coupé LCI (E92, 2010)",
+    "aliases": "BMW330i 3 Series E9x coupe 2-door facelift LCI N53B30O0 NA I6 direct injection 6MT"
+  },
+  "spec": {
+    "name": "宝马 330i 双门 后期（E92，2010）",
+    "tag": "宝马 330i 双门 后期（E92，2010）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6318453,
+    "rideLift": 0,
+    "wheelbase": 2.76,
+    "bodyLength": 4.612,
+    "mass": 1540,
+    "cgHeight": 0.494,
+    "tw": 1.5065,
+    "axleTracks": [1.5, 1.513],
+    "wdF": 0.511,
+    "rollF": 0.555,
+    "bal": 0.05,
+    "maxSteer": 0.603,
+    "brakeForce": 23400,
+    "driveEfficiency": 0.925,
+    "launchInFirstOnly": true,
+    "maxRpm": 7100,
+    "redline": 7000,
+    "shiftUp": 6990,
+    "shiftDn": 2800,
+    "idleRpm": 750,
+    "launchRpm": 2970,
+    "pedalRate": 11,
+    "shiftTime": 0.18,
+    "gears": [4.35, 2.496, 1.665, 1.23, 1, 0.851],
+    "final": 3.154,
+    "reverseRatio": 12.382604,
+    "torqueCurve": [
+      [750, 132],
+      [1100, 192],
+      [1600, 251],
+      [2200, 293],
+      [2750, 320],
+      [3000, 320],
+      [4200, 312],
+      [5200, 306],
+      [6050, 298],
+      [6700, 285.054],
+      [7000, 266],
+      [7100, 245]
+    ],
+    "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000275,
+    "suspK": 39600,
+    "suspD": 3440,
+    "travel": 0.14
+  },
+  "paint": {
+    "source": "https://www.auto-brochures.com/makes/BMW/3%20Series/BMW_US%203SeriesCoupe_2011.pdf#page=23",
+    "options": [
+      {
+        "id": "deep-sea-blue",
+        "code": "A76",
+        "name": {"en": "Deep Sea Blue Metallic", "zh": "深海蓝"},
+        "hex": "#24394d",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "code": "300",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {
+        "id": "crimson-red",
+        "code": "A61",
+        "name": {"en": "Crimson Red", "zh": "深绯红"},
+        "hex": "#9e2833",
+        "press": false
+      },
+      {"id": "jet-black", "code": "668", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "titanium-silver",
+        "code": "354",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {
+        "id": "montego-blue",
+        "code": "A51",
+        "name": {"en": "Montego Blue Metallic", "zh": "蒙特哥蓝"},
+        "hex": "#345f91",
+        "press": false
+      },
+      {
+        "id": "space-grey",
+        "code": "A52",
+        "name": {"en": "Space Grey Metallic", "zh": "太空灰"},
+        "hex": "#778692",
+        "press": false
+      },
+      {
+        "id": "black-sapphire",
+        "code": "475",
+        "name": {"en": "Black Sapphire Metallic", "zh": "黑色蓝宝石"},
+        "hex": "#272b32",
+        "press": false
+      },
+      {
+        "id": "vermilion-red",
+        "code": "A82",
+        "name": {"en": "Vermilion Red Metallic", "zh": "朱红"},
+        "hex": "#882e32",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 8,
+    "accent": "#ff9d52",
+    "ink": "#ffc086",
+    "needle": "#ffac63",
+    "flip": true,
+    "start": -123
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 171,
+    "resonance": 456,
+    "mechanical": 0.036,
+    "gas": 1.21,
+    "inertia": 0.325,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.27,
+      "collector": 1.08,
+      "refl": 0.49,
+      "damp": 0.51,
+      "muffler": [0.34, 0.23, 0.14],
+      "bankB": 1.31,
+      "crossoverMix": 0.5,
+      "tailpipes": [1.16, 1.19]
+    },
+    "bodyGain": [3.2, 1.25]
+  },
+  "engineLab": {"litres": 2.996, "dimensions": [85, 88, 12, 0.37]},
+  "wing": {"seat": 0.997, "span": 0.775, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 467, "y": 306, "depth": 2396, "rx": 37, "ry": 37, "style": "round"},
+      {"x": 558, "y": 306, "depth": 2396, "rx": 37, "ry": 37, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 34},
+  "notes": {
+    "spec": [
+      "N53B30O0，200 kW / 272 PS @ 6700 rpm，320 N·m @ 2750–3000 rpm。",
+      "欧规整备 1540 kg，6MT，倒挡 3.926，原厂 0–100 km/h 6 s。https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_10_03.pdf",
+      "额定点外的扭矩、换挡、传动效率、阻力、配重、悬架及滚动半径为模拟标定。"
+    ],
+    "sound": ["直六点火顺序 1-5-3-6-2-4，进排气等效长度为估计。"]
+  }
+}

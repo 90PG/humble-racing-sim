@@ -9,7 +9,10 @@ export function softTopController(cabin,build,folded){
     top.group.visible=closed;
     if(folded)folded.visible=!closed;
     if(closed)top.pose(0,0);
-    else cabin.remove(top.group);
+    else{
+      top.stow?.();
+      cabin.remove(top.group);
+    }
     const callback=done;
     done=undefined;
     callback?.(closed);

@@ -1,0 +1,54 @@
+{
+  "id": "e93335i",
+  "sources": [
+    {
+      "scope": "2008 E93 335i 欧规后驱，标准转向机",
+      "url": "https://www.treffseiten.de/bmw/info/daten/daten_320i_325i_330i_335i_cabrio_07_09.pdf",
+      "ratio": 16,
+      "diameterM": 11
+    },
+    {
+      "scope": "BMW TIS 32 00，2007 年 12 月 E9x 后驱标准悬架，前束取 E90 整轴标称值",
+      "url": "https://workshop-manuals.com/bmw/3_series_e92/m3_s65_coupe/3_technical_data/32__steering_and_wheel_alignment/0__electronic_chassis_alignment/3_td__wheel_alignment_e90_e91_e92_e93___series/",
+      "camberFrontDeg": -0.3,
+      "toeFrontDeg": 0.233,
+      "camberRearDeg": -1.5,
+      "toeRearDeg": 0.3
+    },
+    {
+      "scope": "E92 美规 335i 转向机零件目录，普通助力",
+      "url": "https://www.realoem.com/bmw/enUS/showparts?diagId=32_2689&id=WB73-USA---E92-BMW-335i",
+      "assist": "HPS"
+    },
+    {
+      "scope": "BMW ST502 前桥标准轮组，借用 E90 后倾角和机械拖距",
+      "url": "https://ia801005.us.archive.org/11/items/BMWTechnicalTrainingDocuments/ST502%20E90%20Complete%20Vehicle/02_E90%20Suspension%20%26%20Chassis.pdf#page=7",
+      "casterDeg": 7.083,
+      "mechanicalTrailMm": 19.8
+    }
+  ],
+  "estimated": {
+    "lockDeg": 34.557,
+    "pneumaticTrailMm": 17.7,
+    "yawKgM2": 2843.2,
+    "frontNPerRad": 124446,
+    "rearNPerRad": 130395,
+    "shaftDampingNms": 0.6689,
+    "turns": 3.072
+  },
+  "control": {
+    "driverRate": 24,
+    "peakSlipRatio": 0.96
+  },
+  "evidence": {
+    "ratio": "exact",
+    "diameterM": "exact",
+    "camberFrontDeg": "related",
+    "toeFrontDeg": "related",
+    "camberRearDeg": "related",
+    "toeRearDeg": "related",
+    "assist": "related",
+    "casterDeg": "related",
+    "mechanicalTrailMm": "related"
+  }
+}

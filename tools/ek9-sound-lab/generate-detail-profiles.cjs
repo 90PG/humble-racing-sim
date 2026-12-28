@@ -44,6 +44,9 @@ spec('K20A-DC5-base', 'https://www.honda.co.jp/factbook/auto/INTEGRA/200107/07.h
   'DC5 iS throttle 60 mm; exhaust 45 mm; intake duct 58 mm', {throttleMm:60,pipeDiameterMm:45,intakeDuctMm:58});
 spec('F20C', 'https://global.honda/jp/tech/engine/car/F20C_S2000_vtec/',
   'Honda F20C intake valve diameter and port area', {intakeValveMm:36});
+spec('N53B30U0 N53B30O0','https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=29',
+  'BMW N53 training pp. 5, 23, 28. Valve diameters from the 200 kW version and lifts from timing diagram 14, shared within the family.',
+  {intakeValveMm:32.4,exhaustValveMm:29,intakeLiftMm:9.9,exhaustLiftMm:9.7});
 spec('N52B25','https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST501%20Engine%20Technology.pdf#page=114',
   'N52 Valvetronic II family min/max lift', {intakeLiftMm:9.9,variableIntakeMinMm:.18});
 spec('M97-2.7','https://charm.li/Porsche/2007/Cayman%20%28987%29%20F6-2.7L/Repair%20and%20Diagnosis/Engine%2C%20Cooling%20and%20Exhaust/Engine/Timing%20Components/Description%20and%20Operation/',
@@ -80,6 +83,9 @@ spec('4G63T-Evo3','https://historicdb.fia.com/',
   'Previous FIA CE9A family homologation lift applies as family reference; exact Evo III lobe trace unavailable', {intakeLiftMm:9.5,exhaustLiftMm:9.5});
 spec('F136FL','https://brochureshub.com/wp-content/uploads/2020/04/Ferrari_int-458Speciale.pdf#page=12',
   'Ferrari 458 Speciale original brochure, 5% higher valve lift and shorter inlet duct', {relativeCamLift:1.05});
+spec('S65B40','https://billswebspace.com/E92M3AftersalesTraining.pdf#page=58',
+  'E92 M3 Aftersales Training pp. 48, 52. 256° lobes with exhaust/intake centres at the midpoints of the VANOS ranges.',
+  {intakeValveMm:35,exhaustValveMm:30.5,valveLiftMm:11.35,advertisedTiming:[256,256,105,101]});
 spec('S54B32','https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST041%20E46%20M%20Complete%20Vehicle.pdf#page=37',
   'BMW S54 intake/exhaust stock peak lift', {intakeLiftMm:12,exhaustLiftMm:12});
 

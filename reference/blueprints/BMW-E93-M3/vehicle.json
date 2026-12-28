@@ -1,0 +1,190 @@
+{
+  "id": "e93m3",
+  "prototype": "宝马 M3 敞篷（E93 2008 欧规，S65B40 4.0 L 自吸 V8，420 PS，7DCT）",
+  "catalog": {"group": "race", "make": "bmw", "body": "convertible", "engine": "na"},
+  "family": {
+    "key": "e93",
+    "rank": 3,
+    "badge": "M3",
+    "year": 2008,
+    "gearbox": "7DCT",
+    "market": "eu",
+    "cover": false
+  },
+  "zh": {
+    "name": "宝马 M3 敞篷（E93，2008）",
+    "tag": "宝马 M3 敞篷（E93，2008）",
+    "aliases": "宝马3系 E9x 硬顶敞篷 敞篷车 折叠硬顶 S65B40 4.0 L 自吸 V8 M DCT 双离合 DKG Drivelogic"
+  },
+  "en": {
+    "name": "BMW M3 Convertible (E93, 2008)",
+    "tag": "BMW M3 Convertible (E93, 2008)",
+    "aliases": "BMWM3 3 Series E9x cabriolet cabrio hardtop retractable S65B40 NA V8 M Power M-Differential 7DCT"
+  },
+  "spec": {
+    "name": "宝马 M3 敞篷（E93，2008）",
+    "tag": "宝马 M3 敞篷（E93，2008）",
+    "cyl": 8,
+    "drive": "rwd",
+    "caliperColor": 4278353,
+    "rideLift": 0,
+    "wheelbase": 2.761,
+    "bodyLength": 4.615,
+    "mass": 1905,
+    "cgHeight": 0.492,
+    "tw": 1.5395,
+    "axleTracks": [1.54, 1.539],
+    "wdF": 0.482,
+    "rollF": 0.545,
+    "bal": 0.04,
+    "maxSteer": 0.56,
+    "brakeForce": 32000,
+    "driveEfficiency": 0.915,
+    "launchInFirstOnly": true,
+    "maxRpm": 8400,
+    "redline": 8300,
+    "shiftUp": 8280,
+    "shiftDn": 3790,
+    "idleRpm": 850,
+    "launchRpm": 4070,
+    "pedalRate": 15,
+    "shiftTime": 0.075,
+    "gears": [4.78, 2.933, 2.153, 1.678, 1.39, 1.203, 1],
+    "final": 3.154,
+    "reverseRatio": 14.047916,
+    "diff": {"rear": {"preload": 40, "lock": 0.36, "coast": 0.15}},
+    "torqueCurve": [
+      [850, 172],
+      [1200, 261],
+      [1800, 315],
+      [2500, 352],
+      [3200, 382],
+      [3900, 400],
+      [4800, 392],
+      [5500, 381],
+      [6200, 388],
+      [7000, 384],
+      [7750, 370],
+      [8300, 355.51],
+      [8400, 349]
+    ],
+    "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
+    "aeroDownforce": 5.5e-05,
+    "aeroDrag": 0.000388,
+    "suspK": 70800,
+    "suspD": 5340,
+    "travel": 0.116
+  },
+  "paint": {
+    "source": "https://www.auto-brochures.com/makes/BMW/3%20Series/BMW_US%20M3_2009.pdf#page=24",
+    "options": [
+      {
+        "id": "melbourne-red",
+        "code": "A75",
+        "name": {"en": "Melbourne Red Metallic", "zh": "墨尔本红"},
+        "hex": "#ab252b",
+        "press": true
+      },
+      {
+        "id": "alpine-white",
+        "code": "300",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {"id": "jet-black", "code": "668", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "silverstone",
+        "code": "A29",
+        "name": {"en": "Silverstone II Metallic", "zh": "银石银"},
+        "hex": "#adbcc8",
+        "press": false
+      },
+      {
+        "id": "le-mans-blue",
+        "code": "381",
+        "name": {"en": "Le Mans Blue Metallic", "zh": "勒芒蓝"},
+        "hex": "#274783",
+        "press": false
+      },
+      {
+        "id": "space-grey",
+        "code": "A52",
+        "name": {"en": "Space Grey Metallic", "zh": "太空灰"},
+        "hex": "#778692",
+        "press": false
+      },
+      {
+        "id": "interlagos-blue",
+        "code": "A30",
+        "name": {"en": "Interlagos Blue Metallic", "zh": "英特拉格斯蓝"},
+        "hex": "#384491",
+        "press": false
+      },
+      {
+        "id": "jerez-black",
+        "code": "A73",
+        "name": {"en": "Jerez Black Metallic", "zh": "赫雷斯黑"},
+        "hex": "#212438",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 330,
+    "tach": 9,
+    "accent": "#fb5042",
+    "ink": "#fff5ea",
+    "needle": "#fb5042",
+    "flip": true,
+    "start": -123
+  },
+  "sound": {
+    "bus": 0.49,
+    "drive": 3.15,
+    "jitter": 0.64,
+    "banks": [[[0, 180, 450, 630], 1, 0], [[90, 270, 360, 540], 1, 0]],
+    "body": 196,
+    "bodyGain": [4.2, 2.15],
+    "resonance": 565,
+    "resonanceGain": 1.3,
+    "mechanical": 0.038,
+    "gas": 1.23,
+    "inertia": 0.285,
+    "muffleScale": 0.87,
+    "exhaust": {
+      "bank": 1.04,
+      "bankB": 1.065,
+      "collector": 1.08,
+      "refl": 0.45,
+      "damp": 0.51,
+      "muffler": [0.35, 0.23, 0.14],
+      "crossoverMix": 0.28,
+      "tailpipes": [1.13, 1.16],
+      "pipeMix": 0.81
+    }
+  },
+  "engineLab": {"litres": 3.999, "dimensions": [92, 75.2, 12, 0.31]},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 237, "y": 297, "depth": 2390.5, "rx": 40, "ry": 40, "style": "round"},
+      {"x": 335, "y": 297, "depth": 2390.5, "rx": 40, "ry": 40, "style": "round"},
+      {"x": -237, "y": 297, "depth": 2390.5, "rx": 40, "ry": 40, "style": "round"},
+      {"x": -335, "y": 297, "depth": 2390.5, "rx": 40, "ry": 40, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 110},
+  "notes": {
+    "spec": [
+      "S65B40，309 kW / 420 PS @ 8300 rpm，400 N·m @ 3900 rpm。",
+      "欧规整备 1905 kg，7DCT，倒挡 4.454，原厂 0–100 km/h 5.1 s。https://www.press.bmwgroup.com/global/article/attachment/T0012025EN/16683#page=19",
+      "额定点外的扭矩、换挡、传动效率、阻力、配重、悬架及滚动半径为模拟标定。",
+      "M 可变差速锁用预载和加减速锁止率近似。",
+      "折叠硬顶收在尾厢，按开篷估算额外风阻。"
+    ],
+    "sound": ["S65 点火顺序 1-5-4-8-7-2-6-3，按左右缸列分组。"]
+  }
+}

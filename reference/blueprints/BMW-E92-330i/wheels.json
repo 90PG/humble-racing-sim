@@ -1,0 +1,18 @@
+{
+  "id": "e92330i",
+  "front": {"widthMm": 225, "aspect": 45, "rimIn": 17, "rimWidthIn": 8},
+  "rear": {"widthMm": 225, "aspect": 45, "rimIn": 17, "rimWidthIn": 8},
+  "compound": 5,
+  "rollingRadiusM": 0.3107,
+  "replacements": ["225/45R17 255/40R17", "225/40R18 255/35R18", "235/40R18 265/35R18", "225/35R19 255/30R19"],
+  "notes": [
+    "轮胎、轮辋宽度及轮距按欧规技术表。https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_10_03.pdf",
+    "以同代原厂图片估算轮面截面和凹度，备选样式按当前轮组缩放。https://www.auto-brochures.com/makes/BMW/3%20Series/BMW_US%203SeriesCoupe_2011.pdf#page=25"
+  ],
+  "faces": {
+    "A": {"count": 5, "sections": [[0.266, 0.042, 0.065], [0.393, 0.093, 0.056], [0.771, 0.139, 0.073], [0.958, 0.185, 0.111]], "paired": true, "ridge": 0.37, "oemName": "338 · 17″", "hub": 0.316, "dish": 0.076, "lip": 0.061, "cap": 0.146, "pcd": 0.12, "lugs": 5},
+    "B": {"count": 5, "sections": [[0.262, 0, 0.144], [0.411, 0, 0.093], [0.742, 0, 0.088], [0.958, 0, 0.158]], "ridge": 0.386, "oemName": "339 · 17″", "hub": 0.311, "dish": 0.085, "lip": 0.072, "cap": 0.146, "pcd": 0.12},
+    "C": {"count": 5, "sections": [[0.264, 0.046, 0.047], [0.438, 0.064, 0.056], [0.67, 0.115, 0.047], [0.957, 0.191, 0.066]], "paired": true, "channel": true, "oemName": "340 · 17″", "hub": 0.305, "dish": 0.095, "lip": 0.084, "cap": 0.146, "pcd": 0.12},
+    "D": {"count": 5, "sections": [[0.268, 0, 0.11], [0.448, 0, 0.083], [0.698, 0, 0.068], [0.842, 0, 0.086], [0.957, 0, 0.156]], "ridge": 0.395, "oemName": "230 · 19″", "hub": 0.307, "dish": 0.096, "lip": 0.066, "cap": 0.146, "pcd": 0.12}
+  }
+}

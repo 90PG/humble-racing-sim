@@ -234,6 +234,14 @@ node build.js --offline
 
 本轮检查了 99 个新旧银行、132 款内燃车映射、1896 个有效 PCM 工况及 654 个涡轮工况数据，游戏离线构建和 162 项架构检查通过。
 
+### BMW E9x 直六和 V8
+
+[BMW E9x](../../reference/blueprints/BMW-E92-335i/docs/E9x.md) 的 13 款新增车型引入 3 套独立声源，合计 63 组录制工况。当前全车库有 103 套发动机、146 款内燃车映射和 2007 组工况，游戏与车库共用 24 kHz 版本。
+
+- 325i 和 330i 使用 [N53B30U0](profiles/engines-detail/N53B30U0.json) 和 [N53B30O0](profiles/engines-detail/N53B30O0.json)。325i 的进气道固定，使用 6 个转速点。330i 有两只 DISA 阀，增加 4200 和 5500 rpm 两个点，形成 8 个转速点。根据 [BMW N53 培训资料](https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=34)和 [Bimmerprofs 的加速观察](https://bimmerprofs.com/disa/)，离线生成时将 3900、5200 rpm 作为估算分界，按低、中、高转分别取约 426、370、303 mm 的等效进气长度。游戏在相邻采样行之间混合，不模拟真实阀门的负荷条件和回差。
+- 三款 M3 使用 [S65B40](profiles/engines-detail/S65B40.json)，按十字曲轴 V8 的 1–5–4–8–7–2–6–3 顺序设置两列气缸的点火间隔。每侧为四合一，7 个转速点覆盖到功率峰值 8300 rpm。管径、共振腔容积和消声器响应为估算。参考 [BMW M3 培训资料](https://billswebspace.com/E92M3AftersalesTraining.pdf#page=48)。
+- 335i 与 E90 335i 共用 N54B30 声源，335d 与 E60 535d 共用 M57D30TU2-TOP 双级增压柴油声源。
+
 ## 尚缺资料与后续校准清单
 
 本章节对应当前 v4 精细物理校准版（99 套发动机、132 款内燃车型），作为下一轮校准的工作清单。逐台发动机的已知资料、适用车型、公布规格、使用中的等效尺寸及工程推算分别记录在 [detail-catalog.json](generated/detail-catalog.json) 的 `evidence.detailedCalibration` 中。当前 36 个重点资料链接中有 29 个是上一轮清单未收录的资料。

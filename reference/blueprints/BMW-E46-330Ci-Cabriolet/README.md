@@ -8,11 +8,11 @@
 
 车身 4488 × 1757 × 1320 mm，轴距 2725 mm，前后轮距 1471 / 1483 mm。按轮心和两端轮廓估算前后悬为 768 / 995 mm。游戏车重 1600 kg，按欧规质量扣除 75 kg。前后轮胎分别为 225/45 R17 和 245/40 R17，轮圈为 7.5J / 8.5J 的 68M。悬挂、轴荷分配、声浪和仪表为游戏近似。
 
-游戏装配共 **602 个车身三角面**，含玻璃、灯具、镜壳、内衬和可见座椅，不含车轮和驾驶员。车身坐标按 X 横向、Y 向上、Z 向前计，原点在两轴中点正下方的地面。
+游戏装配共 **612 个车身三角面**，含玻璃、灯具、镜壳、内衬和可见座椅，不含车轮和驾驶员。车身坐标按 X 横向、Y 向上、Z 向前计，原点在两轴中点正下方的地面。
 
 ## 敞篷座舱
 
-两款敞篷共用开篷座舱。原厂合篷高度 1372 mm，游戏只做开篷状态，风挡框最高处估为 1320 mm。车门玻璃降下，软顶收至后盖下方。四个座位按前后两排分开布置，驾驶员位于右前。前后视线稿用于定位风挡和头枕，侧视图的合篷轮廓不参与开篷高度标定。
+默认开篷，风挡框高 1320 mm。电动软篷和选装可拆硬顶均高 1372 mm。车顶和收纳盖在游戏中联动。
 
 参考 [Merc_TV 的 E46/2C](https://sketchfab.com/3d-models/bmw-3-series-cabriolet-mk2-e462c-2004-2006-a3a297798c784c289b4c4a6b7a32e8e2)（原作者 szymonpasterczyk734，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）的公开修改版测量风挡和腰线。按普通双门车轴距归一后，风挡玻璃上沿约 1290 mm，模型取 1287 mm。参考网格的附加侧窗和顶篷未移植。
 
@@ -34,3 +34,7 @@
 - [实车图 1](photos/BMW_E46_Cabriolet_rear_20080723.jpg) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BMW_E46_Cabriolet_rear_20080723.jpg)
 - [实车图 2](photos/BM_S015_F002_M004_1_L.jpg) · [CarSensor](https://ccsrpcma.carsensor.net/CSphoto/cat/BM/S015/BM_S015_F002_M004_1_L.jpg)
 - [实车图 3](photos/BM_S015_F002_M004_2_L.jpg) · [CarSensor](https://ccsrpcma.carsensor.net/CSphoto/cat/BM/S015/BM_S015_F002_M004_2_L.jpg)
+
+合篷 874 面，开合中最多 1222 面，包含连杆、盖板内衬与收纳槽。可拆硬顶装车 898 面。
+
+[车身与车顶对照](../BMW-E92-335i/checks/model-inspect.html) · [实车、图纸与机构说明](../BMW-E92-335i/docs/roofs.md)

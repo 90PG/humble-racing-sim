@@ -31,6 +31,22 @@ config('M54B30',{referenceIntakeM:.33,camLiftMm:9.7});
 config('M54B25',{referenceIntakeM:.35});
 extra('M54B30 M54B25','https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST046%20E60%20Complete%20Vehicle.pdf#page=27',OEM,'M54 technical data (both variants)');
 record('S54B32','https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST041%20E46%20M%20Complete%20Vehicle.pdf#page=27',OEM,'E46 M3 S54','Double high-pressure VANOS; 12 mm intake and exhaust lift','Individual throttles, intake plenum','Two groups of three headers','Naturally aspirated',{intakeLiftMm:12,exhaustLiftMm:12},{camLiftMm:12});
+record('S65B40','https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST709%204th%20Generation%20M3%20Complete%20Vehicle.pdf',OEM,
+  'BMW ST709, S65B40 engine, crankshaft, M VANOS, air and exhaust systems',
+  'Double VANOS and bucket tappets, firing order 1-5-4-8-7-2-6-3',
+  'Eight individual throttles, shared plenum','Two four-into-one manifolds and a shared rear silencer, represented by coupled banks',
+  'Naturally aspirated',{intakeThrottles:8,intakePhaseRangeDeg:58,exhaustPhaseRangeDeg:48},
+  {intakePhaseRange:58,exhaustPhaseRange:48,camLiftMm:11.35});
+extra('S65B40','https://billswebspace.com/E92M3AftersalesTraining.pdf#page=54',MANUAL,'E92 M3 Aftersales Training, valve data and timing diagram 44');
+const n53='N53B30U0 N53B30O0';
+record(n53,'https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=34',MANUAL,
+  'BMW N53 training, camshaft timing and DISA variants',
+  'Double VANOS, direct petrol injection, fixed valve lift',
+  'U0 has a fixed runner. O0 has two DISA valves, modeled as three effective lengths at approximately 3900 and 5200 rpm.',
+  'Two groups of three cylinders','Naturally aspirated',
+  {intakePhaseRangeDeg:45,exhaustPhaseRangeDeg:45},{intakePhaseRange:45,exhaustPhaseRange:45});
+extra(n53,'https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_07_09.pdf',MANUAL,'E92 325i and 330i engine data, September 2007');
+extra(n53,'https://bimmerprofs.com/disa/','independent workshop','N53 DISA variants and observed acceleration transitions near 4000 and above 5000 rpm. Exact switching maps and path lengths are unknown.');
 record('N54B30','https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST501%20Engine%20Technology.pdf#page=152',OEM,'N54 engine technology','Double VANOS, direct injection, fixed lift','Common charge air cooler and diverter valves','Two separate three-cylinder manifolds','Two small parallel turbochargers, full-load overpressure up to 0.8 bar',{maxGaugeBoostBar:.8},{boostBar:.8,turboSize:'small'});
 record('N52B25','https://ia801005.us.archive.org/11/items/BMWTechnicalTrainingDocuments/ST502%20E90%20Complete%20Vehicle/04_E90%20Powertrain.pdf#page=5',FAMILY,'N52B30 family training; B25 dimensions not transferred','Valvetronic II variable intake lift and double VANOS','Three-stage DISA system on documented B30; B25 variant equipment may differ','Dual three-cylinder manifolds','Naturally aspirated');
 record('N43B20','https://www.bmwblog.com/2023/07/25/bmw-n43-four-cylinder-petrol/',SUPPLIER,'N43 family specialist description; OEM-specific lobe data unavailable','Double VANOS, fixed valve lift, stratified direct injection','Throttle with stratified charge operation','Lean-NOx aftertreatment; exact lengths unknown','Naturally aspirated');

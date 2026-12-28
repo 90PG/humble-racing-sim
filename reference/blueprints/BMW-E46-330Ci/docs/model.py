@@ -551,10 +551,20 @@ def arch(z,inner,span,apex,heights,offsets):
             else:
                 fan('paint',a0,a1,lip[i+1],lip[i])
         flare_faces.update(frozenset(f) for f in faces[start:])
-    fan('trim',a,lip[0],*([seam] if z<0 else []),lip[1],u)
-    fan('trim',b,lip[-1],*([seam] if z>0 else []),lip[-2],u)
-    fan('trim',u,*lip[1:-1])
-    face('trim',a,b,u)
+    if cabrio and z<0:
+        # Leave a level well under the tonneau, above the rear tyres.
+        crown = 713 if m3 else 698
+        u,v = (inner,crown,z+255),(inner,crown,z-345)
+        fan('trim',a,lip[0],seam,lip[1],u)
+        fan('trim',b,lip[-1],lip[-2],v)
+        fan('trim',u,lip[1],lip[2],lip[3],v)
+        fan('trim',v,lip[3],lip[4],lip[5])
+        fan('trim',a,u,v,b)
+    else:
+        fan('trim',a,lip[0],*([seam] if z<0 else []),lip[1],u)
+        fan('trim',b,lip[-1],*([seam] if z>0 else []),lip[-2],u)
+        fan('trim',u,*lip[1:-1])
+        face('trim',a,b,u)
     return root,[lip[0],a,b,lip[-1]],seam
 
 
@@ -662,7 +672,12 @@ if cabrio:
     paint(D,corner,back[2])
     # Padded lip behind the back seats and the raised tonneau.
     roll = [(0,1001,-1247),(493,998,-1236),b]
-    strip('paint',back,roll)
+    # A padded tonneau follows the rear head restraints. Its narrow rear
+    # return matches the paint and swings with the upholstered part.
+    cushion = [(0,1017,-1742),(408,1013,-1712),back[2]]
+    strip('seat',cushion,roll)
+    strip('paint',back[:2],cushion[:2])
+    paint(back[1],back[2],cushion[1])
     paint(b,D,back[2])
     footwell = [(0,290,500),(605,290,500),(605,290,-819),(0,290,-819)]
     fan('trim',footwell[0],*dash,footwell[1])
@@ -1110,6 +1125,15 @@ outline = [A,cowl[-1],wind[1],post[1],sill_line[1],D] if cabrio else [A,cowl[-1]
     +f'export const {identifier}Roofline='+profile(outline)+';\n'
     +f'export const {identifier}SideGlass='+profile(w)+';\n')
 print(code,'output',out)
+
+if cabrio:
+    # Same BMesh triangles used by the parked body and the animated cover.
+    edge=set(back+roll+cushion)
+    cover={k:[i for i,f in enumerate(triangles[k])
+              if all((abs(x),y,z) in edge for x,y,z in f)] for k in ('paint','seat')}
+    assert len(cover['seat'])==8 and len(cover['paint'])==6, cover
+    with (out/(identifier+'-mesh.mjs')).open('a') as js:
+        js.write('export const '+identifier+'Cover='+json.dumps(cover,separators=(',',':'))+';\n')
 
 if paint_normals:
     with (out/(identifier+'-mesh.mjs')).open('a') as js:

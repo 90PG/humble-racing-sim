@@ -1,0 +1,117 @@
+"""Join the Touring to the original E90 M Sport front at its open edge."""
+import json
+from e9x_refs import ROOT
+
+
+def front(body):
+    # The JSON contains the installed coordinates, including the 15 mm lift.
+    # Use complete faces so the two lamp carriers stay exactly as on the E90.
+    source = ROOT/'BMW-E90-335i/docs/e90-mesh.json'
+    parts = json.loads(source.read_text())
+    for key in ('paint','head','trim','grille','metal'):
+        for tri in parts[key]:
+            if min(z for x,y,z in tri)<=0 or (key=='trim' and min(y for x,y,z in tri)>800):
+                continue
+            insert = key in ('grille','metal')
+            if body.lci and insert and min(y for x,y,z in tri)>500:
+                continue
+            if body.lci and not insert:
+                # Lift the bonnet pressing and turn the outside lens tip up.
+                # Apply each change to both the carrier and the adjoining skin.
+                shifts = {493:(0,16,0), 545:(0,3,9), 626.36:(0,6,12),
+                          708:(0,6,13), 725.195:(0,4,10), 806:(0,6,7),
+                          826:(0,10,0), 610.622:(0,7,12)}
+                tri = [(x,y+dy,z+dz) for x,y,z in tri
+                       for _,dy,dz in [shifts.get(abs(x),(0,0,0))]]
+            body.face(key,*tri,sides=(1,),outward=(0,0,1) if insert else None)
+    if body.lci:
+        # 2009 NL book, p.2 and p.26. One continuous curved rim per kidney.
+        edge = [(13,701),(37,718),(208,724),(329,710),(346,681),
+                (305,593),(258,561),(55,553),(15,578)]
+        for key,sx,sy,offset in [('metal',1,1,4),('grille',.907,.835,8)]:
+            line = [(174+(x-174)*sx,635+(y-635)*sy) for x,y in edge]
+            body.face(key,*[(x,y,2085.772-.048*x-.312*(y-530)+offset)
+                            for x,y in line],outward=(0,0,1))
+    body.bottom = 169
+    body.brow = [(0,743,2019.316)]
+    body.split((-433,169,994),(433,169,994),(0,169,994))
+
+
+def join(body,r,floor):
+    # The last edge of the front tub, and the diagonal under the A pillar.
+    inner,lip,skirt = (433,169,994),(880.841,169,994),(868.492,236.114,994)
+    arch = [(879.516,476,996),(886.725,653,1180),(889.952,755.543,1473.462)]
+    a = (798.53,884.167,705)
+    seam = (876,773,705)
+    b = floor[0]
+    rib = (b[0]-10,270,b[2])
+    body.split(b,r[0],rib)
+    body.face('paint',lip,skirt,rib,b)
+    body.face('paint',skirt,*arch[:2],seam,r[0],rib)
+    body.face('paint',arch[1],arch[2],seam)
+    body.face('paint',arch[2],a,seam)
+    body.face('trim',(0,169,994),inner,lip,*floor[:3],(0,169,floor[2][2]))
+    return seam,a
+
+
+def hatch(body, bumper, floor, apron):
+    """Large planes across the hatch. The top of the bumper is a single
+    loading step that wraps around the bottom corners of the door.
+    """
+    late = body.lci
+    depth = 8 if late else 0
+    # Separate the faceted corner from the broad flat area underneath
+    # the registration recess, retaining a constant depth gradient there.
+    def gate(x,y):
+        return (x,y,-2299-depth+.085*x+.035*(y-598))
+    root = [gate(0,598),gate(429,598),gate(520,626),(590,728,-2228-depth)]
+    lip = [(0,581,-2336-depth),(428,581,-2302-depth),(530,604,-2287-depth),
+           (613,638,-2241-depth),(714,635,-2157),(791,615,-2038)]
+    body.face('paint',bumper[0],bumper[1],lip[1],lip[0])
+    body.strip('paint',bumper[1:5],lip[1:5])
+    body.face('paint',bumper[4],bumper[5],bumper[6],lip[5],lip[4])
+    body.strip('paint',lip[:4],root)
+    toe = (799,711,-2005) if late else (791,710,-1999)
+    outer = [(590,728,-2228-depth),(714,718,-2127),(775,715,-2044),toe]
+    body.face('paint',root[3],lip[3],lip[4],outer[1])
+    body.face('paint',outer[1],lip[4],lip[5],toe,outer[2])
+    # Project both edges of the uninterrupted red lens. The inner edge
+    # on the facelift is steeper and has a shoulder at the hatch joint.
+    if late:
+        start = (406,874,-2267)
+        inner = [(453,774,-2268),(482,740,-2259),(531,729,-2244)]
+        crown = [(632,905,-2207),(641,935,-2197),(676,938,-2160),
+                 (731,912,-2110),(789,765,-2009)]
+    else:
+        start = (415,871,-2257)
+        inner = [(428,845,-2260),(486,769,-2256),(554,733,-2243)]
+        crown = [(434,888,-2250),(549,926,-2222),(666,940,-2167),
+                 (719,919,-2112),(787,753,-1998)]
+    bead = [gate(0,675),gate(225,675),gate(306,718),gate(366,877),gate(0,877)]
+    inside = [(0,702,-2233-depth),(264,702,-2233-depth),
+              (295,854,-2233-depth),(0,854,-2233-depth)]
+    body.face('paint',root[0],root[1],bead[1],bead[0])
+    body.face('paint',bead[1],root[1],root[2],root[3],*reversed(inner),start,bead[3],bead[2])
+    body.face('paint',bead[0],bead[1],bead[2],inside[1],inside[0])
+    body.face('paint',bead[2],bead[3],inside[2],inside[1])
+    body.face('paint',bead[3],bead[4],inside[3],inside[2])
+    body.face('paint',*inside)
+    body.face('metal',(0,720,-2237-depth),(253,720,-2237-depth),
+              (253,843,-2237-depth),(0,843,-2237-depth),outward=(0,0,-1))
+    body.face('tail',start,*inner,outer[0],*reversed(crown[:3]))
+    body.face('tail',outer[0],outer[1],crown[3],crown[2])
+    body.face('tail',outer[1],outer[2],toe,crown[4],crown[3])
+    # The broad stamped panel continues up to the foot of the glass.
+    # Only the outer ramp, above the lens, changes plane.
+    shoulder = (789,837,-1967)
+    body.deck = [bead[4],bead[3],start,*crown[:4],shoulder]
+    body.face('paint',crown[3],crown[4],shoulder)
+    body.split(crown[3],crown[4],(764 if late else 753,852,-2053))
+    body.rear_side = [floor,apron,bumper[-1],lip[-1],toe,crown[4],shoulder]
+
+
+def under_glass(body,back):
+    edge = body.deck
+    body.face('paint',*edge[:3],back[1],back[0])
+    body.face('paint',*edge[2:5],back[2],back[1])
+    body.face('paint',*edge[4:],back[2])

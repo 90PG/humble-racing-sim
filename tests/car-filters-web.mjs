@@ -408,23 +408,40 @@ async function run(width, height, lang) {
     await result(home,['f458italia','f458speciale']);
     await input(home).fill('CF moto 450R');
     await result(home,['cf450sr']);
+    const e9x = {
+      e91:['e91325i','e91330i','e91335i'],
+      e92:['e92325i','e92330i','e92335i','e92335d','e92m3'],
+      e93:['e93325i','e93330i','e93335i','e93m3']
+    };
+    await input(home).fill('E9x');
+    await result(home,['e90','e90323','e90m3',...Object.values(e9x).flat()]);
+    await shot('e9x');
+    for(const [family,versions] of Object.entries(e9x)){
+      await open(home,family,versions);
+      await shot(family);
+      await page.keyboard.press('Escape');
+    }
+    await input(home).fill('E9x 330i LCI');
+    await result(home,['e91330i','e92330i','e93330i']);
+    await input(home).fill('S65');
+    await result(home,['e90m3','e92m3','e93m3']);
     await input(home).fill('宝马 335i');
-    await result(home,['e90']);
+    await result(home,['e90','e91335i','e92335i','e93335i']);
     await input(home).press('Escape');
     await result(home,all);
     await input(home).fill('E90');
     const other = lang === 'en' ? 'zh' : 'en';
     await click(page.locator('.home-lang [data-lang="' + other + '"]'));
-    await result(home,['e90','e90323']);
+    await result(home,['e90','e90323','e90m3']);
     await click(page.locator('.home-lang [data-lang="' + lang + '"]'));
     assert.equal(await page.locator('#home-garage').count(), 0);
     assert.equal(await home.locator('#home-car-title').innerText(), lang === 'zh' ? '车库' : 'Garage');
     await click(group(home,'street'));
     await result(home,['e90323']);
     await click(group(home,'race'));
-    await result(home,['e90']);
+    await result(home,['e90','e90m3']);
     await click(group(home,'all'));
-    await open(home,'e90',['e90323','e90']);
+    await open(home,'e90',['e90323','e90','e90m3']);
     await shot('e90');
     await click(custom('e90'));
     assert.ok(await garage.isVisible());
@@ -439,7 +456,7 @@ async function run(width, height, lang) {
     await click(page.locator('#car-back'));
     assert.ok(await garage.isHidden());
     assert.equal(await page.evaluate(() => settings.car), initial[0]);
-    await result(home, ['e90','e90323']);
+    await result(home, ['e90','e90323','e90m3']);
     assert.equal(await focusId(),'e90');
     await click(custom('e90323'));
     assert.equal(await page.evaluate(() => carDetailType), 'e90323');

@@ -136,6 +136,50 @@ test('E60 groups the 535d and M5 without conflating M5 with M54 and M57 engine c
   assert.deepEqual(e60m5.gears,[3.985,2.652,1.806,1.392,1.159,1,.833]);
 });
 
+test('E9x groups the four bodies, preserves E90 selection and finds the three S65 cars', async () => {
+  const {game,browse}=await garage();
+  const {CAR_SPECS}=game.simulation;
+  const variants=[
+    ['e90323','e90','e90m3'],
+    ['e91325i','e91330i','e91335i'],
+    ['e92325i','e92330i','e92335i','e92335d','e92m3'],
+    ['e93325i','e93330i','e93335i','e93m3']
+  ];
+  for(const lang of ['zh','en']){
+    setLang(lang);
+    const rows=browse({query:'E9x'}).results,cards=carModelCards(rows);
+    assert.deepEqual(cards.map(card=>card.id),['e90','e91335i','e92m3','e93335i']);
+    assert.deepEqual(cards.map(card=>card.versions.map(row=>row.id)),variants);
+    for(const [i,group] of variants.entries()){
+      for(const id of group)assert.equal(carModelCards(rows,id)[i].id,id);
+    }
+    for(const query of ['BMW M3 E9x','宝马M3 E9x','S65']){
+      assert.deepEqual(ids(browse({query})),['e90m3','e92m3','e93m3'],query);
+    }
+    assert.deepEqual(ids(browse({query:'E91 Touring'})),variants[1]);
+    assert.deepEqual(ids(browse({query:'E91 M3'})),[]);
+    for(const query of ['E9x 330i LCI','E9x 330i 后期']){
+      assert.deepEqual(ids(browse({query})),['e91330i','e92330i','e93330i']);
+    }
+    assert.deepEqual(ids(browse({query:'E92 diesel',engine:'turbo'})),['e92335d']);
+    assert.deepEqual(ids(browse({query:'E93 双离合'})),['e93m3']);
+    assert.deepEqual(ids(browse({query:'N53'})),variants.flat().filter(id=>/3(25|30)i$/.test(id)));
+    assert.deepEqual(ids(browse({query:'E92M3'})),['e92m3']);
+  }
+  const {e90m3,e92m3,e93m3}=CAR_SPECS;
+  for(const sp of [e90m3,e92m3,e93m3]){
+    assert.deepEqual([sp.cyl,sp.maxRpm,sp.wheelbase],[8,8400,2.761]);
+    assert.ok(sp.diff.rear.lock>0&&!sp.diff.front);
+  }
+  assert.deepEqual(e90m3.gears,[4.78,2.933,2.153,1.678,1.39,1.203,1]);
+  assert.deepEqual(e93m3.gears,e90m3.gears);
+  assert.deepEqual(e92m3.gears,[4.055,2.369,1.582,1.192,1,.872]);
+  assert.deepEqual([e90m3.final,e92m3.final,e93m3.final],[3.154,3.846,3.154]);
+  for(const field of ['setup','upgrades']){
+    assert.equal(new Set(variants.flat().map(id=>game.settings[field][id])).size,15,field);
+  }
+});
+
 test('JDM GT-R road cars have their showroom output and transmissions', async () => {
   const {game,peaks} = await garage();
   const {CAR_SPECS,engineTorque,totalGearRatio} = game.simulation;
@@ -166,7 +210,7 @@ test('search matches localized names, prototype codes and aliases independent of
   for (const lang of ['zh', 'en']) {
     setLang(lang);
     for (const [query, id] of [
-      ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
+      ['宝马 E90 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
       ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 RHT','nc1rht'], ['NC2 RHT','nc2rht'], ['NC3 RHT','nc3rht'], ['ND1 1.5','nd115'], ['ND1 2.0 NZ','nd120'], ['ND2 1.5','nd215'], ['ND2 2.0L NZ','nd220'], ['ND3 1.5','nd315'], ['ND 12R','nd12r'], ['MSR 12R','nd12r'], ['ND5RE','nd315'],
       ['X7 30d G07','x7g07'], ['B57','x7g07'],
       ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['R56 Cooper S','r56'], ['F56 Cooper S','f56'], ['E46 330cd','e46330cd'],
@@ -195,11 +239,14 @@ test('search matches localized names, prototype codes and aliases independent of
       ['FL5', 'fl5'], ['6BA-FL5', 'fl5'], ['K20C', 'fl5'], ['FL5 Type R', 'fl5'],
       ['Majesta 186','majesta04'], ['UZS186','majesta04'], ['Crown Athlete','grs184'], ['GRS184','grs184'], ['184皇冠','grs184'],
       ['CRV','crv'], ['CR-V','crv'], ['本田CRV','crv'], ['思威','crv'], ['RM4','crv'],
-      ['BMW335i','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
+      ['BMW335i M Sport','e90'], ['纯电','taycan'], ['ev','taycan'], ['F45','f45tourer']
     ]) assert.deepEqual(ids(browse({query})), [id], query);
     assert.deepEqual(ids(browse({query:'gtR'})), ['r32','sport95','r34','r35']);
     assert.deepEqual(ids(browse({query:'Skyline'})), ['r32','sport95','r34']);
     assert.deepEqual(ids(browse({query:'皇冠'})), ['grs184','majesta04']);
+    for(const query of ['宝马 335i','BMW335i']){
+      assert.deepEqual(ids(browse({query})),['e90','e91335i','e92335i','e93335i']);
+    }
     for (const query of ['Mazda RX8','SE3P','13B-MSP','双转子','RENESIS'])
       assert.deepEqual(ids(browse({query})),rx8Ids,query);
     assert.deepEqual(ids(browse({query:'RX-8 Type S'})),['rx8','rx8s08']);
@@ -208,9 +255,9 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'RX-8 2012'})),['rx8spirit','rx8spiritat']);
     assert.deepEqual(ids(browse({query:'RX-8 S1'})),rx8Ids.slice(0,7));
     assert.deepEqual(ids(browse({query:'RX-8 后期'})),rx8Ids.slice(7));
-    assert.deepEqual(ids(browse({query:'ＢＭＷ   Ｅ９０'})), ['e90','e90323']);
+    assert.deepEqual(ids(browse({query:'ＢＭＷ   Ｅ９０'})), ['e90','e90323','e90m3']);
     for(const query of ['I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e46325i','e46330i','e90323'],query);
-    assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
+    assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323','e90m3']);
     for (const query of ['Mk7','Volkswagen Golf','高尔夫']) assert.deepEqual(ids(browse({query})), ['golf7tsi','gti7','golf7r']);
     assert.deepEqual(ids(browse({make:'volkswagen', drive:'awd'})), ['golf7r']);
     assert.deepEqual(ids(browse({query:'WRX 6MT'})), ['wrxsti','wrx']);
@@ -389,6 +436,19 @@ test('production road cars deliver their rated output at the crank and retain th
     ['fit14',1070,'fwd',6,132,6600,155,4600],
     ['fit20',1090,'fwd',1,118,6600,142,4300],
     ['e90323',1510,'rwd',6,177,5800,230,3500],
+    ['e90m3',1700,'rwd',7,420,8300,400,3900],
+    ['e91325i',1565,'rwd',6,218,6100,270,2400],
+    ['e91330i',1605,'rwd',6,272,6700,320,2750],
+    ['e91335i',1705,'rwd',6,306,5800,400,1300],
+    ['e92325i',1525,'rwd',6,218,6100,270,2400],
+    ['e92330i',1540,'rwd',6,272,6700,320,2750],
+    ['e92335i',1600,'rwd',6,306,5800,400,1300],
+    ['e92335d',1645,'rwd',6,286,4400,580,1750],
+    ['e92m3',1655,'rwd',6,420,8300,400,3900],
+    ['e93325i',1760,'rwd',6,218,6100,270,2400],
+    ['e93330i',1780,'rwd',6,272,6700,320,2750],
+    ['e93335i',1825,'rwd',6,306,5800,400,1300],
+    ['e93m3',1905,'rwd',7,420,8300,400,3900],
     ['x7g07',2370,'awd',8,265,4000,620,2000],
     ['e60535d',1660,'rwd',6,286,4400,580,1750],
     ['cl7',1390,'fwd',6,220,8000,206,6000],
@@ -806,15 +866,17 @@ test('family covers survive switching cars, sorting and temporary filters', asyn
 test('a trim filter runs before grouping and the selected trim does not change the section or sort order', async () => {
   const {browse,game} = await garage();
   const cards = (params,current) => carModelCards(browse(params).results,current,params.sort);
-  for (const current of ['e90','e90323']) {
+  for (const current of ['e90','e90323','e90m3']) {
     assert.equal(cards({query:'E90'},current)[0].id,current);
     assert.equal(cards({query:'E90'},current)[0].group,'race');
-    for (const [group,id] of [['race','e90'],['street','e90323']]) {
-      const [only] = cards({query:'E90',group},current);
-      assert.equal(only.id,id);
-      assert.equal(only.group,group);
-      assert.equal(only.versions,undefined);
-    }
+    const [race] = cards({query:'E90',group:'race'},current);
+    assert.equal(race.id,current==='e90323'?'e90':current);
+    assert.equal(race.group,'race');
+    assert.deepEqual(race.versions.map(v=>v.id),['e90','e90m3']);
+    const [only] = cards({query:'E90',group:'street'},current);
+    assert.equal(only.id,'e90323');
+    assert.equal(only.group,'street');
+    assert.equal(only.versions,undefined);
   }
   const [filtered] = cards({query:'ND 1.5'},'nd');
   assert.deepEqual(filtered.versions.map(v=>v.id),['nd115','nd215','nd315']);

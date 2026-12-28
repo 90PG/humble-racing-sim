@@ -9,6 +9,22 @@ import {resolveSettings,settingsForSave} from '../src/js/application/settings.mj
 
 const close=(a,b,label,tolerance=1e-9)=>assert.ok(Math.abs(a-b)<tolerance,label+' '+a+' vs '+b);
 
+test('E9x M3 keeps staggered rim widths with both 18- and 19-inch tyres',()=>{
+  const {CAR_SPECS,wheelSets,rimChoices}=new GameContext().simulation;
+  for(const id of ['e90m3','e92m3','e93m3']){
+    const sets=wheelSets(CAR_SPECS[id]);
+    for(const [step,profile] of [[0,40],[1,35]]){
+      const fit=sets.find(s=>s.rimStep===step&&s.wF===0&&s.wR===0);
+      assert.ok(fit,id+' rim step '+step);
+      for(const [i,w] of fit.axles.entries()){
+        const width=i?9.5:8.5;
+        assert.deepEqual([w.mm,w.aspect,w.inches,w.j],[i?265:245,profile,18+step,width],id);
+        assert.ok(rimChoices(w).includes(width),id+' '+w.size+' '+width+'J');
+      }
+    }
+  }
+});
+
 test('all tyre packages and half-inch rims are physically bounded and reversible',()=>{
   const game=new GameContext();
   const {CAR_SPECS,SPEC_BASE,wheelSets,rimChoices,applySpec,setupSig,tyreWidthMm}=game.simulation;

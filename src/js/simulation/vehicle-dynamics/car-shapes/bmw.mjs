@@ -1,4 +1,4 @@
-// BMW E60/E46/E82/E87/E90/G80/X6 与 F45 Active Tourer（e46Coupe/e90Sport 族内生成器）。
+// BMW E60/E46/E82/E87/E9x/G80/X6 与 F45 Active Tourer（e46Coupe/e90Sport 族内生成器）。
 // 自 body-shapes.mjs 按车族拆分；条目为纯数据对象，聚合层 CAR_SHAPES spread 合并。
 import {x7g07Mesh,x7g07Roofline,x7g07SideGlass} from '../x7g07-mesh.mjs';
 import {e60535dShape,e60m5Shape} from '../e60-mesh.mjs';
@@ -6,6 +6,18 @@ import {e82Mesh,e82Roofline,e82SideGlass} from '../e82-mesh.mjs';
 import {e87Mesh,e87Roofline,e87SideGlass} from '../e87-mesh.mjs';
 import {e90Mesh} from '../e90-mesh.mjs';
 import {e90323Mesh} from '../e90-323i-mesh.mjs';
+import {e90m3Shape} from '../e90m3-mesh.mjs';
+import {e91325iShape} from '../e91325i-mesh.mjs';
+import {e91330iShape} from '../e91330i-mesh.mjs';
+import {e91335iShape} from '../e91335i-mesh.mjs';
+import {e92325iShape} from '../e92325i-mesh.mjs';
+import {e92330iShape} from '../e92330i-mesh.mjs';
+import {e92335iShape} from '../e92335i-mesh.mjs';
+import {e92m3Shape} from '../e92m3-mesh.mjs';
+import {e93325iShape} from '../e93325i-mesh.mjs';
+import {e93330iShape} from '../e93330i-mesh.mjs';
+import {e93335iShape} from '../e93335i-mesh.mjs';
+import {e93m3Shape} from '../e93m3-mesh.mjs';
 import {g80Mesh} from '../g80-mesh.mjs';
 import {f45Mesh} from '../f45-mesh.mjs';
 import {e46330ciMesh,e46330ciPaintNormals,e46330ciRoofline,e46330ciSideGlass} from '../e46330ci-mesh.mjs';
@@ -17,8 +29,8 @@ import {e46330itMesh,e46330itRoofline,e46330itSideGlass} from '../e46330it-mesh.
 import {e46325tiMesh,e46325tiPaintNormals,e46325tiRoofline,e46325tiSideGlass} from '../e46325ti-mesh.mjs';
 import {e46325tilciMesh,e46325tilciRoofline,e46325tilciSideGlass} from '../e46325tilci-mesh.mjs';
 import {e46m3Mesh,e46m3PaintNormals,e46m3Roofline,e46m3SideGlass} from '../e46m3-mesh.mjs';
-import {e46m3cabMesh,e46m3cabPaintNormals} from '../e46m3cab-mesh.mjs';
-import {e46330cicabMesh} from '../e46330cicab-mesh.mjs';
+import {e46m3cabMesh,e46m3cabPaintNormals,e46m3cabCover} from '../e46m3cab-mesh.mjs';
+import {e46330cicabMesh,e46330cicabCover} from '../e46330cicab-mesh.mjs';
 
 function e46Coupe(facelift){
   return {
@@ -50,7 +62,9 @@ function e46Sport(mesh,open,m3){
     windscreen:open?[.958,.709,.928,top,.606,.097]:[.958,.709,.928,top],
     cabin:open?[[.888,.686,-1.185,.535,.686,.953],[top,.606,-1.065,.097,.606,.953]]:
       [[.848,.798,-1.66,.779,.762,.937],[top,.572,-1.135,.114,.593,1.292]],
-    ...(open?{cockpit:[-1.185,.535,.686],seat:-.102}:
+    ...(open?{cockpit:[-1.185,.535,.686],seat:-.102,
+      bmwRoof:'E46',fabricTop:{series:'E46'},roofColor:0x272a30,trafficGlassAlpha:true,
+      rearModule:m3?e46m3cabCover:e46330cicabCover}:
       {roofline:e46m3Roofline,sideGlass:e46m3SideGlass})
   };
 }
@@ -91,6 +105,12 @@ function e90Sport(mesh){
   };
 }
 
+// The 330i uses the facelift body. Only the E92 335i and 335d share a shell.
+// M3 bodies have different wheel openings, overhangs, intakes and four outlets.
+const e9x={archLiners:true,paintRoughness:.42,headIntensity:.52,rimColor:0xc3c8cb};
+const e9xM3={...e9x,rimColor:0x858a92};
+const e93={...e9x,bmwRoof:'E93',roofMatchesPaint:true,trafficGlassAlpha:true,seatColor:0xc9ab83};
+
 const e60={portraitGroup:['e60535d','e60m5'],headIntensity:.46};
 export default {
   e60535d:{...e60,...e60535dShape,rimColor:0xc5cdd4,paintRoughness:.5},
@@ -130,6 +150,19 @@ export default {
   // https://www.honda.co.jp/factbook/auto/ACCORD/200210/ACCORD2002.pdf#page=35
   e90:e90Sport(e90Mesh),
   e90323:e90Sport(e90323Mesh),
+  e90m3:{...e9xM3,...e90m3Shape},
+  e91325i:{...e9x,...e91325iShape},
+  e91330i:{...e9x,...e91330iShape},
+  e91335i:{...e9x,...e91335iShape},
+  e92325i:{...e9x,...e92325iShape},
+  e92330i:{...e9x,...e92330iShape},
+  e92335i:{...e9x,...e92335iShape},
+  e92335d:{...e9x,...e92335iShape},
+  e92m3:{...e9xM3,...e92m3Shape,roofColor:0x252934},
+  e93325i:{...e93,...e93325iShape},
+  e93330i:{...e93,...e93330iShape},
+  e93335i:{...e93,...e93335iShape},
+  e93m3:{...e93,...e9xM3,...e93m3Shape},
   // 原型参考：BMW M3 Competition（G80）
   m3g80:{
     // G80 四门，2020 年尺寸图及 Blender 源文件见 reference/blueprints/BMW-G80-M3。

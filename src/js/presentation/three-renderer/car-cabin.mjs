@@ -11,6 +11,8 @@ import {earlyDetachableTop} from './early-detachable-top.mjs';
 import {earlySoftTop} from './early-soft-top.mjs';
 import {ncDetachableTop} from './nc-detachable-top.mjs';
 import {s2000SoftTop,s2000DetachableTop} from './s2000-top.mjs';
+import {e46Top,e46DetachableTop} from './e46-top.mjs';
+import {e93Top} from './e93-top.mjs';
 import {ncSoftTop} from './nc-soft-top.mjs';
 import {carCowl} from "./car-profiles.mjs";
 
@@ -323,11 +325,11 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint,roof=paint){
   cabin.userData.hideInHoodView=true;
   parent.add(cabin);
   if(shape.mesh?.seat){
-    // AP1、ND 和 E46 敞篷的座椅与风挡随车身导出。
+    // AP1、ND、E46 和 E93 敞篷的座椅与风挡随车身导出。
     const {mesh}=shape;
     carFacets(cabin,carMeshPart(mesh,'frame'),trim);
     const upholstery=trim.clone();
-    upholstery.color.setHex(0x333942);
+    upholstery.color.setHex(shape.seatColor??0x333942);
     upholstery.side=T.DoubleSide;
     const seats=carFacets(cabin,carMeshPart(mesh,'seat'),upholstery);
     if(shape.ndSlots)seats.name='Roadster seats';
@@ -345,7 +347,13 @@ export function buildConvertibleCabin(parent,shape,trim,glass,paint,roof=paint){
     pane.name='Roadster curved windscreen';
     pane.castShadow=false;
     carSurfaceNormals(pane.geometry,0,mesh.glass,mesh.glassNormals);
-    if(shape.ndTop==='rf'){
+    if(shape.bmwRoof==='E93'){
+      parent.softTop=e93Top(parent,cabin,shape,glass,roof);
+    }else if(shape.bmwRoof==='E46'){
+      parent.hardtopPaint=paint.clone();
+      installDetachableTop(parent,cabin,e46Top(parent,cabin,shape,glass,roof),
+        ()=>e46DetachableTop(glass,parent.hardtopPaint));
+    }else if(shape.ndTop==='rf'){
       parent.softTop=ndRFTop(cabin,glass,paint,roof);
       parent.stopLamp=parent.softTop.stop;
     }else if(shape.ndTop==='canvas'){

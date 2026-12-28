@@ -8,9 +8,9 @@ const catalog=JSON.parse(fs.readFileSync(path.join(generated,'engine-catalog.jso
 const output={version:3,engines:{},vehicles:catalog.vehicles};
 fs.mkdirSync(dest,{recursive:true});
 const sets=names=>new Set(names.split(' '));
-const phased=sets('M54B30 M54B25 S54B32 S85B50 N54B30 N52B25 N43B20 S58B30 S68B44 N18B16 B48-CooperS B48-JCW B38A15 BP-VE LF-VE-NC1 LF-VE-NC2 P5-VP PE-VP-ND1 PE-VP-ND2 PE-VP-Spirit PE-VP-12R EA211-1.4 EA888-GTI EA888-R EA888-Rally EcoBoost-2.3 EcoBoost-3.0 1GR-FE F136FB F136FL EJ207 FA20DIT FA20 FA24 M97-2.7 M97-3.4 1NZ-FXE-Aqua 1NZ-FXE-Prius 2ZR-FXE 2ZR-FE M15A M16A M16A-ZC32S K14C L15B L15Z 2AR-FE 1JZ-GTE-VVTi VR38DETT 2GR-FSE 3UZ-FE G16E-GTS');
+const phased=sets('M54B30 M54B25 S54B32 S65B40 S85B50 N53B30U0 N53B30O0 N54B30 N52B25 N43B20 S58B30 S68B44 N18B16 B48-CooperS B48-JCW B38A15 BP-VE LF-VE-NC1 LF-VE-NC2 P5-VP PE-VP-ND1 PE-VP-ND2 PE-VP-Spirit PE-VP-12R EA211-1.4 EA888-GTI EA888-R EA888-Rally EcoBoost-2.3 EcoBoost-3.0 1GR-FE F136FB F136FL EJ207 FA20DIT FA20 FA24 M97-2.7 M97-3.4 1NZ-FXE-Aqua 1NZ-FXE-Prius 2ZR-FXE 2ZR-FE M15A M16A M16A-ZC32S K14C L15B L15Z 2AR-FE 1JZ-GTE-VVTi VR38DETT 2GR-FSE 3UZ-FE G16E-GTS');
 const highCamPhased=sets('K20A-EuroR K20A-DC5R K20A2-AUNZ K20Z1-AUNZ K20A-EP3 K20A-FD2 K24A K20C1');
-const direct=sets('K14C N54B30 N43B20 S58B30 S68B44 N18B16 B48-CooperS B48-JCW B38A15 P5-VP PE-VP-ND1 PE-VP-ND2 PE-VP-Spirit PE-VP-12R EA211-1.4 EA888-GTI EA888-R EA888-Rally EcoBoost-2.3 EcoBoost-3.0 F136FB F136FL FA20DIT FA20 FA24 G16E-GTS K20C1 L15B 2GR-FSE');
+const direct=sets('K14C N53B30U0 N53B30O0 N54B30 N43B20 S58B30 S68B44 N18B16 B48-CooperS B48-JCW B38A15 P5-VP PE-VP-ND1 PE-VP-ND2 PE-VP-Spirit PE-VP-12R EA211-1.4 EA888-GTI EA888-R EA888-Rally EcoBoost-2.3 EcoBoost-3.0 F136FB F136FL FA20DIT FA20 FA24 G16E-GTS K20C1 L15B 2GR-FSE');
 const parallel=sets('N54B30 S58B30 S68B44 RB26DETT-R32 RB26DETT-R33 RB26DETT-R34 VR38DETT EcoBoost-3.0');
 const sequential=sets('M57D30TU2-TOP 2JZ-GTE EA898-4.0TDI OM651');
 const vgt=sets('B57D30 M57D30TU 1GD-FTV 6R30T5 OM470 Cummins-B4.5 4JZ1-TCS');
@@ -19,7 +19,7 @@ const integrated=sets('K14C EA211-1.4 EA888-GTI EA888-R EA888-Rally EcoBoost-2.3
 const header421=sets('B16B B18C-R96 B18C-R98 B16A F20C K20A-EuroR K20A-DC5R K20A2-AUNZ K20Z1-AUNZ K20A-EP3 K20A-FD2 BP-ZE-NA BP-ZE-NB BP-VE LF-VE-NC1 LF-VE-NC2 P5-VP PE-VP-ND1 PE-VP-ND2 PE-VP-Spirit PE-VP-12R');
 const atkinson=sets('1NZ-FXE-Aqua 1NZ-FXE-Prius 2ZR-FXE');
 const sohc=sets('W11B16 JC92 M113K L15A-GD L15A-GE L15Z');
-const sportCam=sets('S54B32 S85B50 F136FB F136FL LS7 Viper-8.4 PE-VP-12R CP4-R1 MC22 GSXR-750 ZXMOTO-820');
+const sportCam=sets('S54B32 S65B40 S85B50 F136FB F136FL LS7 Viper-8.4 PE-VP-12R CP4-R1 MC22 GSXR-750 ZXMOTO-820');
 const sourceLinks={
   bmw:'https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST501%20Engine%20Technology.pdf',
   m57:'https://www.press.bmwgroup.com/china/article/attachment/T0018854ZH_CN/36978',
@@ -47,6 +47,7 @@ const sourceLinks={
 
 };
 const orderByEngine={
+  S65B40:[1,5,4,8,7,2,6,3],
   S85B50:[1,6,5,10,2,7,3,8,4,9],
   'Viper-8.4':[1,10,9,4,3,6,5,8,7,2],
   LS7:[1,8,7,2,6,5,4,3],
@@ -138,7 +139,7 @@ for(const [id,item] of Object.entries(catalog.engines)){
       groups[c-1]=odd?(c%2===0?1:0):(c>n/2?1:0);
     }
     p.routing=dual?(p.layout==='inline'?'grouped_inline':'dual'):'single';
-    if(['LS7','S85B50','M113K','3UZ-FE'].includes(id))p.routing='x';
+    if(['LS7','S65B40','S85B50','M113K','3UZ-FE'].includes(id))p.routing='x';
     p.referenceFiringOrder=order;p.referenceFiringDegrees=degrees;p.referenceExhaustGroups=groups;
     const exhaust=sound.exhaust;
     const header=el.paths?.[0]?.primary??(integrated.has(id)?.12:p.aspiration==='turbo'?.22:header421.has(id)?.42:clamp(exhaust.bank*.37,.16,.95));
@@ -223,6 +224,8 @@ for(const [id,item] of Object.entries(catalog.engines)){
   evidence.oemResearch={...r,applied,limitations:'Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.',twinScroll:!!twinScroll};
   fs.writeFileSync(path.join(dest,id+'.json'),JSON.stringify(p,null,2)+'\n');
   const extra=id==='M57D30TU2-TOP'?[1350,1500,1800,2850,3050,3250]:id==='M54B30'||id==='M54B25'?[3900,4200]:id==='CP4-R1'?[9850,10150]:id==='R26B'?[5500,6000,6500]:rotary?[5350,5650]:p.referenceCamSwitchRpm?[p.referenceCamSwitchRpm-150,p.referenceCamSwitchRpm+150]:[];
+  // The stock 3550 and 4850 rpm rows bracket the two DISA stages with these points.
+  if(id==='N53B30O0')extra.push(4200,5500);
   const rpms=[...new Set([...item.rpms,...extra.filter(r=>r>item.rpms[0]&&r<item.rpms.at(-1))])].sort((a,b)=>a-b);
   output.engines[id]={...item,rpms,structureProfile:'profiles/engines-oem/'+id+'.json',evidence,valved:['F136FB','F136FL'].includes(id),firingDegrees:p.referenceFiringDegrees??null,firingOrder:p.referenceFiringOrder??null,valveTiming:p.valveTiming,turboLayout:p.turboLayout??p.aspiration,referenceIntakeM:p.referenceIntakeM,referencePipeM:p.referencePipeM??null,referenceExhaustDiameterM:p.referenceExhaustDiameterM??null,geometry:{displacementCc:p.displacementCc,boreMm:rotary?null:p.boreMm,compressionRatio:p.compressionRatio},cam:{liftMm:p.camLiftMm??null,durationAt1mm:p.referenceValveTiming??null,high:p.referenceHighValveTiming??null,switchRpm:p.referenceCamSwitchRpm??null}};
 }

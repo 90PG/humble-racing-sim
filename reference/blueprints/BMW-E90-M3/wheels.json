@@ -1,0 +1,18 @@
+{
+  "id": "e90m3",
+  "front": {"widthMm": 245, "aspect": 40, "rimIn": 18, "rimWidthIn": 8.5},
+  "rear": {"widthMm": 265, "aspect": 40, "rimIn": 18, "rimWidthIn": 9.5},
+  "compound": 5,
+  "rollingRadiusM": 0.3279,
+  "replacements": ["245/35R19 265/35R19", "255/35R19 275/35R19", "255/40R18 275/40R18"],
+  "notes": [
+    "轮胎、轮辋宽度及轮距按欧规技术表。https://www.press.bmwgroup.com/global/article/attachment/T0012025EN/16683#page=17",
+    "以同代原厂图片估算轮面截面和凹度，备选样式按当前轮组缩放。https://www.auto-brochures.com/makes/BMW/3%20Series/BMW_US%20M3_2009.pdf#page=23"
+  ],
+  "faces": {
+    "A": {"count": 10, "sections": [[0.266, 0.043, 0.036], [0.406, 0.052, 0.024], [0.537, 0.057, 0.021], [0.809, 0.058, 0.019], [0.958, 0.059, 0.025]], "paired": true, "ridge": 0.44, "color": 8751762, "oemName": "219M · 18″", "hub": 0.295, "dish": 0.104, "lip": 0.059, "cap": 0.146, "pcd": 0.12, "lugs": 5},
+    "B": {"count": 10, "sections": [[0.265, 0.036, 0.041], [0.422, 0.049, 0.029], [0.637, 0.052, 0.022], [0.844, 0.062, 0.024], [0.965, 0.073, 0.032]], "paired": true, "ridge": 0.3, "color": 12107720, "oemName": "220M · 19″", "hub": 0.29, "dish": 0.113, "lip": 0.07, "cap": 0.146, "pcd": 0.12},
+    "C": {"count": 10, "sections": [[0.263, 0.022, 0.039], [0.417, 0.043, 0.035], [0.553, 0.074, 0.025], [0.79, 0.103, 0.021], [0.962, 0.118, 0.034]], "paired": true, "color": 10002343, "oemName": "359M · 19″", "hub": 0.284, "dish": 0.123, "lip": 0.082, "cap": 0.146, "pcd": 0.12},
+    "D": {"count": 10, "sections": [[0.27, 0.038, 0.041], [0.435, 0.064, 0.024], [0.69, 0.072, 0.022], [0.875, 0.069, 0.026], [0.968, 0.066, 0.034]], "paired": true, "channel": true, "color": 6646133, "oemName": "260M · 18″", "hub": 0.286, "dish": 0.124, "lip": 0.064, "cap": 0.146, "pcd": 0.12}
+  }
+}

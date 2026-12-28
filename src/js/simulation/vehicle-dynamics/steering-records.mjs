@@ -23,6 +23,19 @@ import e82135i from '../../../../reference/blueprints/BMW-E82-135i/steering.json
 import e87120i from '../../../../reference/blueprints/BMW-E87-120i/steering.json' with {type:'json'};
 import e90323 from '../../../../reference/blueprints/BMW-E90-323i/steering.json' with {type:'json'};
 import e90 from '../../../../reference/blueprints/BMW-E90-335i/steering.json' with {type:'json'};
+import e90m3 from '../../../../reference/blueprints/BMW-E90-M3/steering.json' with {type:'json'};
+import e91325i from '../../../../reference/blueprints/BMW-E91-325i/steering.json' with {type:'json'};
+import e91330i from '../../../../reference/blueprints/BMW-E91-330i/steering.json' with {type:'json'};
+import e91335i from '../../../../reference/blueprints/BMW-E91-335i/steering.json' with {type:'json'};
+import e92325i from '../../../../reference/blueprints/BMW-E92-325i/steering.json' with {type:'json'};
+import e92330i from '../../../../reference/blueprints/BMW-E92-330i/steering.json' with {type:'json'};
+import e92335i from '../../../../reference/blueprints/BMW-E92-335i/steering.json' with {type:'json'};
+import e92335d from '../../../../reference/blueprints/BMW-E92-335d/steering.json' with {type:'json'};
+import e92m3 from '../../../../reference/blueprints/BMW-E92-M3/steering.json' with {type:'json'};
+import e93325i from '../../../../reference/blueprints/BMW-E93-325i/steering.json' with {type:'json'};
+import e93330i from '../../../../reference/blueprints/BMW-E93-330i/steering.json' with {type:'json'};
+import e93335i from '../../../../reference/blueprints/BMW-E93-335i/steering.json' with {type:'json'};
+import e93m3 from '../../../../reference/blueprints/BMW-E93-M3/steering.json' with {type:'json'};
 import f45tourer from '../../../../reference/blueprints/BMW-F45-218i/steering.json' with {type:'json'};
 import x6mf96 from '../../../../reference/blueprints/BMW-F96-X6-M/steering.json' with {type:'json'};
 import m3g80 from '../../../../reference/blueprints/BMW-G80-M3/steering.json' with {type:'json'};
@@ -174,6 +187,19 @@ export const steeringRecords={
   e87120i,
   e90323,
   e90,
+  e90m3,
+  e91325i,
+  e91330i,
+  e91335i,
+  e92325i,
+  e92330i,
+  e92335i,
+  e92335d,
+  e92m3,
+  e93325i,
+  e93330i,
+  e93335i,
+  e93m3,
   f45tourer,
   x6mf96,
   m3g80,

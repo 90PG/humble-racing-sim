@@ -68,7 +68,7 @@ try{
       assert.equal(result.saved,style);
       assert.ok(result.live,id+' '+style+' live preview off');
       assert.ok(result.panelVisible,id+' '+style+' panel in live preview');
-      const factoryPart=rx8Wings.includes(id)||id==='zc32s'||id==='zc33s'||id==='nd'||id==='gt86'||id==='dc5s'||id==='dc5saunz'||id==='gtir'||id==='fd2'||id==='fl5';
+      const factoryPart=rx8Wings.includes(id)||id==='zc32s'||id==='zc33s'||id==='nd'||id==='gt86'||id==='dc5s'||id==='dc5saunz'||id==='gtir'||id==='fd2'||id==='fl5'||id==='e90m3'||id==='e92m3';
       const moulded=['dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','sport95','r34','r35'].includes(id)||id==='ek9';
       assert.equal(result.attached,style!=='none'&&(style!=='factory'||factoryPart));
       assert.equal(result.shown>0,result.attached,id+' '+style+' wing in live preview');
@@ -124,12 +124,12 @@ try{
           await click('[data-wing-reset]');
           assert.ok(await check(id,'factory')===stock);
         }
-        for(const id of [...rx8Wings,'zc32s','zc33s','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5s','dc5saunz','ek9','gtir','fd2','fl5','sport95','r34','r35']){
+        for(const id of [...rx8Wings,'zc32s','zc33s','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5s','dc5saunz','ek9','gtir','fd2','fl5','sport95','r34','r35','e90m3','e92m3']){
           await open(id);
           const stock=await check(id,'factory');
           await click('[data-wing-remove]');
           assert.ok(await check(id,'none')!==stock);
-          if(rx8Wings.includes(id)||['dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','sport95','r34','r35'].includes(id)||id==='dc5s'||id==='dc5saunz'||id==='fd2'){
+          if(rx8Wings.includes(id)||['dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','sport95','r34','r35','e90m3','e92m3'].includes(id)||id==='dc5s'||id==='dc5saunz'||id==='fd2'){
             await choose('gt');
             await check(id,'gt');
           }else assert.equal(await page.locator('#wing-styles [data-wing-style]').count(),2);

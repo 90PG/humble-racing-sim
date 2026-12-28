@@ -1,0 +1,96 @@
+{
+  "id": "S65B40",
+  "name": "S65B40",
+  "description": "Engine structural calibration; see structure-catalog.json for provenance",
+  "cylinders": 8,
+  "layout": "cross_plane",
+  "displacementCc": 3999,
+  "boreMm": 92,
+  "redlineRpm": 8400,
+  "compressionRatio": 12,
+  "camshaft": "dohc",
+  "valveTiming": "phased",
+  "body": "coupe",
+  "massKg": 1655,
+  "rimInch": 18,
+  "drive": "rear",
+  "placement": "front",
+  "insulation": "standard",
+  "exhaust": "stock",
+  "airFilter": "stock",
+  "pops": "off",
+  "routing": "x",
+  "aspiration": "natural",
+  "fuel": "petrol",
+  "referenceIntakeM": 0.31,
+  "referenceFiringOrder": [
+    1,
+    5,
+    4,
+    8,
+    7,
+    2,
+    6,
+    3
+  ],
+  "referenceFiringDegrees": [
+    0,
+    90,
+    180,
+    270,
+    360,
+    450,
+    540,
+    630
+  ],
+  "referenceExhaustGroups": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceHeaderM": [
+    0.385,
+    0.385,
+    0.385,
+    0.385,
+    0.394,
+    0.394,
+    0.394,
+    0.394
+  ],
+  "referencePulseGain": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "referenceBankGain": [
+    1,
+    1
+  ],
+  "referencePipeM": [
+    3.585,
+    3.64
+  ],
+  "referenceResponse": 0,
+  "camDurationDeg": 241,
+  "camLiftMm": 11.35,
+  "lobeSeparationDeg": 109,
+  "referenceValveTiming": [
+    241,
+    245,
+    109,
+    109
+  ],
+  "referenceIntakePhaseDeg": 58,
+  "referenceExhaustPhaseDeg": 48
+}

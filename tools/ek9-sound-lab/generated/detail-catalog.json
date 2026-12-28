@@ -924,7 +924,8 @@
       "family": "M57",
       "profile": "profiles/engines/M57D30TU2-TOP.json",
       "vehicles": [
-        "e60535d"
+        "e60535d",
+        "e92335d"
       ],
       "rpms": [
         750,
@@ -2047,12 +2048,254 @@
         "boostSchedule": null
       }
     },
+    "S65B40": {
+      "family": "S65B40",
+      "profile": "profiles/engines/S65B40.json",
+      "vehicles": [
+        "e92m3",
+        "e90m3",
+        "e93m3"
+      ],
+      "rpms": [
+        850,
+        2700,
+        4200,
+        5700,
+        6950,
+        8000,
+        8300
+      ],
+      "spool": null,
+      "reuse": null,
+      "structureProfile": "profiles/engines-detail/S65B40.json",
+      "evidence": {
+        "prototype": "宝马 M3 双门（E92 2008 欧规，S65B40 4.0 L 自吸 V8，420 PS，6MT）",
+        "sourceVehicle": "e92m3",
+        "sources": [
+          "https://billswebspace.com/E92M3AftersalesTraining.pdf#page=58",
+          "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST709%204th%20Generation%20M3%20Complete%20Vehicle.pdf",
+          "https://billswebspace.com/E92M3AftersalesTraining.pdf#page=54"
+        ],
+        "timing": "engineering estimate",
+        "pipeDimensions": "inherited acoustic estimates; no OEM measured length claimed",
+        "firing": "family/architecture convention; individual service data not available for every variant",
+        "turbo": "natural",
+        "manifold": "two cylinder groups, separate acoustic paths",
+        "oemResearch": {
+          "sources": [
+            {
+              "url": "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST709%204th%20Generation%20M3%20Complete%20Vehicle.pdf",
+              "kind": "manufacturer",
+              "application": "BMW ST709, S65B40 engine, crankshaft, M VANOS, air and exhaust systems"
+            },
+            {
+              "url": "https://billswebspace.com/E92M3AftersalesTraining.pdf#page=54",
+              "kind": "OEM manual mirror",
+              "application": "E92 M3 Aftersales Training, valve data and timing diagram 44"
+            }
+          ],
+          "cam": "Double VANOS and bucket tappets, firing order 1-5-4-8-7-2-6-3",
+          "intake": "Eight individual throttles, shared plenum",
+          "exhaust": "Two four-into-one manifolds and a shared rear silencer, represented by coupled banks",
+          "turbo": "Naturally aspirated",
+          "measured": {
+            "intakeThrottles": 8,
+            "intakePhaseRangeDeg": 58,
+            "exhaustPhaseRangeDeg": 48
+          },
+          "overrides": {
+            "intakePhaseRange": 58,
+            "exhaustPhaseRange": 48,
+            "camLiftMm": 11.35
+          },
+          "applied": {
+            "camLiftMm": {
+              "previous": 11.684,
+              "current": 11.35
+            },
+            "referenceIntakePhaseDeg": {
+              "previous": null,
+              "current": 58
+            },
+            "referenceExhaustPhaseDeg": {
+              "previous": null,
+              "current": 48
+            }
+          },
+          "limitations": "Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.",
+          "twinScroll": false
+        },
+        "detailedCalibration": {
+          "sourceScope": [
+            {
+              "url": "https://billswebspace.com/E92M3AftersalesTraining.pdf#page=58",
+              "application": "E92 M3 Aftersales Training pp. 48, 52. 256° lobes with exhaust/intake centres at the midpoints of the VANOS ranges."
+            }
+          ],
+          "inheritedPublished": {
+            "intakeThrottles": 8,
+            "intakePhaseRangeDeg": 58,
+            "exhaustPhaseRangeDeg": 48
+          },
+          "newPublishedOrSupplierValues": {
+            "intakeValveMm": 35,
+            "exhaustValveMm": 30.5,
+            "valveLiftMm": 11.35,
+            "advertisedTiming": [
+              256,
+              256,
+              105,
+              101
+            ]
+          },
+          "intake": {
+            "runnerDiameterM": 0.045079999999999995,
+            "plenumLitres": 4.7988,
+            "neckM": 0.23249999999999998,
+            "throttleDiameterM": 0.08695176464569307,
+            "provenance": "Existing local geometry where supplied; measured throttle where available; otherwise dimensional engineering estimates."
+          },
+          "exhaust": {
+            "sections": [
+              0.607,
+              0.243,
+              0.625,
+              0.181,
+              0.202,
+              0.672,
+              1.055,
+              7.917
+            ],
+            "sectionOrder": [
+              "front",
+              "catalyst",
+              "center",
+              "resonator",
+              "rear",
+              "silencer",
+              "tail",
+              "silencerLitres"
+            ],
+            "innerDiameterM": 0.05,
+            "provenance": "Section lengths derived from existing vehicle acoustic geometry. Pipe diameters published for select variants; wall thickness and silencer volume estimated."
+          },
+          "cam": {
+            "lowLiftMm": [
+              11.35,
+              11.35
+            ],
+            "highLiftMm": [
+              11.35,
+              11.35
+            ],
+            "valveDiameterMm": [
+              30.5,
+              35
+            ],
+            "valvesPerCylinder": [
+              2,
+              2
+            ],
+            "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+          },
+          "rotaryPorts": null,
+          "turbo": null
+        }
+      },
+      "valved": false,
+      "firingDegrees": [
+        0,
+        90,
+        180,
+        270,
+        360,
+        450,
+        540,
+        630
+      ],
+      "firingOrder": [
+        1,
+        5,
+        4,
+        8,
+        7,
+        2,
+        6,
+        3
+      ],
+      "valveTiming": "phased",
+      "turboLayout": "natural",
+      "referenceIntakeM": 0.31,
+      "referencePipeM": [
+        3.585,
+        3.64
+      ],
+      "referenceExhaustDiameterM": 0.05,
+      "geometry": {
+        "displacementCc": 3999,
+        "boreMm": 92,
+        "compressionRatio": 12
+      },
+      "cam": {
+        "liftMm": 11.35,
+        "durationAt1mm": [
+          206.885,
+          206.885,
+          105,
+          101
+        ],
+        "high": null,
+        "switchRpm": null,
+        "geometry": {
+          "lowLiftMm": [
+            11.35,
+            11.35
+          ],
+          "highLiftMm": [
+            11.35,
+            11.35
+          ],
+          "valveDiameterMm": [
+            30.5,
+            35
+          ],
+          "valvesPerCylinder": [
+            2,
+            2
+          ],
+          "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+        }
+      },
+      "detail": {
+        "intake": [
+          0.045,
+          4.799,
+          0.232,
+          0.087
+        ],
+        "exhaust": [
+          0.607,
+          0.243,
+          0.625,
+          0.181,
+          0.202,
+          0.672,
+          1.055,
+          7.917
+        ],
+        "turbo": null,
+        "boostSchedule": null
+      }
+    },
     "N54B30": {
       "family": "N54B30",
       "profile": "profiles/engines/N54B30.json",
       "vehicles": [
         "e90",
-        "e82135i"
+        "e82135i",
+        "e91335i",
+        "e92335i",
+        "e93335i"
       ],
       "rpms": [
         750,
@@ -2475,6 +2718,466 @@
           0.657,
           0.537,
           4.954
+        ],
+        "turbo": null,
+        "boostSchedule": null
+      }
+    },
+    "N53B30U0": {
+      "family": "N53",
+      "profile": "profiles/engines/N53B30U0.json",
+      "vehicles": [
+        "e92325i",
+        "e91325i",
+        "e93325i"
+      ],
+      "rpms": [
+        750,
+        2250,
+        3550,
+        4850,
+        5900,
+        6800
+      ],
+      "spool": null,
+      "reuse": null,
+      "structureProfile": "profiles/engines-detail/N53B30U0.json",
+      "evidence": {
+        "prototype": "宝马 325i 双门（E92 2008 欧规，N53B30U0 3.0 L 自吸直六，218 PS，6AT）",
+        "sourceVehicle": "e92325i",
+        "sources": [
+          "https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=29",
+          "https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=34",
+          "https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_07_09.pdf",
+          "https://bimmerprofs.com/disa/",
+          "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST501%20Engine%20Technology.pdf"
+        ],
+        "timing": "engineering estimate",
+        "pipeDimensions": "inherited acoustic estimates; no OEM measured length claimed",
+        "firing": "family/architecture convention; individual service data not available for every variant",
+        "turbo": "natural",
+        "manifold": "two cylinder groups, separate acoustic paths",
+        "oemResearch": {
+          "sources": [
+            {
+              "url": "https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=34",
+              "kind": "OEM manual mirror",
+              "application": "BMW N53 training, camshaft timing and DISA variants"
+            },
+            {
+              "url": "https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_07_09.pdf",
+              "kind": "OEM manual mirror",
+              "application": "E92 325i and 330i engine data, September 2007"
+            },
+            {
+              "url": "https://bimmerprofs.com/disa/",
+              "kind": "independent workshop",
+              "application": "N53 DISA variants and observed acceleration transitions near 4000 and above 5000 rpm. Exact switching maps and path lengths are unknown."
+            }
+          ],
+          "cam": "Double VANOS, direct petrol injection, fixed valve lift",
+          "intake": "U0 has a fixed runner. O0 has two DISA valves, modeled as three effective lengths at approximately 3900 and 5200 rpm.",
+          "exhaust": "Two groups of three cylinders",
+          "turbo": "Naturally aspirated",
+          "measured": {
+            "intakePhaseRangeDeg": 45,
+            "exhaustPhaseRangeDeg": 45
+          },
+          "overrides": {
+            "intakePhaseRange": 45,
+            "exhaustPhaseRange": 45
+          },
+          "applied": {
+            "referenceIntakePhaseDeg": {
+              "previous": null,
+              "current": 45
+            },
+            "referenceExhaustPhaseDeg": {
+              "previous": null,
+              "current": 45
+            }
+          },
+          "limitations": "Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.",
+          "twinScroll": false
+        },
+        "detailedCalibration": {
+          "sourceScope": [
+            {
+              "url": "https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=29",
+              "application": "BMW N53 training pp. 5, 23, 28. Valve diameters from the 200 kW version and lifts from timing diagram 14, shared within the family."
+            }
+          ],
+          "inheritedPublished": {
+            "intakePhaseRangeDeg": 45,
+            "exhaustPhaseRangeDeg": 45
+          },
+          "newPublishedOrSupplierValues": {
+            "intakeValveMm": 32.4,
+            "exhaustValveMm": 29,
+            "intakeLiftMm": 9.9,
+            "exhaustLiftMm": 9.7
+          },
+          "intake": {
+            "runnerDiameterM": 0.04165,
+            "plenumLitres": 3.5951999999999997,
+            "neckM": 0.306,
+            "throttleDiameterM": 0.07526162700872205,
+            "provenance": "Existing local geometry where supplied; measured throttle where available; otherwise dimensional engineering estimates."
+          },
+          "exhaust": {
+            "sections": [
+              0.743,
+              0.244,
+              0.627,
+              0.182,
+              0.202,
+              0.665,
+              1.087,
+              5.794
+            ],
+            "sectionOrder": [
+              "front",
+              "catalyst",
+              "center",
+              "resonator",
+              "rear",
+              "silencer",
+              "tail",
+              "silencerLitres"
+            ],
+            "innerDiameterM": 0.043,
+            "provenance": "Section lengths derived from existing vehicle acoustic geometry. Pipe diameters published for select variants; wall thickness and silencer volume estimated."
+          },
+          "cam": {
+            "lowLiftMm": [
+              9.7,
+              9.9
+            ],
+            "highLiftMm": [
+              9.7,
+              9.9
+            ],
+            "valveDiameterMm": [
+              29,
+              32.4
+            ],
+            "valvesPerCylinder": [
+              2,
+              2
+            ],
+            "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+          },
+          "rotaryPorts": null,
+          "turbo": null
+        }
+      },
+      "valved": false,
+      "firingDegrees": [
+        0,
+        120,
+        240,
+        360,
+        480,
+        600
+      ],
+      "firingOrder": [
+        1,
+        5,
+        3,
+        6,
+        2,
+        4
+      ],
+      "valveTiming": "phased",
+      "turboLayout": "natural",
+      "referenceIntakeM": 0.408,
+      "referencePipeM": [
+        3.75,
+        3.82
+      ],
+      "referenceExhaustDiameterM": 0.043,
+      "geometry": {
+        "displacementCc": 2996,
+        "boreMm": 85,
+        "compressionRatio": 12
+      },
+      "cam": {
+        "liftMm": 9.52,
+        "durationAt1mm": [
+          228,
+          232,
+          109,
+          109
+        ],
+        "high": null,
+        "switchRpm": null,
+        "geometry": {
+          "lowLiftMm": [
+            9.7,
+            9.9
+          ],
+          "highLiftMm": [
+            9.7,
+            9.9
+          ],
+          "valveDiameterMm": [
+            29,
+            32.4
+          ],
+          "valvesPerCylinder": [
+            2,
+            2
+          ],
+          "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+        }
+      },
+      "detail": {
+        "intake": [
+          0.042,
+          3.595,
+          0.306,
+          0.075
+        ],
+        "exhaust": [
+          0.743,
+          0.244,
+          0.627,
+          0.182,
+          0.202,
+          0.665,
+          1.087,
+          5.794
+        ],
+        "turbo": null,
+        "boostSchedule": null
+      }
+    },
+    "N53B30O0": {
+      "family": "N53",
+      "profile": "profiles/engines/N53B30O0.json",
+      "vehicles": [
+        "e92330i",
+        "e91330i",
+        "e93330i"
+      ],
+      "rpms": [
+        750,
+        2250,
+        3550,
+        4200,
+        4850,
+        5500,
+        5900,
+        6800
+      ],
+      "spool": null,
+      "reuse": null,
+      "structureProfile": "profiles/engines-detail/N53B30O0.json",
+      "evidence": {
+        "prototype": "宝马 330i 双门 后期（E92 2010 欧规，N53B30O0 3.0 L 自吸直六，272 PS，6MT）",
+        "sourceVehicle": "e92330i",
+        "sources": [
+          "https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=29",
+          "https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=34",
+          "https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_07_09.pdf",
+          "https://bimmerprofs.com/disa/",
+          "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST501%20Engine%20Technology.pdf"
+        ],
+        "timing": "engineering estimate",
+        "pipeDimensions": "inherited acoustic estimates; no OEM measured length claimed",
+        "firing": "family/architecture convention; individual service data not available for every variant",
+        "turbo": "natural",
+        "manifold": "two cylinder groups, separate acoustic paths",
+        "oemResearch": {
+          "sources": [
+            {
+              "url": "https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=34",
+              "kind": "OEM manual mirror",
+              "application": "BMW N53 training, camshaft timing and DISA variants"
+            },
+            {
+              "url": "https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_07_09.pdf",
+              "kind": "OEM manual mirror",
+              "application": "E92 325i and 330i engine data, September 2007"
+            },
+            {
+              "url": "https://bimmerprofs.com/disa/",
+              "kind": "independent workshop",
+              "application": "N53 DISA variants and observed acceleration transitions near 4000 and above 5000 rpm. Exact switching maps and path lengths are unknown."
+            }
+          ],
+          "cam": "Double VANOS, direct petrol injection, fixed valve lift",
+          "intake": "U0 has a fixed runner. O0 has two DISA valves, modeled as three effective lengths at approximately 3900 and 5200 rpm.",
+          "exhaust": "Two groups of three cylinders",
+          "turbo": "Naturally aspirated",
+          "measured": {
+            "intakePhaseRangeDeg": 45,
+            "exhaustPhaseRangeDeg": 45
+          },
+          "overrides": {
+            "intakePhaseRange": 45,
+            "exhaustPhaseRange": 45
+          },
+          "applied": {
+            "referenceIntakePhaseDeg": {
+              "previous": null,
+              "current": 45
+            },
+            "referenceExhaustPhaseDeg": {
+              "previous": null,
+              "current": 45
+            }
+          },
+          "limitations": "Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.",
+          "twinScroll": false
+        },
+        "detailedCalibration": {
+          "sourceScope": [
+            {
+              "url": "https://www.docdroid.net/file/download/rbCcAi4/n53-aftersales-training-product-information-pdf.pdf#page=29",
+              "application": "BMW N53 training pp. 5, 23, 28. Valve diameters from the 200 kW version and lifts from timing diagram 14, shared within the family."
+            }
+          ],
+          "inheritedPublished": {
+            "intakePhaseRangeDeg": 45,
+            "exhaustPhaseRangeDeg": 45
+          },
+          "newPublishedOrSupplierValues": {
+            "intakeValveMm": 32.4,
+            "exhaustValveMm": 29,
+            "intakeLiftMm": 9.9,
+            "exhaustLiftMm": 9.7
+          },
+          "intake": {
+            "runnerDiameterM": 0.04165,
+            "plenumLitres": 3.5951999999999997,
+            "neckM": 0.27749999999999997,
+            "throttleDiameterM": 0.07526162700872205,
+            "provenance": "Existing local geometry where supplied; measured throttle where available; otherwise dimensional engineering estimates."
+          },
+          "exhaust": {
+            "sections": [
+              0.743,
+              0.244,
+              0.627,
+              0.182,
+              0.202,
+              0.665,
+              1.087,
+              5.794
+            ],
+            "sectionOrder": [
+              "front",
+              "catalyst",
+              "center",
+              "resonator",
+              "rear",
+              "silencer",
+              "tail",
+              "silencerLitres"
+            ],
+            "innerDiameterM": 0.043,
+            "provenance": "Section lengths derived from existing vehicle acoustic geometry. Pipe diameters published for select variants; wall thickness and silencer volume estimated."
+          },
+          "cam": {
+            "lowLiftMm": [
+              9.7,
+              9.9
+            ],
+            "highLiftMm": [
+              9.7,
+              9.9
+            ],
+            "valveDiameterMm": [
+              29,
+              32.4
+            ],
+            "valvesPerCylinder": [
+              2,
+              2
+            ],
+            "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+          },
+          "rotaryPorts": null,
+          "turbo": null
+        }
+      },
+      "valved": false,
+      "firingDegrees": [
+        0,
+        120,
+        240,
+        360,
+        480,
+        600
+      ],
+      "firingOrder": [
+        1,
+        5,
+        3,
+        6,
+        2,
+        4
+      ],
+      "valveTiming": "phased",
+      "turboLayout": "natural",
+      "referenceIntakeM": 0.37,
+      "referencePipeM": [
+        3.75,
+        3.82
+      ],
+      "referenceExhaustDiameterM": 0.043,
+      "geometry": {
+        "displacementCc": 2996,
+        "boreMm": 85,
+        "compressionRatio": 12
+      },
+      "cam": {
+        "liftMm": 9.52,
+        "durationAt1mm": [
+          228,
+          232,
+          109,
+          109
+        ],
+        "high": null,
+        "switchRpm": null,
+        "geometry": {
+          "lowLiftMm": [
+            9.7,
+            9.9
+          ],
+          "highLiftMm": [
+            9.7,
+            9.9
+          ],
+          "valveDiameterMm": [
+            29,
+            32.4
+          ],
+          "valvesPerCylinder": [
+            2,
+            2
+          ],
+          "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+        }
+      },
+      "detail": {
+        "intake": [
+          0.042,
+          3.595,
+          0.277,
+          0.075
+        ],
+        "exhaust": [
+          0.743,
+          0.244,
+          0.627,
+          0.182,
+          0.202,
+          0.665,
+          1.087,
+          5.794
         ],
         "turbo": null,
         "boostSchedule": null
@@ -22827,6 +23530,28 @@
         "placement": "front"
       }
     },
+    "e92335d": {
+      "engine": "M57D30TU2-TOP",
+      "acoustics": {
+        "intake": 0.41,
+        "exhaust": {
+          "bank": 1.42,
+          "collector": 1.26,
+          "refl": 0.49,
+          "damp": 0.58,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "turbineCutoff": 1140,
+          "tailpipes": [
+            1.23
+          ]
+        },
+        "placement": "front"
+      }
+    },
     "e46330cd": {
       "engine": "M57D30TU",
       "acoustics": {
@@ -23046,6 +23771,81 @@
         "placement": "front"
       }
     },
+    "e92m3": {
+      "engine": "S65B40",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.04,
+          "bankB": 1.065,
+          "collector": 1.08,
+          "refl": 0.45,
+          "damp": 0.51,
+          "muffler": [
+            0.35,
+            0.23,
+            0.14
+          ],
+          "crossoverMix": 0.28,
+          "tailpipes": [
+            1.13,
+            1.16
+          ],
+          "pipeMix": 0.81
+        },
+        "placement": "front"
+      }
+    },
+    "e90m3": {
+      "engine": "S65B40",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.04,
+          "bankB": 1.065,
+          "collector": 1.08,
+          "refl": 0.45,
+          "damp": 0.51,
+          "muffler": [
+            0.35,
+            0.23,
+            0.14
+          ],
+          "crossoverMix": 0.28,
+          "tailpipes": [
+            1.13,
+            1.16
+          ],
+          "pipeMix": 0.81
+        },
+        "placement": "front"
+      }
+    },
+    "e93m3": {
+      "engine": "S65B40",
+      "acoustics": {
+        "intake": 0.31,
+        "exhaust": {
+          "bank": 1.04,
+          "bankB": 1.065,
+          "collector": 1.08,
+          "refl": 0.45,
+          "damp": 0.51,
+          "muffler": [
+            0.35,
+            0.23,
+            0.14
+          ],
+          "crossoverMix": 0.28,
+          "tailpipes": [
+            1.13,
+            1.16
+          ],
+          "pipeMix": 0.81
+        },
+        "placement": "front"
+      }
+    },
     "e90": {
       "engine": "N54B30",
       "acoustics": {
@@ -23093,6 +23893,84 @@
         "placement": "front"
       }
     },
+    "e91335i": {
+      "engine": "N54B30",
+      "acoustics": {
+        "intake": 0.38,
+        "exhaust": {
+          "bank": 1.37,
+          "bankB": 1.42,
+          "collector": 1.02,
+          "refl": 0.44,
+          "damp": 0.56,
+          "muffler": [
+            0.36,
+            0.24,
+            0.15
+          ],
+          "turbineCutoff": 1650,
+          "crossoverMix": 0.56,
+          "tailpipes": [
+            1.23,
+            1.31
+          ],
+          "pipeMix": 0.82
+        },
+        "placement": "front"
+      }
+    },
+    "e92335i": {
+      "engine": "N54B30",
+      "acoustics": {
+        "intake": 0.38,
+        "exhaust": {
+          "bank": 1.37,
+          "bankB": 1.42,
+          "collector": 1.02,
+          "refl": 0.44,
+          "damp": 0.56,
+          "muffler": [
+            0.36,
+            0.24,
+            0.15
+          ],
+          "turbineCutoff": 1650,
+          "crossoverMix": 0.56,
+          "tailpipes": [
+            1.23,
+            1.31
+          ],
+          "pipeMix": 0.82
+        },
+        "placement": "front"
+      }
+    },
+    "e93335i": {
+      "engine": "N54B30",
+      "acoustics": {
+        "intake": 0.38,
+        "exhaust": {
+          "bank": 1.37,
+          "bankB": 1.42,
+          "collector": 1.02,
+          "refl": 0.44,
+          "damp": 0.56,
+          "muffler": [
+            0.36,
+            0.24,
+            0.15
+          ],
+          "turbineCutoff": 1650,
+          "crossoverMix": 0.56,
+          "tailpipes": [
+            1.23,
+            1.31
+          ],
+          "pipeMix": 0.82
+        },
+        "placement": "front"
+      }
+    },
     "e90323": {
       "engine": "N52B25",
       "acoustics": {
@@ -23109,6 +23987,150 @@
           ],
           "bankB": 1.265,
           "crossoverMix": 0.5
+        },
+        "placement": "front"
+      }
+    },
+    "e92325i": {
+      "engine": "N53B30U0",
+      "acoustics": {
+        "intake": 0.408,
+        "exhaust": {
+          "bank": 1.27,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.31,
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            1.16,
+            1.19
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "e91325i": {
+      "engine": "N53B30U0",
+      "acoustics": {
+        "intake": 0.408,
+        "exhaust": {
+          "bank": 1.27,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.31,
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            1.16,
+            1.19
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "e93325i": {
+      "engine": "N53B30U0",
+      "acoustics": {
+        "intake": 0.408,
+        "exhaust": {
+          "bank": 1.27,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.31,
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            1.16,
+            1.19
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "e92330i": {
+      "engine": "N53B30O0",
+      "acoustics": {
+        "intake": 0.37,
+        "exhaust": {
+          "bank": 1.27,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.31,
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            1.16,
+            1.19
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "e91330i": {
+      "engine": "N53B30O0",
+      "acoustics": {
+        "intake": 0.37,
+        "exhaust": {
+          "bank": 1.27,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.31,
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            1.16,
+            1.19
+          ]
+        },
+        "placement": "front"
+      }
+    },
+    "e93330i": {
+      "engine": "N53B30O0",
+      "acoustics": {
+        "intake": 0.37,
+        "exhaust": {
+          "bank": 1.27,
+          "collector": 1.08,
+          "refl": 0.49,
+          "damp": 0.51,
+          "muffler": [
+            0.34,
+            0.23,
+            0.14
+          ],
+          "bankB": 1.31,
+          "crossoverMix": 0.5,
+          "tailpipes": [
+            1.16,
+            1.19
+          ]
         },
         "placement": "front"
       }

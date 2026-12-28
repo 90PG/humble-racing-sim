@@ -1,0 +1,23 @@
+{
+  "id": "e92325i",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 330,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 300,
+    "thickness": 20,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "欧规原厂前后单活塞浮钳，不含选装大制动套件。",
+  "references": ["https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_07_09.pdf"]
+}

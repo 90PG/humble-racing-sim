@@ -1,0 +1,23 @@
+{
+  "id": "e92335d",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 348,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 336,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "欧规原厂前后单活塞浮钳，不含选装大制动套件。",
+  "references": ["https://www.treffseiten.de/bmw/info/daten/daten_330d_335d_coupe_07_09.pdf"]
+}

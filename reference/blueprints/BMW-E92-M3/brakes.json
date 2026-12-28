@@ -1,0 +1,23 @@
+{
+  "id": "e92m3",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 360,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 350,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "欧规原厂前后单活塞浮钳，打孔复合通风盘，游戏以光面通风盘表现。",
+  "references": ["https://www.press.bmwgroup.com/global/article/attachment/T0012025EN/16683#page=15"]
+}

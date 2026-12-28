@@ -251,6 +251,45 @@ import e90323_wheels from '../../../../reference/blueprints/BMW-E90-323i/wheels.
 import e90_vehicle from '../../../../reference/blueprints/BMW-E90-335i/vehicle.json' with {type:'json'};
 import e90_brakes from '../../../../reference/blueprints/BMW-E90-335i/brakes.json' with {type:'json'};
 import e90_wheels from '../../../../reference/blueprints/BMW-E90-335i/wheels.json' with {type:'json'};
+import e90m3_vehicle from '../../../../reference/blueprints/BMW-E90-M3/vehicle.json' with {type:'json'};
+import e90m3_brakes from '../../../../reference/blueprints/BMW-E90-M3/brakes.json' with {type:'json'};
+import e90m3_wheels from '../../../../reference/blueprints/BMW-E90-M3/wheels.json' with {type:'json'};
+import e91325i_vehicle from '../../../../reference/blueprints/BMW-E91-325i/vehicle.json' with {type:'json'};
+import e91325i_brakes from '../../../../reference/blueprints/BMW-E91-325i/brakes.json' with {type:'json'};
+import e91325i_wheels from '../../../../reference/blueprints/BMW-E91-325i/wheels.json' with {type:'json'};
+import e91330i_vehicle from '../../../../reference/blueprints/BMW-E91-330i/vehicle.json' with {type:'json'};
+import e91330i_brakes from '../../../../reference/blueprints/BMW-E91-330i/brakes.json' with {type:'json'};
+import e91330i_wheels from '../../../../reference/blueprints/BMW-E91-330i/wheels.json' with {type:'json'};
+import e91335i_vehicle from '../../../../reference/blueprints/BMW-E91-335i/vehicle.json' with {type:'json'};
+import e91335i_brakes from '../../../../reference/blueprints/BMW-E91-335i/brakes.json' with {type:'json'};
+import e91335i_wheels from '../../../../reference/blueprints/BMW-E91-335i/wheels.json' with {type:'json'};
+import e92325i_vehicle from '../../../../reference/blueprints/BMW-E92-325i/vehicle.json' with {type:'json'};
+import e92325i_brakes from '../../../../reference/blueprints/BMW-E92-325i/brakes.json' with {type:'json'};
+import e92325i_wheels from '../../../../reference/blueprints/BMW-E92-325i/wheels.json' with {type:'json'};
+import e92330i_vehicle from '../../../../reference/blueprints/BMW-E92-330i/vehicle.json' with {type:'json'};
+import e92330i_brakes from '../../../../reference/blueprints/BMW-E92-330i/brakes.json' with {type:'json'};
+import e92330i_wheels from '../../../../reference/blueprints/BMW-E92-330i/wheels.json' with {type:'json'};
+import e92335i_vehicle from '../../../../reference/blueprints/BMW-E92-335i/vehicle.json' with {type:'json'};
+import e92335i_brakes from '../../../../reference/blueprints/BMW-E92-335i/brakes.json' with {type:'json'};
+import e92335i_wheels from '../../../../reference/blueprints/BMW-E92-335i/wheels.json' with {type:'json'};
+import e92335d_vehicle from '../../../../reference/blueprints/BMW-E92-335d/vehicle.json' with {type:'json'};
+import e92335d_brakes from '../../../../reference/blueprints/BMW-E92-335d/brakes.json' with {type:'json'};
+import e92335d_wheels from '../../../../reference/blueprints/BMW-E92-335d/wheels.json' with {type:'json'};
+import e92m3_vehicle from '../../../../reference/blueprints/BMW-E92-M3/vehicle.json' with {type:'json'};
+import e92m3_brakes from '../../../../reference/blueprints/BMW-E92-M3/brakes.json' with {type:'json'};
+import e92m3_wheels from '../../../../reference/blueprints/BMW-E92-M3/wheels.json' with {type:'json'};
+import e93325i_vehicle from '../../../../reference/blueprints/BMW-E93-325i/vehicle.json' with {type:'json'};
+import e93325i_brakes from '../../../../reference/blueprints/BMW-E93-325i/brakes.json' with {type:'json'};
+import e93325i_wheels from '../../../../reference/blueprints/BMW-E93-325i/wheels.json' with {type:'json'};
+import e93330i_vehicle from '../../../../reference/blueprints/BMW-E93-330i/vehicle.json' with {type:'json'};
+import e93330i_brakes from '../../../../reference/blueprints/BMW-E93-330i/brakes.json' with {type:'json'};
+import e93330i_wheels from '../../../../reference/blueprints/BMW-E93-330i/wheels.json' with {type:'json'};
+import e93335i_vehicle from '../../../../reference/blueprints/BMW-E93-335i/vehicle.json' with {type:'json'};
+import e93335i_brakes from '../../../../reference/blueprints/BMW-E93-335i/brakes.json' with {type:'json'};
+import e93335i_wheels from '../../../../reference/blueprints/BMW-E93-335i/wheels.json' with {type:'json'};
+import e93m3_vehicle from '../../../../reference/blueprints/BMW-E93-M3/vehicle.json' with {type:'json'};
+import e93m3_brakes from '../../../../reference/blueprints/BMW-E93-M3/brakes.json' with {type:'json'};
+import e93m3_wheels from '../../../../reference/blueprints/BMW-E93-M3/wheels.json' with {type:'json'};
 import m3g80_vehicle from '../../../../reference/blueprints/BMW-G80-M3/vehicle.json' with {type:'json'};
 import m3g80_brakes from '../../../../reference/blueprints/BMW-G80-M3/brakes.json' with {type:'json'};
 import m3g80_wheels from '../../../../reference/blueprints/BMW-G80-M3/wheels.json' with {type:'json'};
@@ -566,6 +605,19 @@ for(const [record,brakes,wheels] of [
   [a3rally_vehicle,a3rally_brakes,a3rally_wheels],
   [e90323_vehicle,e90323_brakes,e90323_wheels],
   [e90_vehicle,e90_brakes,e90_wheels],
+  [e90m3_vehicle,e90m3_brakes,e90m3_wheels],
+  [e91325i_vehicle,e91325i_brakes,e91325i_wheels],
+  [e91330i_vehicle,e91330i_brakes,e91330i_wheels],
+  [e91335i_vehicle,e91335i_brakes,e91335i_wheels],
+  [e92325i_vehicle,e92325i_brakes,e92325i_wheels],
+  [e92330i_vehicle,e92330i_brakes,e92330i_wheels],
+  [e92335i_vehicle,e92335i_brakes,e92335i_wheels],
+  [e92335d_vehicle,e92335d_brakes,e92335d_wheels],
+  [e92m3_vehicle,e92m3_brakes,e92m3_wheels],
+  [e93325i_vehicle,e93325i_brakes,e93325i_wheels],
+  [e93330i_vehicle,e93330i_brakes,e93330i_wheels],
+  [e93335i_vehicle,e93335i_brakes,e93335i_wheels],
+  [e93m3_vehicle,e93m3_brakes,e93m3_wheels],
   [m3g80_vehicle,m3g80_brakes,m3g80_wheels],
   [sq7_vehicle,sq7_brakes,sq7_wheels],
   [x6mf96_vehicle,x6mf96_brakes,x6mf96_wheels],

@@ -5,10 +5,12 @@ const root=path.resolve(__dirname,'../..');
 const {vehicles}=require(path.join(root,'src/js/simulation/vehicle-dynamics/vehicle-records.mjs'));
 const groups={
   '6R30T5':['fv2653'],'OM470':['fp1640','logtruck','stocktruck','milktruck'],'B57D30':['x7g07'],'S85B50':['e60m5'],
-  'M57D30TU2-TOP':['e60535d'],'M57D30TU':['e46330cd'],
+  'M57D30TU2-TOP':['e60535d','e92335d'],'M57D30TU':['e46330cd'],
   'M54B30':['e46330ci','e46330i','e46330it','e46330cicab'],
   'M54B25':['e46325i','e46325it','e46325ti','e46325tilci'],
-  'S54B32':['e46m3','e46m3cab'],'N54B30':['e90','e82135i'],'N52B25':['e90323'],
+  'S54B32':['e46m3','e46m3cab'],'S65B40':['e92m3','e90m3','e93m3'],
+  'N54B30':['e90','e82135i','e91335i','e92335i','e93335i'],'N52B25':['e90323'],
+  'N53B30U0':['e92325i','e91325i','e93325i'],'N53B30O0':['e92330i','e91330i','e93330i'],
   'N43B20':['e87120i'],'S58B30':['m3g80'],'S68B44':['x6mf96'],
   'K20A-EuroR':['cl7'],'W11B16':['r53'],'N18B16':['r56'],'B48-CooperS':['f56'],'B48-JCW':['f60jcw'],'B38A15':['f45tourer'],
   'BP-ZE-NA':['na8'],'BP-ZE-NB':['nb1'],'BP-VE':['nb8'],'B6-ZE':['na6'],
@@ -38,11 +40,11 @@ const groups={
 };
 const boxers=new Set(['wrxsti','wrx','gt86','gr86','cayman98727','cayman987']);
 const vEngines=new Set(['e60m5','prado14','sv650','vipervx','f458italia','f458speciale','broncoraptor','r35','grs184']);
-const crossPlane=new Set(['c6z06','sq7','x6mf96','saloon03','majesta04']);
+const crossPlane=new Set(['e92m3','c6z06','sq7','x6mf96','saloon03','majesta04']);
 const boost={e60535d:1.7,e46330cd:1.3,x7g07:1.6,r56:.8,f56:1.0,f60jcw:1.4,e90:.6,e82135i:.6,m3g80:1.7,x6mf96:1.5,gryaris:1.6,wrxsti:1.1,pickup15:1.3,gti7:.8,golf7r:1.2,gt93:.8,r32:.8,r34:1.,sport95:.9,r35:1.};
 const reuse={B16B:['ek9','stock'],M54B30:['e46330ci','tuned'],F136FB:['f458italia','tuned'],LS7:['c6z06','reference_ir'], 'EJ207':['wrxsti','stock'],'G16E-GTS':['gryaris','stock'],'Viper-8.4':['vipervx','stock'],'13B-MSP':['rx8','stock'],'1GD-FTV':['pickup15','stock'],JC92:['monkey125','stock'],'CFMOTO-449':['cf450sr','stock']};
 const familyOf=engine=>{
-  for(const family of ['M54','M57','K20A','B18C','RB26DETT','F136','B48','PE-VP','LF-VE','BP-ZE','1NZ-FXE','EA888','L15A','M16A'])if(engine.startsWith(family))return family;
+  for(const family of ['M54','M57','N53','K20A','B18C','RB26DETT','F136','B48','PE-VP','LF-VE','BP-ZE','1NZ-FXE','EA888','L15A','M16A'])if(engine.startsWith(family))return family;
   return engine;
 };
 const generated=path.join(__dirname,'generated'),profiles=path.join(__dirname,'profiles/engines');
@@ -66,6 +68,7 @@ for(const [engine,ids] of Object.entries(groups)){
     ...(aspiration==='supercharger'?{superchargerKind:'roots',boostBar:.8}:{}),
   };
   if(id==='zc32s'||id==='zc33s')profile.drive='front';
+  if(id.startsWith('e92'))Object.assign(profile,{body:'coupe',rimInch:v.wheels.front.rimIn});
   // Common CP9A GSR. The boost setpoint is an acoustic estimate.
   if(engine==='4G63T-CP9A')Object.assign(profile,{drive:'all',boostBar:1.05});
   if(engine==='R26B')Object.assign(profile,{body:'coupe',placement:'mid',insulation:'stripped',rimInch:18,exhaust:'straight'});
@@ -88,7 +91,7 @@ for(const [engine,ids] of Object.entries(groups)){
   fs.writeFileSync(path.join(profiles,engine+'.json'),JSON.stringify(profile,null,2)+'\n');
   const rpmMax=Math.max(...ids.map(i=>vehicles[i].spec.maxRpm)),idle=Math.min(...ids.map(i=>vehicles[i].spec.idleRpm));
   const rpms=[...new Set([idle,...[.32,.5,.68,.83,.955].map(f=>Math.round(rpmMax*f/50)*50)])];
-  if(engine==='R26B')rpms.push(s.redline);
+  if(engine==='R26B'||engine==='S65B40')rpms.push(s.redline);
   catalog.engines[engine]={family:familyOf(engine),profile:'profiles/engines/'+engine+'.json',vehicles:ids,rpms,spool:sound.turbo?.spool??null,reuse:prior??null};
   for(const model of ids){
     const rec=vehicles[model],spec=rec.spec;

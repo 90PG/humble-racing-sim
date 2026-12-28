@@ -1,0 +1,44 @@
+{
+  "id": "e92m3",
+  "sources": [
+    {
+      "scope": "2008 E92 M3 欧规后驱，标准转向机",
+      "url": "https://www.press.bmwgroup.com/global/article/attachment/T0012025EN/16683#page=15",
+      "ratio": 12.5,
+      "diameterM": 11.7,
+      "assist": "HPS"
+    },
+    {
+      "scope": "BMW TIS 32 00，2007 年 12 月 E92 M3 标准定位，前后束角为整轴值",
+      "url": "https://workshop-manuals.com/bmw/3_series_e92/m3_s65_coupe/3_technical_data/32__steering_and_wheel_alignment/0__electronic_chassis_alignment/5_td__wheel_alignment_e92___m3___series/",
+      "camberFrontDeg": -1.167,
+      "toeFrontDeg": 0.167,
+      "camberRearDeg": -1.75,
+      "toeRearDeg": 0.167
+    }
+  ],
+  "estimated": {
+    "lockDeg": 32.182,
+    "pneumaticTrailMm": 15.4,
+    "yawKgM2": 2611.9,
+    "frontNPerRad": 119689,
+    "rearNPerRad": 115823,
+    "shaftDampingNms": 0.6378,
+    "turns": 2.235,
+    "casterDeg": 7.3,
+    "mechanicalTrailMm": 24.5
+  },
+  "control": {
+    "driverRate": 26,
+    "peakSlipRatio": 0.97
+  },
+  "evidence": {
+    "ratio": "exact",
+    "diameterM": "exact",
+    "assist": "exact",
+    "camberFrontDeg": "exact",
+    "toeFrontDeg": "exact",
+    "camberRearDeg": "exact",
+    "toeRearDeg": "exact"
+  }
+}

@@ -307,6 +307,19 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'dc5s':
     case 'dc5saunz':
     case 'e90':
+    case 'e90m3':
+    case 'e91325i':
+    case 'e91330i':
+    case 'e91335i':
+    case 'e92325i':
+    case 'e92330i':
+    case 'e92335i':
+    case 'e92335d':
+    case 'e92m3':
+    case 'e93325i':
+    case 'e93330i':
+    case 'e93335i':
+    case 'e93m3':
     case 'broncoraptor':
     case 'e46330ci':
     case 'e46330cd':

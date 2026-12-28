@@ -50,6 +50,10 @@ const {makeCar}=createCarObject({
   carColorOf:()=>0xffffff,contactShadow:()=>new T.Texture()
 });
 const player=makeCar('e90'),{models}=player;
+const e9xModels=[
+  'e90','e90323','e90m3','e91325i','e91330i','e91335i',
+  'e92325i','e92330i','e92335i','e92335d','e92m3','e93325i','e93330i','e93335i','e93m3'
+];
 const vaModels=['wrxsti','wrx'];
 const miniDrawing={r53jcw:'r53',r56jcw:'r56',f56jcw:'f56'};
 const miniHatches=[...Object.values(miniDrawing),...Object.keys(miniDrawing)];
@@ -240,6 +244,68 @@ test('E90 335i M-sport uses staggered 18-inch star wheels',()=>{
     mm(wheel.radius*2,[637.2,635.7][i],'outside diameter');
     mm(wheel.rimRadius*2,457.2,'rim diameter');
     mm(wheel.rimWidth,[203.2,215.9][i],'rim width');
+  }
+});
+
+test('E9x assemblies keep their lamp positions and individual exhaust outlets',()=>{
+  for(const id of e9xModels.slice(2)){
+    const {shell}=models[id],{headCenter,frontIndicator,rearIndicator}=CAR_SHAPES[id];
+    shell.updateMatrixWorld(true);
+    for(const side of [-1,1]){
+      for(const [signal,sign] of [[headCenter,1],[frontIndicator,1],[rearIndicator,-1]]){
+        const [x,y,z]=signal;
+        const ray=new T.Raycaster(new T.Vector3(side*x,y,3*sign),new T.Vector3(0,0,-sign));
+        const [hit]=ray.intersectObject(shell,true);
+        assert.equal(hit.object.material,sign>0?shell.userData.headlamps.head:player.tail,id+' lamp');
+        assert.ok(Math.abs(hit.point.z-z)<.003,id+' signal sits on its lens');
+      }
+    }
+    assert.ok(nativeExhausts.has(id),id);
+    const tips=exhaustLayouts[id];
+    const expected=id.endsWith('m3')?[-335,-237,237,335]:/335[di]$/.test(id)?[-514,514]:[467,558];
+    assert.deepEqual(tips.map(t=>t.x).sort((a,b)=>a-b),expected,id+' tailpipe centres');
+    for(const {x,y,depth} of tips){
+      const ray=new T.Raycaster(new T.Vector3(x/1000,y/1000,-3),new T.Vector3(0,0,1));
+      const [cap]=ray.intersectObject(shell,true);
+      assert.ok(cap.point.z+depth/1000>.09&&cap.point.z+depth/1000<.11,id+' hollow bore');
+    }
+  }
+});
+
+test('E9x LCI panels change the overhangs and lamps while keeping the wheelbase',()=>{
+  for(const [family,earlyLength,lateLength,rearTrack] of [
+    ['e91',4520,4527,1529],['e92',4580,4612,1513],['e93',4580,4612,1513]
+  ]){
+    const early=family+'325i',late=family+'330i';
+    for(const [id,length,track] of [[early,earlyLength,1513],[late,lateLength,rearTrack]]){
+      const sp=CAR_SPECS[id],shell=models[id].shell;
+      shell.updateMatrixWorld(true);
+      const body=new T.Box3().setFromObject(shell.children[0],true);
+      mm(body.max.z-body.min.z,length,id+' front to rear bumper');
+      mm(sp.bodyLength,length,id+' simulated body length');
+      mm(sp.wheelbase,2760,id+' wheelbase');
+      mm(sp.axleTracks[1],track,id+' rear track');
+    }
+    assert.notEqual(CAR_SHAPES[early].mesh,CAR_SHAPES[late].mesh);
+    assert.ok(CAR_SHAPES[early].headCenter[2]<CAR_SHAPES[late].headCenter[2],family+' headlamps');
+  }
+});
+
+test('only the fixed-roof E9x M3s have a removable painted boot lip over a complete deck',()=>{
+  for(const id of e9xModels.slice(2)){
+    const {shell,factoryWing,paint}=models[id];
+    const equipped=id==='e90m3'||id==='e92m3';
+    assert.equal(!!factoryWing,equipped,id);
+    if(!equipped)continue;
+    assert.equal(factoryWing.material,paint);
+    assert.ok(CAR_SHAPES[id].wingFit.styles.includes('none'));
+    shell.updateMatrixWorld(true);
+    for(const x of [-.56,-.24,.24,.56]){
+      const z=(id==='e90m3'?-2.31:-2.35)+(Math.abs(x)>.4?.025:0);
+      const ray=new T.Raycaster(new T.Vector3(x,2,z),new T.Vector3(0,-1,0));
+      const [top]=ray.intersectObject(factoryWing),[lid]=ray.intersectObject(shell.children[0]);
+      assert.ok(top&&lid&&top.point.y-lid.point.y>.008&&top.point.y-lid.point.y<.03,id+' lip at '+x);
+    }
   }
 });
 
@@ -1321,12 +1387,19 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
 test('redrawn traffic cars preserve the player model’s window positions and normals',()=>{
   const fleet=trafficMeshes({T,models,shapes:CAR_SHAPES,scene:new T.Scene(),capacity:1,shadow:new T.Texture(),ground:()=>0});
   try{
-    for(const id of [...swiftModels,...swiftSport6MT,...miniHatches,'sport95','r34','r35',...vaModels,...fitModels,...golfModels,'focusrs',...rx8Models,...toyota86,'gt93',...toyotaHybrids,'gtir','evo3',...cp9aModels,'gryaris','utility16','prado14',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw',...efModels,'eg6','broncoraptor','e90','e90323','e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
+    for(const id of [...swiftModels,...swiftSport6MT,...miniHatches,'sport95','r34','r35',...vaModels,...fitModels,...golfModels,'focusrs',...rx8Models,...toyota86,'gt93',...toyotaHybrids,'gtir','evo3',...cp9aModels,'gryaris','utility16','prado14',...integraB18Models,...dc5Models,...ek9Models,'ep3','ep3fl','fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw',...efModels,'eg6','broncoraptor',...e9xModels,'e82135i','e87120i','m3g80','f45tourer','x6mf96',...f458s]){
       const {shell}=models[id];
       const car={x:0,y:0,z:0,type:id,fx:0,fz:1,pitch:0,yaw:0,style:0,edge:{from:0},halfWidth:1,halfLength:2.5};
       fleet.render([car],car,0,0);
-      const source=shell.children.find(m=>m.material.roughness===.19).geometry.attributes;
-      const baked=fleet.meshes.find(m=>m.name==='Traffic '+id+' glass').geometry.attributes;
+      const pane=CAR_SHAPES[id].cockpit?shell.getObjectByName('Roadster curved windscreen'):
+        shell.children.find(m=>m.material?.roughness===.19);
+      const traffic=fleet.meshes.find(m=>m.name==='Traffic '+id+' glass');
+      const source=pane.geometry.attributes,baked=traffic.geometry.attributes;
+      if(CAR_SHAPES[id].cockpit){
+        assert.ok(traffic.material.transparent&&!traffic.material.depthWrite&&!traffic.castShadow,id);
+        assert.equal(baked.color.itemSize,4,id);
+        for(let i=0;i<baked.color.count;i++)assert.ok(Math.abs(baked.color.getW(i)-pane.material.opacity)<1e-6,id);
+      }
       for(const field of ['position','normal']){
         const a=source[field].array,b=baked[field].array;
         assert.equal(a.length,b.length);
@@ -1563,7 +1636,7 @@ const roadsters=['s2000','na6','na8','nb1','nb8',...ncModels,...ndModels];
 
 test('wrapped front and rear lamps stay visible past the bumper and trim',t=>{
   const ray=new T.Raycaster(),point=new T.Vector3();
-  for(const id of ['prado14',...f458s,'broncoraptor','e90','e90323','f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e60m5','e46330ci','e46330cd','e82135i','e87120i','cl7',...miniHatches,...ek9Models,'fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw',...efModels,'eg6',...integraB18Models,...dc5Models,'city13','zc31s',...swiftSport6MT,'utility16','crv','gt93','tour01','r32','sport95','r34','r35','saloon03','sedan05',...vaModels,...golfModels,'focusrs',...rx8Models,...toyota86,...toyotaHybrids,'gtir','evo3',...cp9aModels,'gryaris',...fitModels,...roadsters]){
+  for(const id of ['prado14',...f458s,'broncoraptor',...e9xModels,'f45tourer','m3g80','x6mf96','pickup15','van20','hiace200','e60535d','e60m5','e46330ci','e46330cd','e82135i','e87120i','cl7',...miniHatches,...ek9Models,'fd2','fl5','sq7','x7g07','cayman98727','cayman987','c6z06','vipervx','grs184','majesta04','f60jcw',...efModels,'eg6',...integraB18Models,...dc5Models,'city13','zc31s',...swiftSport6MT,'utility16','crv','gt93','tour01','r32','sport95','r34','r35','saloon03','sedan05',...vaModels,...golfModels,'focusrs',...rx8Models,...toyota86,...toyotaHybrids,'gtir','evo3',...cp9aModels,'gryaris',...fitModels,...roadsters]){
     const {shell}=models[id];
     if(shell.popups){
       shell.popups.setTravel(1);
@@ -2397,8 +2470,8 @@ test('E46 M3 arch lips, S54 dome, recessed air dam and paired exhausts survive a
   }
 });
 
-test('E46 Cabriolets have an open four-seat cabin and only one glazed windscreen',()=>{
-  for(const id of ['e46330cicab','e46m3cab']){
+test('E46 and E93 Cabriolets have an open four-seat cabin and only one glazed windscreen',()=>{
+  for(const id of ['e46330cicab','e46m3cab','e93325i','e93330i','e93335i','e93m3']){
     const {mesh}=CAR_SHAPES[id];
     assert.ok(!mesh.roof&&models[id].driver);
     assert.ok(mesh.glass.every(i=>mesh.xyz[3*i+2]>0));
@@ -2408,7 +2481,8 @@ test('E46 Cabriolets have an open four-seat cabin and only one glazed windscreen
         assert.ok(xs.some((x,j)=>side*x>100&&(zs[j]<-640)===row&&mesh.xyz[3*mesh.seat[j]+1]>1000));
       }
     }
-    assert.equal(Math.max(...mesh.frame.map(i=>mesh.xyz[3*i+1])),1320);
+    const header=id.startsWith('e46')?1320:id==='e93m3'?1360:id==='e93330i'?1350:1370;
+    assert.equal(Math.max(...mesh.frame.map(i=>mesh.xyz[3*i+1])),header,id);
   }
 });
 
@@ -3370,6 +3444,10 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
   // glazing and lights. Wheels are siblings of the shell in the rendered car.
   for(const [id,front,rear,target=500] of [
     ['e60535d',852,1101,1256],['e60m5',857,1109,1408],
+    ['e90m3',805,1014,null],['e92m3',805,1049,null],['e93m3',805,1049,null],
+    ['e91325i',755,1005,null],['e91330i',755,1012,null],['e91335i',755,1005,null],
+    ['e92325i',771,1049,null],['e92330i',790,1062,null],['e92335i',771,1049,null],['e92335d',771,1049,null],
+    ['e93325i',771,1049,null],['e93330i',790,1062,null],['e93335i',771,1049,null],
     ['hybrid12',810,635],['nhw20',890,855],['liftback10',900,860],
     ['wrxsti',950,995,1068],['wrx',950,995,1028],['evo3',845,955,738],
     ['evo5',890,950,826],['evo6',890,950,866],['gtir',815,730],
@@ -3428,7 +3506,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
       // ND adds its folded canvas or a complete RF mechanism to the base shell.
       if(ndModels.includes(id))assert.ok(topFaces>0,id+' assembled roof');
       assert.equal(faces,shellFaces+topFaces,id+' assembled triangles');
-      if(swiftModels.includes(id)||swiftSport6MT.includes(id))assert.ok(faces<=1500,id+' body triangles '+faces);
+      if(swiftModels.includes(id)||swiftSport6MT.includes(id)||e9xModels.includes(id))assert.ok(faces<=1500,id+' body triangles '+faces);
       if(ep3Models.includes(id)||efModels.includes(id))assert.ok(faces<=600,id+' body triangles '+faces);
       continue;
     }

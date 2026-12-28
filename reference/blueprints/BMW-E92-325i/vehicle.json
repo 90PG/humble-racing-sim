@@ -1,0 +1,199 @@
+{
+  "id": "e92325i",
+  "prototype": "宝马 325i 双门（E92 2008 欧规，N53B30U0 3.0 L 自吸直六，218 PS，6AT）",
+  "catalog": {"group": "street", "make": "bmw", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "e92",
+    "rank": 0,
+    "badge": "325i",
+    "year": 2008,
+    "gearbox": "6AT",
+    "market": "eu",
+    "cover": false
+  },
+  "zh": {
+    "name": "宝马 325i 双门（E92，2008）",
+    "tag": "宝马 325i 双门（E92，2008）",
+    "aliases": "宝马3系 E9x 双门轿跑 轿跑车 前期 N53B30U0 3.0 L 自吸直六 自动"
+  },
+  "en": {
+    "name": "BMW 325i Coupé (E92, 2008)",
+    "tag": "BMW 325i Coupé (E92, 2008)",
+    "aliases": "BMW325i 3 Series E9x coupe 2-door pre-facelift N53B30U0 NA I6 direct injection 6AT"
+  },
+  "spec": {
+    "name": "宝马 325i 双门（E92，2008）",
+    "tag": "宝马 325i 双门（E92，2008）",
+    "cyl": 6,
+    "drive": "rwd",
+    "caliperColor": 6318453,
+    "rideLift": 0,
+    "wheelbase": 2.76,
+    "bodyLength": 4.58,
+    "mass": 1525,
+    "cgHeight": 0.494,
+    "tw": 1.5065,
+    "axleTracks": [1.5, 1.513],
+    "wdF": 0.509,
+    "rollF": 0.555,
+    "bal": 0.05,
+    "maxSteer": 0.603,
+    "brakeForce": 21700,
+    "driveEfficiency": 0.91,
+    "launchInFirstOnly": true,
+    "maxRpm": 7100,
+    "redline": 7000,
+    "shiftUp": 6890,
+    "shiftDn": 2540,
+    "idleRpm": 750,
+    "launchRpm": 2650,
+    "pedalRate": 11,
+    "shiftTime": 0.16,
+    "gears": [4.171, 2.34, 1.521, 1.143, 0.867, 0.691],
+    "final": 3.462,
+    "reverseRatio": 11.781186,
+    "torqueCurve": [
+      [750, 119],
+      [1100, 168],
+      [1600, 215],
+      [2100, 250],
+      [2400, 270],
+      [4200, 270],
+      [5200, 261],
+      [5650, 257],
+      [6100, 250.473],
+      [6500, 229],
+      [7000, 201],
+      [7100, 184]
+    ],
+    "topSpeed": 69.44444444444444,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000275,
+    "suspK": 39300,
+    "suspD": 3410,
+    "travel": 0.14
+  },
+  "paint": {
+    "source": "https://www.auto-brochures.com/makes/BMW/3%20Series/BMW_US%203SeriesCoupe_2009.pdf#page=8",
+    "options": [
+      {"id": "crimson-red", "code": "A61", "name": {"en": "Crimson Red", "zh": "深绯红"}, "hex": "#9e2833", "press": true},
+      {
+        "id": "alpine-white",
+        "code": "300",
+        "name": {"en": "Alpine White III", "zh": "阿尔卑斯白"},
+        "hex": "#e9eae7",
+        "press": false
+      },
+      {"id": "jet-black", "code": "668", "name": {"en": "Jet Black", "zh": "墨黑"}, "hex": "#202326", "press": false},
+      {
+        "id": "titanium-silver",
+        "code": "354",
+        "name": {"en": "Titanium Silver Metallic", "zh": "钛银"},
+        "hex": "#b8c0c8",
+        "press": false
+      },
+      {
+        "id": "montego-blue",
+        "code": "A51",
+        "name": {"en": "Montego Blue Metallic", "zh": "蒙特哥蓝"},
+        "hex": "#345f91",
+        "press": false
+      },
+      {
+        "id": "monaco-blue",
+        "code": "A35",
+        "name": {"en": "Monaco Blue Metallic", "zh": "摩纳哥蓝"},
+        "hex": "#263d5a",
+        "press": false
+      },
+      {
+        "id": "barbera-red",
+        "code": "A39",
+        "name": {"en": "Barbera Red Metallic", "zh": "巴贝拉红"},
+        "hex": "#692834",
+        "press": false
+      },
+      {
+        "id": "black-sapphire",
+        "code": "475",
+        "name": {"en": "Black Sapphire Metallic", "zh": "黑色蓝宝石"},
+        "hex": "#272b32",
+        "press": false
+      },
+      {
+        "id": "bluewater",
+        "code": "896",
+        "name": {"en": "Bluewater Metallic", "zh": "水蓝"},
+        "hex": "#98b5c8",
+        "press": false
+      },
+      {
+        "id": "space-grey",
+        "code": "A52",
+        "name": {"en": "Space Grey Metallic", "zh": "太空灰"},
+        "hex": "#778692",
+        "press": false
+      },
+      {
+        "id": "atlantic-blue",
+        "code": "A13",
+        "name": {"en": "Atlantic Blue Metallic", "zh": "大西洋蓝"},
+        "hex": "#6692ad",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 8,
+    "accent": "#ff9d52",
+    "ink": "#ffc086",
+    "needle": "#ffac63",
+    "flip": true,
+    "start": -123
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 240, 480], 1, 0], [[120, 360, 600], 1, 0]],
+    "body": 171,
+    "resonance": 408,
+    "mechanical": 0.036,
+    "gas": 1.21,
+    "inertia": 0.325,
+    "diesel": false,
+    "muffleScale": 0.61,
+    "exhaust": {
+      "bank": 1.27,
+      "collector": 1.08,
+      "refl": 0.49,
+      "damp": 0.51,
+      "muffler": [0.34, 0.23, 0.14],
+      "bankB": 1.31,
+      "crossoverMix": 0.5,
+      "tailpipes": [1.16, 1.19]
+    },
+    "bodyGain": [3.2, 1.25]
+  },
+  "engineLab": {"litres": 2.996, "dimensions": [85, 88, 12, 0.408]},
+  "wing": {"seat": 0.997, "span": 0.775, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 467, "y": 306, "depth": 2383, "rx": 37, "ry": 37, "style": "round"},
+      {"x": 558, "y": 306, "depth": 2383, "rx": 37, "ry": 37, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 26},
+  "notes": {
+    "spec": [
+      "N53B30U0，160 kW / 218 PS @ 6100 rpm，270 N·m @ 2400–4200 rpm。",
+      "欧规整备 1525 kg，6AT，倒挡 3.403，原厂 0–100 km/h 7 s。https://www.treffseiten.de/bmw/info/daten/daten_325i_330i_335i_coupe_07_09.pdf",
+      "额定点外的扭矩、换挡、传动效率、阻力、配重、悬架及滚动半径为模拟标定。"
+    ],
+    "sound": ["直六点火顺序 1-5-3-6-2-4，进排气等效长度为估计。"]
+  }
+}
