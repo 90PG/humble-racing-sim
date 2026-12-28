@@ -13,6 +13,10 @@
 
 [原厂轮面与游戏装车对照](checks/model-rim.png) · [轮心正视和斜视](checks/model-hub.png) · [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png) · [共用五门线稿的标定、局限和导出步骤](../swift/README.md)
 
+## 原厂车漆
+
+2004 年 11 月日规 1.5 XS 共八色（含选装珍珠白），见[对应年款目录](https://gazoo.com/catalog/maker/SUZUKI/SWIFT/200411/10024572/)及[铃木原厂补漆色号表](https://www.suzuki.co.jp/accessory_car/touch_up_paint.pdf)。ZCV 石榴橙金属漆的[2005 Swift 数字色样](https://petroljunky.com/paint-codes/suzuki/color/zcv/garnet-orange-metallic/)为 `#a65c38`，另一[补漆数据库](https://carpaintcode.com/paint-code/suzuki/zcv)为 `#894519`，均呈铜橙棕色。[铃木澳洲 2006 年目录第 10 页](https://autocatalogarchive.com/wp-content/uploads/2023/08/Suzuki-Swift-2006-AU.pdf#page=10)亦列石榴橙金属漆。游戏默认展示采用较明亮的 `#a65c38`；首发照片中的红色也保留为选项。ZK1 薰衣草紫采用[数字色样](https://carpaintcode.com/paint-code/suzuki/27h) `#9b8d94`。HEX 为渲染近似值。
+
 ## 车尾复核
 
 [车尾侧影](checks/model-profile.png) · [拖动叠合实车和线稿](../swift/review.html#ZC21S-profile-blend) · [尾灯放大](checks/model-taillight.png) · [尾灯外沿](checks/model-tail-outline.png) · [正后与左右 35° 转光检查](checks/model-tail-angles.png)

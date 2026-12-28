@@ -47,35 +47,64 @@
     "travel": 0.15
   },
   "paint": {
-    "source": "https://www.goo-net-exchange.com/catalog/SUZUKI__SWIFT/",
+    "source": "https://gazoo.com/catalog/maker/SUZUKI/SWIFT/200411/10024572/",
     "options": [
       {
-        "id": "cats-eye-yellow",
-        "name": {"en": "Cat's Eye Yellow", "zh": "猫眼黄"},
-        "hex": "#e9b230",
+        "id": "garnet-orange",
+        "code": "ZCV",
+        "name": {"en": "Garnet Orange Metallic", "zh": "石榴橙金属漆"},
+        "hex": "#a65c38",
         "press": true
       },
       {
         "id": "supreme-red",
-        "name": {"en": "Supreme Red Pearl", "zh": "至尊红珍珠"},
+        "code": "ZDF",
+        "name": {"en": "Supreme Red Pearl 2", "zh": "至尊红珍珠 2 号"},
         "hex": "#b63231",
         "press": false
       },
-      {"id": "boost-blue", "name": {"en": "Boost Blue Pearl", "zh": "加速蓝珍珠"}, "hex": "#32678c", "press": false},
       {
-        "id": "silky-silver",
-        "name": {"en": "Silky Silver Metallic", "zh": "丝缎银"},
-        "hex": "#bcc3c7",
+        "id": "kashmir-blue",
+        "code": "ZCW",
+        "name": {"en": "Kashmir Blue Pearl Metallic", "zh": "克什米尔蓝珍珠金属漆"},
+        "hex": "#3d6e8b",
         "press": false
       },
-      {"id": "pearl-white", "name": {"en": "Pearl White", "zh": "珍珠白"}, "hex": "#eeeae0", "press": false},
       {
         "id": "bluish-black",
-        "name": {"en": "Bluish Black Pearl", "zh": "蓝黑珍珠"},
+        "code": "ZJ3",
+        "name": {"en": "Bluish Black Pearl 3", "zh": "蓝黑珍珠 3 号"},
         "hex": "#24282d",
         "press": false
       },
-      {"id": "kashmir-blue", "name": {"en": "Kashmir Blue", "zh": "克什米尔蓝"}, "hex": "#3d6e8b", "press": false}
+      {
+        "id": "pearl-white",
+        "code": "Z7T",
+        "name": {"en": "Pearl White", "zh": "珍珠白"},
+        "hex": "#eeeae0",
+        "press": false
+      },
+      {
+        "id": "azure-grey",
+        "code": "ZY4",
+        "name": {"en": "Azure Grey Pearl Metallic", "zh": "天青灰珍珠金属漆"},
+        "hex": "#73818a",
+        "press": false
+      },
+      {
+        "id": "silky-silver",
+        "code": "Z2S",
+        "name": {"en": "Silky Silver Metallic", "zh": "丝缎银金属漆"},
+        "hex": "#bcc3c7",
+        "press": false
+      },
+      {
+        "id": "lavender-metallic",
+        "code": "ZK1",
+        "name": {"en": "Lavender Metallic", "zh": "薰衣草紫金属漆"},
+        "hex": "#9b8d94",
+        "press": false
+      }
     ]
   },
   "instruments": {"layout": "twin", "speed": 180, "tach": 8, "accent": "#ff9d63", "ring": "steel", "start": -140},

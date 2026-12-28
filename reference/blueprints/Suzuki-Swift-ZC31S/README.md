@@ -13,6 +13,10 @@
 
 [原厂轮面与游戏装车对照](checks/model-rim.png) · [宽辐根部放大对照](checks/model-fork.png) · [轮心放大对照](checks/model-roots.png) · [轮心正视和斜视](checks/model-hub.png) · [正视](front.png) · [侧视](side.png) · [后视](rear.png) · [俯视](top.png) · [共用五门线稿的标定、局限和导出步骤](../swift/README.md)
 
+## 原厂车漆
+
+2005 年 10 月日规 5MT 共六色，见[对应年款目录](https://gazoo.com/catalog/maker/SUZUKI/SWIFT/200411/10029643/)及[铃木原厂补漆色号表](https://www.suzuki.co.jp/accessory_car/touch_up_paint.pdf)。冠军黄为 ZFT（Champion Yellow 4），同代[铃木 2007 年附件目录](https://www.suzuki.co.jp/accessory_car/catalog-library/swift200707.pdf)也明确标注该色号。数字色样分别给出 [#F3D100](https://carpaintcode.com/paint-code/suzuki/zft) 和 [#F6EA26](https://petroljunky.com/paint-codes/suzuki/color/zft/bright-yellow/)。结合首发照片及 ZC32S、ZC33S 已采用的同色号车漆，游戏统一使用 `#eed848`。HEX 为渲染近似值。
+
 ## 车尾复核
 
 [车尾侧影](checks/model-profile.png) · [拖动叠合实车和线稿](../swift/review.html#ZC31S-profile-blend) · [尾灯放大](checks/model-taillight.png) · [尾灯外沿](checks/model-tail-outline.png) · [正后与左右 35° 转光检查](checks/model-tail-angles.png)
