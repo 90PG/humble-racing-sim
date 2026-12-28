@@ -15,8 +15,8 @@ const series1={
   body:[[-2.255,.310,.623],[-1.35,.885,.801],[1.35,.885,.847],[2.18,.321,.518]],
   cabin:[[.862,.773,-1.584,.711,.749,.950],[1.340,.590,-.790,-.434,.577,1.278]],
   windscreen:[.884,.692,.987,1.340],
-  headCenter:[.645,.659,1.838223],frontIndicator:[.736,.669,1.760039],
-  rearIndicator:[.683,.831,-1.989223],indicatorSize:[.082,.037]
+  headCenter:[.645,.659,1.837897],frontIndicator:[.736,.669,1.767923],
+  rearIndicator:[.683,.831,-2.000347],indicatorSize:[.082,.037]
 };
 const standard={...series1,mesh:withoutFog(rx8Mesh)};
 const series2={
@@ -25,12 +25,13 @@ const series2={
   body:[[-2.280,.354,.648],[-1.35,.885,.801],[1.35,.885,.847],[2.190,.451,.551]],
   cabin:[[.871,.773,-1.584,.711,.749,.982],[1.340,.590,-.790,-.434,.577,1.278]],
   windscreen:[.912,.692,1.006,1.340],
-  headCenter:[.644,.672,1.834475],frontIndicator:[.760,.691,1.741166],
-  rearIndicator:[.620,.844,-2.099131],indicatorSize:[.079,.039]
+  headCenter:[.644,.672,1.841640],frontIndicator:[.760,.691,1.736770],
+  rearIndicator:[.620,.844,-2.099132],indicatorSize:[.079,.039]
 };
 const standard08={...series2,mesh:withoutFog(rx8s08Mesh)};
 const rs={
   ...series2,mesh:rx8rsMesh,roofline:rx8rsRoofline,sideGlass:rx8rsSideGlass,
+  headCenter:[.644,.672,1.841669],frontIndicator:[.760,.691,1.736718],
   rimColor:0x686c73
 };
 
@@ -40,6 +41,8 @@ export default {
   rx8:{...series1},
   rx8ms:{
     ...series1,mesh:rx8msMesh,roofline:rx8msRoofline,sideGlass:rx8msSideGlass,
+    headCenter:[.645,.659,1.837139],frontIndicator:[.736,.669,1.755111],
+    rearIndicator:[.683,.831,-2.000272],
     body:[...series1.body.slice(0,3),[2.18,.412,.507]]
   },
   rx8e06:{...standard},

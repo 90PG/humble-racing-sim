@@ -176,7 +176,7 @@ def build():
         def row(data):
             return [(x,h,sign*(axle+d)) for x,h,d in data]
         lip = row([
-            (815,196,382),(855,339,382),(870,467,360),(879,570,302),
+            (815,196,382),(855,339,382),(870,467,360),(878 if car=='rx8' else 879,570,302),
             (883,651,220),(885,701,117),(885,719,0),
             (885,701,-117),(883,651,-220),(878,570,-302),
             (869,467,-360),(850,339,-382),(808,207,-382)])
@@ -392,17 +392,17 @@ def build():
             strip('grille',[a,b,c],[l,m,n])
             strip('fog',[l,m,n],[g,e,d])
         strip('paint',sill_top[2:5],duct[:3])
-        turn(duct[0],sill_top[2],mouth[2],mouth[3])
+        paint(duct[0],sill_top[2],mouth[2],mouth[3])
         paint(duct[0],mouth[3],duct[-1])
         paint(duct[2],sill_top[4],f[1])
-        turn(duct[2],f[1],f[2],duct[3])
+        paint(duct[2],f[1],f[2],duct[3])
     else:
         # 2003 bumper. The narrow upper grille sits above a separate,
         # much wider cooling slot. Both ends of the chin turn up into it.
         lip = [(0,184,2112),(303,185,2077),(527,193,2018),
-               (652,196,1954),(764,196,1831),f[0]]
+               (652,196,1954),(766,196,1812),f[0]]
         sill_top = [(0,276,2162),(243,282,2125),(424,289,2071),
-                    (558,300,2019),(746,303,1877),f[1]]
+                    (569,300,2034),(746,303,1877),f[1]]
         strip('paint',lip[2:],sill_top[2:])
         chin = [(0,253,2134),(302,253,2098),(452,241,2041)]
         strip('grille',lip[:3],chin)
@@ -410,14 +410,14 @@ def build():
         strip('paint',chin,sill_top[:3])
         base_f = base(lip[:-1],ff)
         mouth = [(0,296,2160),(181,311,2138),(263,338,2118),
-                 (334,477,2133),(321,511,2143),(209,516,2168),(0,518,front)]
+                 (338,482,2141),(321,511,2143),(209,516,2168),(0,518,front)]
         recess = [(x*.952,416+(y-416)*.86,z-39) for x,y,z in mouth]
         strip('trim',mouth,recess)
         strip('grille',recess[:4],recess[3:][::-1])
         strip('paint',sill_top[:3],mouth[:3])
 
-        duct = [(407,316,2084),(550,323,2020),(691,350,1939),
-                (724,446,1900),(564,429,2044),(449,412,2094)]
+        duct = [(407,316,2084),(564,323,2034),(691,350,1939),
+                (725,446,1916),(574,424,2031),(449,412,2081)]
         throat = [(x-7,384+(y-384)*.84,z-30) for x,y,z in duct]
         bridge('trim',duct,throat)
         # The small round fog lamp is in the inboard end of each duct.
@@ -431,7 +431,7 @@ def build():
             fan('grille',surround[i],*[(fog+fog)[j] for j in range(a,b+1)],surround[(i+1)%4])
         face('fog',*fog)
         strip('paint',sill_top[2:5],duct[:3])
-        turn(duct[0],sill_top[2],mouth[2],mouth[3])
+        paint(duct[0],sill_top[2],mouth[2],mouth[3])
         paint(duct[0],mouth[3],duct[-1])
         paint(duct[2],sill_top[4],f[1])
         paint(duct[2],f[1],f[2],duct[3])
@@ -447,7 +447,7 @@ def build():
     else:
         # The early lens has a round outer corner, a high, nearly level
         # brow and a low inner tip pointing towards the centre grille.
-        lower = [(430,589,2022),(565,600,1909),(683,612,1828),
+        lower = [(430,589,2022),(565,600,1909),(683,612 if mazdaspeed else 616,1828),
                  (749,631,1767),(782,714,1675)]
         upper = [lower[0],(509,687,1924),(628,711,1832),
                  (739,728,1732),lower[4]]
@@ -457,12 +457,9 @@ def build():
     strip('paint',mouth[4:][::-1],brow)
     turn(brow[2],upper[1],lower[0],mouth[4])
     paint(mouth[4],lower[0],mouth[3])
-    paint(mouth[3],lower[0],duct[5])
-    turn(duct[5],duct[4],lower[1],lower[0])
-    turn(duct[4],duct[3],lower[2],lower[1])
-    paint(duct[3],lower[2],lower[3])
+    strip('paint',[mouth[3],duct[5],duct[4],duct[3]],lower[:4])
     paint(duct[3],lower[3],f[2])
-    turn(f[2],lower[3],lower[4],f[3])
+    paint(f[2],lower[3],lower[4],f[3])
 
     # The central rise forms the rotor-shaped ridge visible in plan.
     cowl = [(0,887,987),(291,878,953),(493,859,879),(692,850,732)]
@@ -608,7 +605,7 @@ def build():
         paint(rim[0],edge,rim[7])
     else:
         turn(rim[0],haunch[1],haunch[0],rim[7])
-    turn(rim[0],rim[1],haunch[2],haunch[1])
+    paint(rim[0],rim[1],haunch[2],haunch[1])
     paint(rim[1],corner[4],haunch[2])
     ledge = [(0,667,-2247),(315,667,-2224),(507,667,-2175),
              (639,667,-2125),(729,667,-2055),(771,667,-1947),(805,667,-1798)]
@@ -650,8 +647,8 @@ def build():
         face('tail',low[3],low[4],high[3])
         face('tail',high[3],low[4],high[4])
     strip('paint',seam[1:4],low[:3])
-    turn(seam[3],seam[4],low[3],low[2])
-    turn(seam[4],seam[5],low[4],low[3])
+    paint(seam[3],seam[4],low[3],low[2])
+    paint(seam[4],seam[5],low[4],low[3])
     deck = [(0,976,-2143),(354,965,-2126),(537,956,-2078),
             (666,945,-2009),(724,932,-1923)]
     if facelift:
@@ -662,23 +659,23 @@ def build():
     paint((0,840,-2170),high[0],deck[1],deck[0])
     paint(deck[1],high[0],high[1])
     strip('paint',high[1:3],deck[1:3])
-    turn(deck[2],deck[3],high[3],high[2])
-    turn(deck[3],deck[4],high[4],high[3])
+    (paint if facelift else turn)(deck[2],deck[3],high[3],high[2])
+    (paint if facelift else turn)(deck[3],deck[4],high[4],high[3])
     waist = (777,873,-1774)
     paint(return_edge,seam[5],low[4])
-    turn(low[4],high[4],waist,return_edge)
+    paint(low[4],high[4],waist,return_edge)
     paint(waist,high[4],deck[4])
 
     # The shoulder continues above the wheel opening into the rear corner.
-    rear_belt = [(804,838,-1080),(798,850,-1350),(787,862,-1590)]
-    strip('paint',r[7:4:-1],rear_belt)
-    paint(r[5],rear_belt[2],r[4])
-    turn(waist,return_edge,r[4],rear_belt[2])
-    paint(rear_belt[2],waist,deck[4])
+    rear_belt = [(804,838,-1080),(787,862,-1590)]
+    paint(r[7],r[6],rear_belt[0])
+    paint(r[6],r[5],rear_belt[1],rear_belt[0])
+    paint(r[5],rear_belt[1],r[4])
+    paint(waist,return_edge,r[4],rear_belt[1])
+    paint(rear_belt[1],waist,deck[4])
     paint(B,r[7],rear_belt[0])
     paint(B,rear_belt[0],rear_belt[1],D)
-    paint(D,rear_belt[1],rear_belt[2])
-    paint(D,rear_belt[2],deck[4])
+    paint(D,rear_belt[1],deck[4])
     back = [(0,999,-1772),(338,994,-1745),(525,982,-1680),(620,971,-1575)]
     if facelift:
         back = [(0,1023,-1772),(338,1019,-1745),(525,1007,-1680),(620,990,-1575)]
@@ -787,6 +784,8 @@ def build():
         anchors += lip[:-1]
     if facelift:
         anchors += low[1:4]+high[1:4]
+    elif not mazdaspeed:
+        anchors.append(mouth[3])
     positions = flatten_panels(vertices,faces,materials,{tuple(round(n,3) for n in v) for v in anchors})
     outline,w = ([positions[p] for p in row] for row in (outline,w))
     vertices = {p:i for i,p in enumerate(positions.values())}
