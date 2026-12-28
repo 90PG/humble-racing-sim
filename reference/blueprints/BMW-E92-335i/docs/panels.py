@@ -517,8 +517,11 @@ class Body:
         # Outside of the front/rear screens and top of the door skins.
         # The E91's cargo glass extends nearly to its upright tailgate.
         a = (796 if t or s else 784,877 if t or s else 893,710 if t or s else 749)
+        # Keep the E93 belt corner on the plane through the rear arch
+        # and the two outer corners of the moving cover.
+        cab_x = 729.832 if m else 728.347 if self.lci else 729.857
         d = ((776,969,-1925) if t else (774,976,-1530) if s else
-             (762,998,-1475) if self.open else (763,979,-1473))
+             (cab_x,998,-1475) if self.open else (763,979,-1473))
         cowl = [(0,970,945),(386,955,896),(717,932,a[2]+23)]
         if self.two_door:
             rise = (976-929)/(1340-945)
