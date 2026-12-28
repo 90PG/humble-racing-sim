@@ -118,9 +118,32 @@ function clampCameraToBore(position,anchor,radius){
   position.x+=move*dz;position.z-=move*dx;
   position.y=clamp(position.y,y+BORE_FLOOR,y+bore.clearance-margin);
 }
-function cameraGround(position,anchor,clearance){
-  if(game.track.cityMap&&cameraBore(position,anchor))return;
-  position.y=Math.max(position.y,groundHeight(position.x,position.z)+clearance);
+function cameraDeckHeight(position,car){
+  const {parkingDeck:deck,bikePark}=game.track;
+  const {x,z}=position;
+  if(!car||!deck?.height||deck.near?.(x,z)===false||bikePark?.near(x,z))return -Infinity;
+  // Use the vehicle's layer even when the camera is still inside the exit.
+  // A lower floor under a crossing road must not replace the road terrain.
+  const p=car.position;
+  let ref=car.refY??p.y;
+  const floor=deck.height(x,z,ref);
+  if(Math.abs(floor-ref)<=.5)return floor;
+  // A full camera arm can span more than the half-metre layer tolerance
+  // on a ramp. Follow consecutive sections without jumping to another slab.
+  const steps=Math.ceil(Math.hypot(x-p.x,z-p.z)/2);
+  for(let i=1;i<=steps;i++){
+    const y=deck.height(lerp(p.x,x,i/steps),lerp(p.z,z,i/steps),ref);
+    if(Math.abs(y-ref)>.5)return -Infinity;
+    ref=y;
+  }
+  return steps?ref:-Infinity;
+}
+function cameraGround(position,anchor,clearance,car){
+  if(game.track.cityMap&&cameraBore(position,anchor))return false;
+  const floor=cameraDeckHeight(position,car);
+  const ground=floor===-Infinity?groundHeight(position.x,position.z):floor;
+  position.y=Math.max(position.y,ground+clearance);
+  return floor!==-Infinity;
 }
 function externalCameraDistance(anchor,offset,length,radius){
   let clearLength=structureCameraDistance(anchor,offset,length,radius);
@@ -273,7 +296,10 @@ function updateCamera(dt,focusCar=game.car){
     const up=lerp(elevation+speed*.012,1.1+dist*Math.sin(viewPitch),orbitBlend);
     const desired=focusCar.position.clone().add(new T.Vector3(-Math.sin(ang)*back,up,-Math.cos(ang)*back));
     desired.y+=lift;
-    cameraGround(desired,anchor,1.1-.1*orbitBlend);
+    const onDeck=cameraGround(desired,anchor,1.1-.1*orbitBlend,focusCar);
+    // Aim at a reachable point under low slabs instead of damping toward
+    // the ceiling every frame. Still check the interpolated path for walls.
+    if(onDeck&&!cameraSnap)constrainCameraPosition(desired,anchor,true);
     placeExternalCamera(desired,anchor,dt,(focusCar.spec?.bicycle?10:6)+10*orbitBlend,true);
     if(ride){
       f.set(Math.sin(focusCar.yaw+lead),0,Math.cos(focusCar.yaw+lead));

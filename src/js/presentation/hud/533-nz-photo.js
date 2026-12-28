@@ -37,7 +37,7 @@ function nzPhotoMode(){
       c.position.copy(pivot).add(offset);
       if(mode==='car')clampCameraToBore(c.position,pivot,.2);
     }
-    cameraGround(c.position,pivot,.24);
+    cameraGround(c.position,pivot,.24,mode==='car'?game.car:null);
     c.up.set(0,1,0);
     if(mode==='free')c.lookAt(offset.negate().add(c.position));
     else c.lookAt(pivot);
