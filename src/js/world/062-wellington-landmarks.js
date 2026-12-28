@@ -2639,6 +2639,225 @@ function wellingtonWharenui(add,box){
   box(0,1.52,8.5,1.93,2.53,.15,0x302a26);
 }
 
+// Former Wellington Teachers' College, 26 Donald Street. Only the three
+// retained structures and their connecting spaces, not the proposed village.
+// LINZ Wellington 2025 BQ31_1000_2029, DEM/DSM BQ31_10000_0203 (CC BY 4.0).
+// NZTM 1745890,5428060, axes along Donald St. Heights relative to RL 177.
+function buildKaroriCollege({root,toWorld,yardSurface,lotBeds}){
+  const p=toWorld(-2849.617,-12.307);
+  const site=new T.Group();
+  site.name='VUW · Karori (former campus)';
+  site.position.set(p.x,177,p.z);
+  site.rotation.y=(p.yaw||0)+.38655;
+  const mat=asset('mat:vuw:karori',()=>new T.MeshStandardMaterial({
+    vertexColors:true,side:T.DoubleSide,roughness:.84,metalness:.055
+  }));
+  const precast=0xbab4a6,trim=0xe0ded1,shadow=0x55534f,glass=0x344b53,
+    steel=0x383d3d,red=0x973e31,roof=0xc7c8c3,concrete=0x89877f;
+  const cube=new T.BoxGeometry().toNonIndexed();
+  let parts;
+  function block(name,make){
+    const geometry=asset('geo:vuw:karori:'+name,()=>{
+      parts=[];
+      make();
+      const g=mergeGeo(parts);
+      for(const [piece] of parts)if(piece!==cube)piece.dispose();
+      return g;
+    });
+    const mesh=new T.Mesh(geometry,mat);
+    mesh.name=name;
+    mesh.castShadow=mesh.receiveShadow=true;
+    site.add(mesh);
+  }
+  function box(x,y,z,w,h,d,color,angle=0,roll=0){
+    parts.push([cube,color,xform(x,y,z,0,angle,roll,w,h,d)]);
+  }
+  function face(points,color){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));
+    g.computeVertexNormals();
+    parts.push([g,color,xform()]);
+  }
+  // Local +Z faces out. The concrete lintels stand proud of the recessed
+  // glazing, with a narrow opening light above each pair of windows.
+  function bays(x,z,angle,width,n,y,h,apron){
+    const c=Math.cos(angle),s=Math.sin(angle),pitch=width/n;
+    const panel=(u,v,t,w,b,d,color)=>box(x+c*u+s*t,y+v,z-s*u+c*t,w,b,d,color,angle);
+    panel(0,h/2,0,width,h,.14,glass);
+    panel(0,apron/2,.09,width,apron,.23,precast);
+    panel(0,h-.16,.18,width+.16,.32,.55,trim);
+    panel(0,h-.92,.095,width,.085,.12,steel);
+    for(let i=0;i<=n;i++){
+      const u=i*pitch-width/2;
+      panel(u,h/2,.19,.23,h,.52,precast);
+      if(i===n)break;
+      panel(u+pitch/2,h/2,.09,.082,h,.13,steel);
+      panel(u+pitch/2,apron+.055,.16,pitch,.11,.34,trim);
+    }
+  }
+  block('Allen Ward VC Hall',()=>{
+    // The recessed auditorium sits inside a lower ring of circulation space.
+    box(27.2,-2.89,3.75,24.1,12.9,21.1,precast);
+    box(27.2,3.72,3.75,24.85,.32,21.94,roof);
+    box(26.18,5.42,3.96,17.72,3.02,17.72,shadow);
+    bays(17.28,3.96,-Math.PI/2,17.64,6,4.06,2.77,.72);
+    for(const side of [-1,1]){
+      bays(27.2,3.75+side*10.59,side<0?Math.PI:0,23.96,8,-.64,4.12,1.04);
+      box(27.2,3.52,3.75+side*10.97,24.8,.26,.28,red);
+      bays(26.18,3.96+side*8.91,side<0?Math.PI:0,17.64,6,4.06,2.77,.72);
+      for(let j=0;j<=6;j++)box(17.36+j*2.94,5.38,3.96+side*9.05,.27,3.05,.53,trim);
+    }
+    // Folded low hip with four distinct roof planes and perimeter flashing.
+    const corners=[[17,7.15,-5.25],[35.36,7.15,-5.25],[35.36,7.15,13.2],[17,7.15,13.2]];
+    for(let i=0;i<4;i++)face([corners[i],corners[(i+1)%4],[26.18,7.96,3.96]],roof);
+    box(26.18,7.02,3.975,18.43,.27,18.53,trim);
+    // Tall stage house on the street side with deep, paired vertical ribs.
+    box(39.52,-.34,3.94,6.55,18.36,13.06,0xa5a095);
+    box(39.52,8.94,3.94,6.95,.32,13.55,trim);
+    box(42.84,4.13,3.94,.12,7.93,12.93,0x827e75);
+    for(let i=0;i<=6;i++){
+      const z=-2.48+2.14*i;
+      box(42.99,4.12,z,.45,8.9,.29,precast);
+      box(43.12,4.12,z+.23,.19,8.9,.095,trim);
+    }
+    for(const side of [-1,1]){
+      const z=3.94+side*8.39;
+      bays(39.33,z,Math.PI/2,3.38,2,-.84,4.29,.15);
+      box(40.27,2.84,z,2.35,.23,3.68,red);
+      box(40.1,-2.88,z,2.15,4.26,3.63,concrete);
+      for(let j=0;j<5;j++)box(41.34+.31*j,-2.5-.085*j,z,.32,3.16-.17*j,3.63,precast);
+    }
+    box(42.98,.12,4,.36,1.2,13.5,concrete);
+  });
+  block('Tennant Block',()=>{
+    box(13.75,-4.62,-31.22,13.18,15.6,19.31,precast);
+    for(let floor=0;floor<2;floor++){
+      const y=-3.78+3.52*floor;
+      for(const side of [-1,1]){
+        bays(13.75+side*6.62,-31.22,side*Math.PI/2,19.21,7,y,3.52,.92);
+        bays(13.75,-31.22+side*9.71,side<0?Math.PI:0,13.1,5,y,3.52,.92);
+      }
+    }
+    // Single pitch rises towards the pool parking aisle.
+    const slope=.087;
+    box(13.75,3.59,-31.22,13.62,.72,19.63,shadow,0,slope);
+    box(13.75,4.58,-31.22,14.18,.31,20.12,roof,0,slope);
+    box(13.75,4.09,-31.22,13.74,.67,19.78,precast,0,slope);
+    for(const s of [-1,1]){
+      box(13.75+s*6.95,4.37+s*.61,-31.22,.22,.36,20.16,red);
+      box(13.75,4.36,-31.22+s*10,14.26,.36,.19,red,0,slope);
+    }
+    for(const z of [-37,-32.9,-29.35]){
+      box(15.72,5.04,z,.94,.45,.91,trim);
+      box(15.72,5.3,z,.76,.1,.72,steel);
+    }
+    box(20.98,1.12,-29.7,.29,2.6,3.22,steel);
+    for(const z of [-30.39,-29.01]){
+      box(21.15,1.17,z,.08,2.36,1.25,0x45646d);
+      box(21.23,1.07,z,.08,.11,1.24,trim);
+    }
+    box(21.82,-2.12,-29.7,1.75,3.89,4.08,concrete);
+    for(let j=0;j<4;j++)box(22.84+.32*j,-2.1-.08*j,-29.7,.33,3.59-.16*j,4.08,trim);
+    box(21.76,2.58,-29.7,2.74,.21,4.6,trim);
+    for(const z of [-31.61,-27.79])box(22.82,.39,z,.18,4.34,.18,steel);
+  });
+  block('Oldershaw · Octagon',()=>{
+    const x=-27.98,z=-48.29,r=5.66,step=Math.PI/4,w=2*r*Math.tan(step/2);
+    const ring=(i,y,radius)=>[x+radius*Math.sin((i-.5)*step),y,z+radius*Math.cos((i-.5)*step)];
+    const drum=(radius,y,h,color)=>parts.push([new T.CylinderGeometry(radius,radius,h,8,1,false,-step/2),color,xform(x,y,z)]);
+    drum(5.53,-7,9.4,concrete);
+    drum(5.78,-2.3,.34,trim);
+    drum(5.58,-.43,3.46,steel);
+    drum(6.12,1.63,.32,precast);
+    for(let i=0;i<8;i++){
+      const a=i*step;
+      bays(x+5.21*Math.sin(a),z+5.21*Math.cos(a),a,w-.39,2,-2.13,3.61,.68);
+      face([ring(i,1.79,6.13),ring(i+1,1.79,6.13),[x,3.88,z]],i%2?roof:0xd3d4cd);
+    }
+    drum(.31,3.9,.14,steel);
+    box(x,-1.01,z+5.55,2.05,2.3,.2,steel);
+    for(const k of [-1,1])box(x+k*.49,-1,z+5.68,.86,2.09,.092,glass);
+    box(x,.28,z+6.1,2.76,.16,1.53,trim);
+    for(let j=0;j<12;j++)box(x,-5.12-j*.085,z+5.93+j*.3,2.36,6-.17*j,.31,precast);
+  });
+  block('Karori · Gallery and courtyard',()=>{
+    box(11.43,-3.55,-4.36,6.48,13.1,34.22,shadow);
+    box(11.43,3.19,-4.36,7.02,.35,34.65,0x636765);
+    bays(14.74,-14.17,Math.PI/2,14.18,5,-.23,3.21,.18);
+    bays(8.15,-4.36,-Math.PI/2,33.96,11,-.26,3.26,.66);
+    bays(8.15,5.18,-Math.PI/2,14.87,5,-3.55,3.27,.66);
+    bays(11.43,12.79,0,6.46,2,-3.6,6.53,1.24);
+    for(let j=0;j<6;j++)box(7.86,-5.47,-1.91+2.88*j,.73,4.25,.45,precast);
+    box(7.98,-3.59,5.18,.42,.32,15.06,trim);
+    box(5.1,-5.22,-14.67,6.19,9.37,24.81,precast);
+    box(5.1,-.38,-14.67,6.62,.28,25.2,0x74787a);
+    bays(1.95,-14.67,-Math.PI/2,24.66,9,-3.87,3.31,.56);
+    for(let i=0;i<4;i++){
+      const z=-6.65-i*4.91;
+      box(6.35,-.1,z,4.77,.32,1.4,trim);
+      for(let j=0;j<6;j++)box(4.42+j*.77,.081,z,.69,.065,1.23,glass);
+    }
+    // Covered walkway across the upper edge of the sunken court.
+    box(-11,-1.12,-27.42,34.44,.26,2.82,precast);
+    box(-11,-4.35,-27.42,34.44,.42,3.01,concrete);
+    for(let i=0;i<=10;i++)for(const z of [-28.57,-26.28])
+      box(-27.75+i*3.35,-2.7,z,.2,3.21,.2,steel);
+    for(let i=0;i<=5;i++)box(-27.75+i*6.7,-7.7,-27.42,.52,6.5,2.54,concrete);
+    for(let j=0;j<18;j++)box(-23.58,-7.27-j*.086,-25.8+j*.31,3.24,5.96-j*.172,.33,precast);
+    box(18.85,3.61,-14.3,7.82,.15,5.44,roof);
+    for(const x of [16.1,21.82])for(const z of [-16.6,-12])box(x,1.09,z,.19,4.97,.19,steel);
+    for(let i=0;i<12;i++)box(29.7,3.22,-17.1+i*.77,10.11,.18,.14,trim);
+    for(const x of [24.76,29.7,34.64]){
+      box(x,3.08,-12.85,.19,.3,9.16,precast);
+      for(const z of [-17.1,-8.63])box(x,.81,z,.24,4.6,.24,precast);
+    }
+  });
+  cube.dispose();
+  if(yardSurface&&lotBeds){
+    // Drape the existing north car park and the surviving paved court over
+    // the driving grade. Preserve the empty western demolition footprint.
+    const grounds={position:site.position,rotation:site.rotation,material:mat,add:yard=>site.add(yard)};
+    wellingtonGradedLot(grounds,yardSurface,{name:'Karori · Donald Street forecourt',
+      clear:(x,z)=>x>1&&x<45&&z>-43&&z<15||Math.hypot(x+28,z+48)<6.5,
+      paint(strip){
+        strip(21.12,43.95,-55.75,-20.3,0x696b69);
+        strip(43.95,46,-51,-45,0x696b69);
+        strip(14.82,44,-20.3,-7.25,0x99968b);
+        strip(43.34,46,-7.25,14.8,0x8c8a84);
+        strip(44,46,-20.3,-7.25,0x8c8a84);
+        strip(39.4,43.34,-7.25,-2.8,0xaaa698);
+        strip(39.4,43.34,10.66,14.8,0xaaa698);
+        strip(20.75,21.12,-41.5,-21.6,0xbab4a6);
+        for(const x of [24.55,36.85])for(let i=0;i<13;i++){
+          const z=-54.9+2.62*i;
+          if(x>35&&z>-52&&z< -45)continue;
+          strip(x,x+5.14,z,z+.094,0xe4dfc9,.015);
+        }
+        strip(-26.6,1.84,-8.7,-2,0x979389);
+        strip(-17.8,-15.63,-21,-8.7,0xa19d93);
+      }},lotBeds,true);
+    // Root the remaining tree belts in the same grade as the paving.
+    const foliage=[];
+    for(const [x,z,h] of [[-38,-50,6],[-36,-41,7],[-20,-50,7],[-15,-45,8],[-8,-40,6],
+      [-5,-50,7],[5,-48,5],[14,-48,4],[-10,-23,5],[-28,-16,7],[-33,-24,6],
+      [12,20,6],[20,24,7],[27,21,6],[32,19,5],[38,23,7],[42,18,4]]){
+      const y=grounds.yardGrade(x,z);
+      foliage.push([new T.CylinderGeometry(.12,.24,h*.7+1.6,6),0x615346,xform(x,y+h*.35-.8,z)]);
+      for(let i=0;i<3;i++){
+        const r=h*(i?.32:.44),a=x+z+i*2.4;
+        foliage.push([new T.IcosahedronGeometry(r,i?0:1),[0x395336,0x4c693b,0x597144][i],
+          xform(x+(i?Math.cos(a)*r:0),y+h*(i?.62:.81),z+(i?Math.sin(a)*r:0),0,a)]);
+      }
+    }
+    const trees=new T.Mesh(mergeGeo(foliage),mat);
+    for(const [g] of foliage)g.dispose();
+    trees.castShadow=trees.receiveShadow=true;
+    trees.name='Karori · Boundary trees';
+    site.add(trees);
+  }
+  root.add(site);
+}
+
 function buildWellingtonCampus(options){
   const mat=asset('mat:nz:vuw',()=>new T.MeshStandardMaterial({
     vertexColors:true,side:T.DoubleSide,roughness:.78,metalness:.08
@@ -14566,7 +14785,10 @@ function buildWellingtonLandmarks(options){
     brooklynWindTurbine(options);
   }
   if(options?.campus&&options.yardSurface&&options.lotBeds)buildKaroriGarden(options);
-  if(options?.campus)buildWellingtonCampus(options);
+  if(options?.campus){
+    buildWellingtonCampus(options);
+    buildKaroriCollege(options);
+  }
   for(const landmark of WELLINGTON_LANDMARKS.concat(options?.shops||[],options?.campus?WELLINGTON_MARAE.concat(WELLINGTON_KELBURN):[])){
     const point=options?.toWorld?options.toWorld(landmark.x,landmark.z):{x:landmark.x,z:landmark.z,yaw:0};
     const yaw=T.MathUtils.degToRad(landmark.yaw??0)+(point.yaw||0);

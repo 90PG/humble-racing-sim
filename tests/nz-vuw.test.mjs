@@ -6,9 +6,9 @@ import proj4 from 'proj4';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
 const T=new Function('window',read('src/vendor/three.js')+';return window.THREE')({});
-const {build,rows,interchange,render,kelburn}=new Function('T','asset',read('src/js/world/170-props-kit.js')+'\n'+
+const {build,rows,interchange,render,kelburn,buildKarori}=new Function('T','asset',read('src/js/world/170-props-kit.js')+'\n'+
   read('src/js/world/062-wellington-landmarks.js')+
-  ';return {kelburn:WELLINGTON_KELBURN,build:buildWellingtonCampus,rows:WELLINGTON_CAMPUS,render:buildWellingtonLandmarks,interchange:WELLINGTON_SHOPS.find(s=>s.n==="Lambton Interchange")}')(T,(_,make)=>make());
+  ';return {buildKarori:buildKaroriCollege,kelburn:WELLINGTON_KELBURN,build:buildWellingtonCampus,rows:WELLINGTON_CAMPUS,render:buildWellingtonLandmarks,interchange:WELLINGTON_SHOPS.find(s=>s.n==="Lambton Interchange")}')(T,(_,make)=>make());
 
 test('Victoria campus meshes have finite facades, downhill footings and separate podiums',()=>{
   const root=new T.Group();
@@ -78,6 +78,7 @@ test('Kelburn Parade sees Ngā Mokopuna in front of the retained wharenui',()=>{
   const root=new T.Group();
   render({root,campus:true,toWorld,terrain:()=>98});
   root.updateMatrixWorld(true);
+  assert.ok(root.getObjectByName('VUW · Karori (former campus)'));
   const [front,hall]=marks.map(m=>root.getObjectByName(m.n));
   const ray=new T.Raycaster(new T.Vector3(164579,101,-21613),
     new T.Vector3(-.92,0,-.39).normalize());
@@ -149,4 +150,45 @@ test('Kelburn Parade rooftop plant follows the street datum on a slope',()=>{
     const bounds=new T.Box3().setFromObject(root.getObjectByName('VUW · '+name));
     assert.ok(Math.abs(bounds.max.y-terrain(x,z)-peak)<.03,name);
   }
+});
+
+test('former Karori campus retains three surveyed roof profiles and a clear Donald Street',()=>{
+  const root=new T.Group(),lotBeds=[];
+  const toWorld=(x,z)=>({x,z,yaw:0});
+  buildKarori({root,toWorld,lotBeds,yardSurface:(x,z)=>177+.08*(x+2810)});
+  root.updateMatrixWorld(true);
+  const site=root.children[0],down=new T.Vector3(0,-1,0);
+  for(const mesh of site.children){
+    mesh.geometry.computeBoundingBox();
+    const {min,max}=mesh.geometry.boundingBox;
+    assert.ok(min.x>=-45&&max.x<=46&&min.z>=-57&&max.z<32,mesh.name);
+    for(const a of Object.values(mesh.geometry.attributes))assert.ok(a.array.every(Number.isFinite),mesh.name);
+  }
+  function hit(x,z){
+    return new T.Raycaster(site.localToWorld(new T.Vector3(x,30,z)),down).intersectObject(site,true)[0];
+  }
+  for(const [name,x,z,level] of [
+    ['Allen Ward VC Hall',26,4,184.9],['Allen Ward VC Hall',39,4,186.1],
+    ['Tennant Block',8,-31,181.2],['Tennant Block',20,-31,182.3],
+    ['Oldershaw · Octagon',-28,-48,180.9]
+  ]){
+    const ray=hit(x,z);
+    assert.equal(ray.object.name,name);
+    assert.ok(Math.abs(ray.point.y-level)<.25,name+' '+ray.point.y);
+  }
+  assert.equal(hit(-42,6),undefined);
+  assert.equal(lotBeds.length,1);
+  assert.equal(lotBeds[0].clearTree(site.position.x,site.position.z),false);
+  const {roads,names}=JSON.parse(gunzipSync(read('src/data/wellington.gz')));
+  let samples=0;
+  for(const road of roads.filter(r=>names[r[1]]==='Donald Street')){
+    const points=road[7];
+    for(let i=0;i<points.length;i+=4){
+      const v=site.worldToLocal(new T.Vector3(points[i],points[i+2],points[i+1]));
+      if(v.z< -55||v.z>15)continue;
+      samples++;
+      assert.equal(hit(v.x-road[2]/2,v.z),undefined,'obstructed lane at '+v.z);
+    }
+  }
+  assert.ok(samples>1);
 });
