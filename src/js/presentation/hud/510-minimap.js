@@ -382,6 +382,39 @@ function buildMap(){
 }
 // 全国漫游的总览和暂停地图共用北向视幅、路网分层和车头方向。
 const MAP_HOME_WIDTH=5000,MAP_BACKGROUND='#202e34';
+// National land silhouettes are independent of the streamed road window.
+const nationLandPaths=new Map();
+function paintNationMapLand(ctx,project,scale){
+  const nation=game.track.nation,world=NATIONS[nation];
+  if(!world)return;
+  let paths=nationLandPaths.get(nation);
+  if(!paths){
+    const nz=nation==='nz';
+    const rings=nz?NZ_MAP_LAND:world.cfg.index.flatMap(region=>region.outline||[]);
+    const land=new Path2D();
+    paths=[];
+    for(const ring of rings){
+      if(ring.length<6)continue;
+      const path=nz?land:new Path2D();
+      path.moveTo(ring[0],ring[1]);
+      for(let i=2;i<ring.length;i+=2)path.lineTo(ring[i],ring[i+1]);
+      path.closePath();
+      if(!nz)paths.push(path);
+    }
+    if(nz)paths.push(land);
+    nationLandPaths.set(nation,paths);
+  }
+  const origin=project({x:0,z:0});
+  ctx.save();
+  ctx.translate(origin.x,origin.y);
+  ctx.scale(scale,scale);
+  ctx.fillStyle='#394d46';
+  ctx.strokeStyle=game.track.nation==='nz'?'#5b7269':ctx.fillStyle;
+  ctx.lineWidth=.75/scale;
+  ctx.lineJoin='round';
+  for(const path of paths){ctx.fill(path,'evenodd');ctx.stroke(path)}
+  ctx.restore();
+}
 // Conventional road-map hierarchy: white local streets, warm arterial roads,
 // and a slightly wider white deck for elevated roads.
 const CITY_MAP_STYLES=[['#e2e1dc',.9],['#f6d99a',1.65],['#fff5df',1.9]];
@@ -483,6 +516,7 @@ function buildNationOverview(canvas){
   function bake(car,path){
     cx=car.x;cz=car.z;version=game.track.mapVersion;route=path;
     ctx.fillStyle=MAP_BACKGROUND;ctx.fillRect(0,0,W,H);
+    paintNationMapLand(ctx,project,scale);
     paintCityMapRoads(ctx,project,W,H,scale,2.1);
     for(const poi of ROAM.pois){
       if(poi.district)continue;

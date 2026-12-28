@@ -272,7 +272,10 @@ function buildBigMap(){
     }
     if(!game.track.roam){stroke(roadPath(0,n,game.track.loop),'#d8d2c0',lineWidth(3));return}
     if(game.track.cityMap){
-      if(zoom<4)cityMapBoundary(bx,w2c);
+      if(!sat.on){
+        if(game.track.nation)paintNationMapLand(bx,w2c,fitS*zoom);
+        else cityMapBoundary(bx,w2c);
+      }
       const wide=W/(fitS*zoom)>=180000;
       // Split Japanese trunk packs are too large to decode nationwide at once.
       if(preview&&(!wide||game.track.nation==='nz'))preview.draw(bx,c2w(0,0),c2w(W,H),fitS*zoom);

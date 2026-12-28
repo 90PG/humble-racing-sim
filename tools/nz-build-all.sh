@@ -13,4 +13,5 @@ if [ ! -x "$PY" ]; then
   fi
 fi
 "$PY" tools/nz_map.py update "$@"
+"$PY" tools/nz-map-land.py
 node build.js
