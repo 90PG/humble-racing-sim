@@ -6,22 +6,25 @@ import {trafficMeshes} from '../src/js/presentation/three-renderer/traffic-cars.
 
 const read=file=>readFileSync(new URL('../src/'+file,import.meta.url),'utf8');
 const base=read('js/application/010-base.js'),imagery=read('js/world/063-imagery.js');
-function profile(userAgent,query='',nz=true){
+function profile(userAgent,query='',nzSite=true){
   const source={zNear:19,zFar:15,zHorizon:12,step:512};
-  const ctx={window:{WELLINGTON_HD:nz,WELLINGTON_IMAGERY_LIVE:source},
+  const ctx={window:{WELLINGTON_HD:nzSite,WELLINGTON_IMAGERY_LIVE:source},
     navigator:{userAgent},params:new URLSearchParams(query),createImageBitmap(){}};
-  const result=vm.runInNewContext(base.slice(base.indexOf('const nzPhone='),base.indexOf('document.body.classList'))+
-    imagery+'\nimageryInit();[nzPhone,IMAGERY_LRU,IMAGERY_FAR_PX,imageryBands[0].step,...imageryBands.map(b=>b.z)]',ctx);
+  const result=vm.runInNewContext(base.slice(base.indexOf('const isPhone='),base.indexOf('document.body.classList'))+
+    imagery+'\nimageryInit();[isPhone,IMAGERY_LRU,IMAGERY_FAR_PX,imageryBands[0].step,...imageryBands.map(b=>b.z)]',ctx);
   assert.equal(source.zNear,19);
   return Array.from(result);
 }
-test('iPhone NZ reduces imagery from startup and retains parent levels',()=>{
+test('phone profile applies to iPhone and Android on every site',()=>{
   const phone=[true,256,1024,256,18,15,12],original=[false,1024,2048,512,19,15,12];
   assert.deepEqual(profile('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari'),phone);
+  assert.deepEqual(profile('Mozilla/5.0 (Linux; Android 16; Pixel 10) Chrome/145.0 Mobile Safari'),phone);
+  assert.deepEqual(profile('Android 16; Pixel 10','',false),phone);
+  assert.deepEqual(profile('iPhone','',false),phone);
   assert.deepEqual(profile('iPhone','phone=0'),original);
   assert.deepEqual(profile('iPad'),original);
+  assert.deepEqual(profile('Macintosh'),original);
   assert.deepEqual(profile('Macintosh','phone=1'),phone);
-  assert.deepEqual(profile('iPhone','',false),original);
 });
 
 test('phone traffic uses opaque distant batches with lamps and clears them on exit',()=>{

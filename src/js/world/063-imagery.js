@@ -12,7 +12,7 @@ const IMAGERY_E=313781.0698224985,IMAGERY_N=-4572947.204882121,IMAGERY_CM=177*Ma
 // 层表，瓦片按需从原始源拉（Esri World Imagery；惠灵顿城区即 LINZ 正射底图）。烘焙模式（单文件
 // 主站）行为不变；?imagery=0 两模式同关。
 const imagerySource=window.WELLINGTON_IMAGERY_LIVE||window.IMAGERY_LIVE||null;
-const imageryPhone=typeof nzPhone!=='undefined'&&nzPhone;
+const imageryPhone=typeof isPhone!=='undefined'&&isPhone;
 const IMAGERY_LIVE=imageryPhone&&imagerySource?
   {...imagerySource,zNear:18,step:256}:imagerySource; // nz 站旧名 / 日本站通用名（build.js 注入，带 proj 投影表）
 const IMAGERY_OK=(typeof WELLINGTON_IMAGERY!=='undefined'||!!window.WELLINGTON_IMAGERY_URL||!!IMAGERY_LIVE)&&params.get('imagery')!=='0'&&typeof createImageBitmap==='function';

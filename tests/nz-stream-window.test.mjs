@@ -574,7 +574,7 @@ test('phone low quality retains a 300 metre terrain radius even during load shed
   const {ctx,old,stream}=setup();
   old.nation='nz';
   ctx.settings={quality:'low'};
-  ctx.nzPhone=true;
+  ctx.isPhone=true;
   ctx.demo={line:false};
   Object.assign(stream,{pcx:160,pcz:160,wx:160,wz:160,budget:6,baseView:560,view:560,lastView:560,detailRadius:{value:560}});
   ctx.streamWants=ctx.streamSweep=ctx.streamQueue=ctx.streamRunJobs=ctx.syncCityBackdropCoverage=()=>{};

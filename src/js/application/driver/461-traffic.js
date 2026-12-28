@@ -95,7 +95,7 @@ function trafficAddresses(nation){
 }
 function trafficView(ground=contactHeight){
   const view=RallyRuntime.trafficMeshes({T,scene:game.scene,models:game.car.models,shapes:CAR_SHAPES,
-    shadow:contactShadow(),ground,compact:nzPhone,capacity:RallyRuntime.trafficCapacity,
+    shadow:contactShadow(),ground,compact:isPhone,capacity:RallyRuntime.trafficCapacity,
     regions:typeof NZ_INDEX!=='undefined'?NZ_INDEX:[]});
   game.post?.prepare?.(view.meshes);
   return view;
@@ -228,7 +228,7 @@ function updateTraffic(dt){
     const ready=(x,z)=>!!stream?.tiles.get(tileKey(Math.floor(x/TILE),Math.floor(z/TILE)))?.h;
     const flow=RallyRuntime.createTraffic({track:game.track,resident:scheduled,massOf:type=>SPEC_BASE[type].mass,lanePath:roamLanePath,
       random:mulberry32((stageSeed^0x1f2c5873)>>>0),ready,nearby:citySamplesNear,
-      detailLimit:nzPhone?32:RallyRuntime.trafficCapacity,
+      detailLimit:isPhone?32:RallyRuntime.trafficCapacity,
       addresses:trafficAddresses(NATIONS.nz),
       onEvent:event=>{if(game.worldReplay?.enabled)game.worldReplayEvents.push(event)}});
     flow.scheduled=scheduled;

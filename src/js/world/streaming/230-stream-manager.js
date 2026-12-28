@@ -6,7 +6,7 @@
 const MTN_CELL=260,MTN_CAP=120;
 function streamView(base,q){
   // Match the phone's low-quality terrain to the 300 m local road window.
-  if(q==='low'&&typeof nzPhone!=='undefined'&&nzPhone)return Math.min(base*.7,300);
+  if(q==='low'&&typeof isPhone!=='undefined'&&isPhone)return Math.min(base*.7,300);
   return base*(q==='low'?.7:q==='medium'?.85:1);
 }
 function makeStream(){
@@ -260,7 +260,7 @@ function streamQueue(S,cx,cz){
   jobs.sort((a,b)=>a.prio-b.prio).reverse();
 }
 function streamSweep(S,cx,cz){
-  const phone=typeof nzPhone!=='undefined'&&nzPhone;
+  const phone=typeof isPhone!=='undefined'&&isPhone;
   const keepR=S.view+(phone?48:80);
   let spare=game.track.nation==='nz'?(phone?2:6):0;
   let unloaded=0;
@@ -335,7 +335,7 @@ function streamTick(focus=game.car){
     const target=streamView(S.baseView,settings.quality);
     S.view=S.detailRadius.value=busy?Math.min(target,Math.max(300,target*.85)):target;
   }
-  const phone=typeof nzPhone!=='undefined'&&nzPhone;
+  const phone=typeof isPhone!=='undefined'&&isPhone;
   // Reserve time for rendering and input on high-refresh displays. Keep
   // the full budget for the road immediately under a moving car.
   const here=cruising&&S.chunks.get(Math.floor(focus.trackIndex/LONG_CHUNK));
