@@ -314,6 +314,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 's2000':
     case 'city13':
     case 'zc31s':
+    case 'zc32s':
+    case 'zc33s':
     case 'taycan': {
       const mesh=shape.mesh;
       carMeshPart(mesh,'head',headlights);

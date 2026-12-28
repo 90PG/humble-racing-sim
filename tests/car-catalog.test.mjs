@@ -20,6 +20,28 @@ async function garage() {
   return {game, browse, peaks, order:CAR_ORDER};
 }
 
+test('the two six-speed Swift Sports have separate cards and factory power peaks', async () => {
+  const {game,browse,peaks}=await garage();
+  const {CAR_SPECS}=game.simulation;
+  for(const lang of ['zh','en']){
+    setLang(lang);
+    const swifts=browse({query:'Swift Sport'}).results;
+    assert.deepEqual(carModelCards(swifts).map(card=>card.id),['zc31s','zc32s','zc33s']);
+    assert.deepEqual(ids(browse({query:'Swift Sports'})),['zc31s','zc32s','zc33s']);
+    assert.deepEqual(ids(browse({query:'Swift',engine:'turbo'})),['zc33s']);
+    for(const [id,query,ps,pKw,pR,tQ,tR] of [
+      ['zc32s','ZC32S',136,100,6900,160,4400],
+      ['zc33s','K14C',140,103,5500,230,2500]
+    ]){
+      assert.deepEqual(ids(browse({query})),[id]);
+      assert.deepEqual(peaks(CAR_SPECS[id]),{ps,pKw,pR,tQ,tR},id);
+      assert.deepEqual([CAR_SPECS[id].drive,CAR_SPECS[id].gears.length],['fwd',6]);
+    }
+  }
+  setLang('zh');
+  assert.deepEqual(ids(browse({query:'速翼特'})),['zc32s','zc33s']);
+});
+
 test('each selectable model is classified and every control has a localized label', async () => {
   for (const lang of ['zh', 'en']) {
     setLang(lang);
@@ -47,7 +69,7 @@ test('each selectable model is classified and every control has a localized labe
   assert.equal(counts.group.all, order.length);
   // 真实品牌序：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
   assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
-  assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','city13','sv650','gsxr750','vstrom650']);
+  assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','zc32s','zc33s','city13','sv650','gsxr750','vstrom650']);
   assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
   assert.equal(counts.make.bike, undefined);
   assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'containertruck', 'bus', 'fv2653', 'fp1640', 'tractor', 'campervan', 'logtruck', 'stocktruck', 'milktruck']);
@@ -706,7 +728,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 91);
+  assert.equal(regions[0].items.length, 93);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);

@@ -133,6 +133,13 @@ async function run(width, height, lang) {
     assert.deepEqual(await page.evaluate(() => [settings.car,homeStage,settings.muted]), initial);
     await click(home.locator('.car-empty button'));
     await result(home, all);
+    await input(home).fill('Swift Sports');
+    await result(home,['zc31s','zc32s','zc33s']);
+    for (const [id,summary] of [['zc32s','136 PS · 1050 kg'],['zc33s','140 PS · 970 kg']]) {
+      const card=home.locator('[data-home-car="'+id+'"]');
+      assert.ok((await card.innerText()).includes(summary));
+      assert.ok(await card.locator('img').evaluate(img=>img.naturalWidth>0));
+    }
     await input(home).fill('X7 30d G07');
     await result(home,['x7g07']);
     assert.ok((await home.locator('[data-home-car="x7g07"]').innerText()).includes('265 PS · 2370 kg'));

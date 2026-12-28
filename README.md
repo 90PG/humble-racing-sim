@@ -139,7 +139,9 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `GT-R` 可选日产四代日规市售车。[R32](reference/blueprints/Nissan-Skyline-BNR32/) 与 [R33](reference/blueprints/Nissan-Skyline-BCNR33/) 配五速手动，[R34 V·spec](reference/blueprints/Nissan-Skyline-BNR34/) 配六速手动，三款均为 RB26DETT。[2008 年 R35](reference/blueprints/Nissan-GT-R-R35/) 配 VR38DETT、六速双离合及前后不同宽度的 20 英寸轮胎。每代独立保存改装。
 
-搜索 `Swift` 可对比日规两款前驱车，ZC21S 1.5 XS 配四速自动，Swift Sport ZC31S 1.6 配五速手动。搜索 `RAV4 GX` 可找到 2016 年新西兰版 2.5 升四驱六速自动车型。搜索 `E55 AMG` 可找到 2005 年 W211 右舵四门版，原厂峰值功率为 350 kW（476 PS），对应 6100 rpm。
+搜索 `Swift` 可对比四款日规五门前驱车。ZC21S 1.5 XS 配四速自动，Swift Sport ZC31S 配五速手动。[ZC32S 1.6 自然吸气](http://127.0.0.1:8137/?stage=nz-wellington&car=zc32s&drive=manual&autostart=1) 和 [ZC33S 1.4 涡轮增压](http://127.0.0.1:8137/?stage=nz-wellington&car=zc33s&drive=manual&autostart=1) 均配六速手动，可直接搜索车架代号或「速翼特」。
+
+搜索 `RAV4 GX` 可找到 2016 年新西兰版 2.5 升四驱六速自动车型。搜索 `E55 AMG` 可找到 2005 年 W211 右舵四门版，原厂峰值功率为 350 kW（476 PS），对应 6100 rpm。
 
 新增原型时，在[车型分类目录](src/js/presentation/hud/car-catalog.mjs)的 `CAR_CATALOG` 登记用途、品牌、车身和动力类型，按需在中英文目录补充别名。运行 `node --test tests/car-catalog.test.mjs` 核对覆盖和筛选规则。启动本地站后，在装有 Playwright 和 Chrome 的环境中运行 `node tests/car-filters-web.mjs` 可验证搜索、改装、选车和实驶，`SITE` 和 `CHROME` 分别指定站点地址和浏览器路径。
 

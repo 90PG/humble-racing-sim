@@ -28,7 +28,7 @@ const groups={
   'B16B':['ek9','ek9race','ek9fl','ek9flrace','ek9rx'],'F20C':['s2000'],'G16E-GTS':['gryaris'],
   'FA20':['gt86'],'FA24':['gr86'],'M97-2.7':['cayman98727'],'M97-3.4':['cayman987'],'13B-MSP':['rx8'],'R26B':['787b'],
   '1NZ-FXE-Aqua':['hybrid12'],'1NZ-FXE-Prius':['nhw20'],'2ZR-FXE':['liftback10'],
-  'M15A':['city13'],'M16A':['zc31s'],'L15A-GD':['fit01'],'L15A-GE':['fit08'],'L15B':['fit14'],'L15Z':['fit20'],
+  'M15A':['city13'],'M16A':['zc31s'],'M16A-ZC32S':['zc32s'],'K14C':['zc33s'],'L15A-GD':['fit01'],'L15A-GE':['fit08'],'L15B':['fit14'],'L15Z':['fit20'],
   '2AR-FE':['utility16'],'K24A':['crv'],'2JZ-GTE':['gt93'],'1JZ-GTE-VVTi':['tour01'],
   'RB26DETT-R32':['r32'],'RB26DETT-R33':['sport95'],'RB26DETT-R34':['r34'],'VR38DETT':['r35'],
   'M113K':['saloon03'],'2GR-FSE':['grs184'],'3UZ-FE':['majesta04'],'2ZR-FE':['sedan05'],
@@ -41,7 +41,7 @@ const crossPlane=new Set(['c6z06','sq7','x6mf96','saloon03','majesta04']);
 const boost={e60535d:1.7,e46330cd:1.3,x7g07:1.6,r56:.8,f56:1.0,f60jcw:1.4,e90:.6,e82135i:.6,m3g80:1.7,x6mf96:1.5,gryaris:1.6,wrxsti:1.1,pickup15:1.3,gti7:.8,golf7r:1.2,gt93:.8,r32:.8,r34:1.,sport95:.9,r35:1.};
 const reuse={B16B:['ek9','stock'],M54B30:['e46330ci','tuned'],F136FB:['f458italia','tuned'],LS7:['c6z06','reference_ir'], 'EJ207':['wrxsti','stock'],'G16E-GTS':['gryaris','stock'],'Viper-8.4':['vipervx','stock'],'13B-MSP':['rx8','stock'],'1GD-FTV':['pickup15','stock'],JC92:['monkey125','stock'],'CFMOTO-449':['cf450sr','stock']};
 const familyOf=engine=>{
-  for(const family of ['M54','M57','K20A','B18C','RB26DETT','F136','B48','PE-VP','LF-VE','BP-ZE','1NZ-FXE','EA888','L15A'])if(engine.startsWith(family))return family;
+  for(const family of ['M54','M57','K20A','B18C','RB26DETT','F136','B48','PE-VP','LF-VE','BP-ZE','1NZ-FXE','EA888','L15A','M16A'])if(engine.startsWith(family))return family;
   return engine;
 };
 const generated=path.join(__dirname,'generated'),profiles=path.join(__dirname,'profiles/engines');
@@ -64,6 +64,7 @@ for(const [engine,ids] of Object.entries(groups)){
     ...(aspiration==='turbo'?{boostBar:boost[id]??(sound.diesel?1.2:.9)}:{}),
     ...(aspiration==='supercharger'?{superchargerKind:'roots',boostBar:.8}:{}),
   };
+  if(id==='zc32s'||id==='zc33s')profile.drive='front';
   // Common CP9A GSR. The boost setpoint is an acoustic estimate.
   if(engine==='4G63T-CP9A')Object.assign(profile,{drive:'all',boostBar:1.05});
   if(engine==='R26B')Object.assign(profile,{body:'coupe',placement:'mid',insulation:'stripped',rimInch:18,exhaust:'straight'});

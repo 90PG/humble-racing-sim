@@ -1,0 +1,27 @@
+{
+  "id": "zc33s",
+  "front": {
+    "sources": "DTS",
+    "diameter": 285,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 252,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "日规 K14C 五孔。Brembo 09.E533.11 / 08.E534.11，卡钳按单活塞浮动式近似。",
+  "references": [
+    "https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/162.pdf",
+    "https://www.bremboparts.com/europe/en/catalogue/suzuki-swift-v-az-1-4-sport-a2l414-zc33s/000129654-1",
+    "https://www.monster-sport.com/product/parts/brake/brakerotor/zc33s/"
+  ]
+}

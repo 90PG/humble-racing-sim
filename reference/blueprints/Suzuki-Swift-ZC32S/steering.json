@@ -1,0 +1,33 @@
+{
+  "id": "zc32s",
+  "sources": [
+    {
+      "scope": "2011 日规 ZC32S 6MT",
+      "url": "https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/161.pdf",
+      "diameterM": 10.4,
+      "assist": "EPS"
+    },
+    {
+      "scope": "HKS ZC32S 原厂基准值",
+      "url": "https://ftp.hks-power.co.jp/product_search/product/download/6114/ja_en/80330-AS001.pdf#page=15",
+      "camberFrontDeg": -0.2,
+      "camberRearDeg": -1.25
+    }
+  ],
+  "estimated": {
+    "ratio": 15,
+    "turns": 2.6814,
+    "lockDeg": 32.17646,
+    "casterDeg": 5,
+    "toeFrontDeg": 0.094,
+    "toeRearDeg": 0.387,
+    "mechanicalTrailMm": 22.01,
+    "pneumaticTrailMm": 15.04,
+    "yawKgM2": 1316.1,
+    "frontNPerRad": 93715,
+    "rearNPerRad": 58960,
+    "shaftDampingNms": 0.5268
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.94},
+  "evidence": {"diameterM": "exact", "assist": "exact", "camberFrontDeg": "related", "camberRearDeg": "related"}
+}

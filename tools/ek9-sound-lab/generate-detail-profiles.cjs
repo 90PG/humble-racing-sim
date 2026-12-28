@@ -19,6 +19,10 @@ function spec(ids, url, scope, values) {
     Object.assign(measured[id].values, values);
   }
 }
+spec('M16A-ZC32S','https://www.suzuki.co.jp/release/a/2011/1128/index.html',
+  'Production VVT and variable intake. Use estimated cam geometry because comparative lift figures differ', {});
+spec('K14C','https://www.globalsuzuki.com/iaa2017/pdf/iaa2017.pdf#page=3',
+  'Short intake ports, integrated exhaust manifold, direct injection. No dimensional port drawing or turbine map', {});
 spec('B16B', 'https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-006.html',
   'Honda EK9 1997 specifications, high cam at 1 mm; pipe diameter published without wall thickness',
   {highExhaustLiftMm:10.5, highIntakeLiftMm:11.5, intakeValveMm:33, throttleMm:60, pipeDiameterMm:57.2, highTiming:[235,243,107.5,103.5], intakeDuctMm:65});

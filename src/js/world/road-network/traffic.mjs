@@ -33,6 +33,7 @@ const trafficOrder=[
   'm3g80','sq7','x7g07','x6mf96','taycan','a3rally','f458italia','f458speciale','e60m5','golf7tsi','787b','a3','s3','rs3',
   'evo5','evo6',
   'r53jcw','r56jcw','f56jcw',
+  'zc32s','zc33s',
 ];
 const traffic=vehicleField('traffic');
 export const trafficValues=Object.fromEntries(trafficOrder.map(id=>[id,traffic[id].value]));

@@ -17751,6 +17751,468 @@
         "boostSchedule": null
       }
     },
+    "M16A-ZC32S": {
+      "family": "M16A",
+      "profile": "profiles/engines/M16A-ZC32S.json",
+      "vehicles": [
+        "zc32s"
+      ],
+      "rpms": [
+        800,
+        2300,
+        3650,
+        4950,
+        6000,
+        6900
+      ],
+      "spool": null,
+      "reuse": null,
+      "structureProfile": "profiles/engines-detail/M16A-ZC32S.json",
+      "evidence": {
+        "prototype": "铃木 Swift Sport ZC32S（2011 日规五门，M16A 1.6，6MT）",
+        "sourceVehicle": "zc32s",
+        "sources": [
+          "https://www.suzuki.co.jp/release/a/2011/1128/index.html",
+          "https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/161.pdf",
+          "https://toda-racing.co.jp/english/m16a-cam-innerkit/",
+          "https://toda-racing.co.jp/product/m16a-cam-innerkit/"
+        ],
+        "timing": "engineering estimate",
+        "pipeDimensions": "inherited acoustic estimates; no OEM measured length claimed",
+        "firing": "family/architecture convention; individual service data not available for every variant",
+        "turbo": "natural",
+        "manifold": "common collector",
+        "oemResearch": {
+          "sources": [
+            {
+              "url": "https://www.suzuki.co.jp/release/a/2011/1128/index.html",
+              "kind": "manufacturer",
+              "application": "2011 ZC32S Swift Sport, launch tune"
+            },
+            {
+              "url": "https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/161.pdf",
+              "kind": "manufacturer",
+              "application": "Japanese 6MT geometry and output"
+            },
+            {
+              "url": "https://toda-racing.co.jp/english/m16a-cam-innerkit/",
+              "kind": "component specialist",
+              "application": "Shared M16A comparison. English and Japanese specs disagree on standard cams, so the lift is estimated"
+            },
+            {
+              "url": "https://toda-racing.co.jp/product/m16a-cam-innerkit/",
+              "kind": "component specialist",
+              "application": "Japanese comparison quotes different lift and duration"
+            }
+          ],
+          "cam": "Intake VVT, increased valve lift, exact trace unavailable",
+          "intake": "Variable intake manifold. Acoustic model uses a single effective path",
+          "exhaust": "Dedicated dual outlets",
+          "turbo": "Naturally aspirated",
+          "measured": {
+            "displacementCc": 1586,
+            "boreMm": 78,
+            "strokeMm": 83,
+            "compressionRatio": 11
+          },
+          "overrides": {
+            "camLiftMm": 8.3
+          },
+          "applied": {
+            "camLiftMm": {
+              "previous": 8.736,
+              "current": 8.3
+            }
+          },
+          "limitations": "Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.",
+          "twinScroll": false
+        },
+        "detailedCalibration": {
+          "sourceScope": [
+            {
+              "url": "https://www.suzuki.co.jp/release/a/2011/1128/index.html",
+              "application": "Production VVT and variable intake. Use estimated cam geometry because comparative lift figures differ"
+            }
+          ],
+          "inheritedPublished": {
+            "displacementCc": 1586,
+            "boreMm": 78,
+            "strokeMm": 83,
+            "compressionRatio": 11
+          },
+          "newPublishedOrSupplierValues": {},
+          "intake": {
+            "runnerDiameterM": 0.03822,
+            "plenumLitres": 1.9032,
+            "neckM": 0.24,
+            "throttleDiameterM": 0.054758846317284664,
+            "provenance": "Existing local geometry where supplied; measured throttle where available; otherwise dimensional engineering estimates."
+          },
+          "exhaust": {
+            "sections": [
+              0.51,
+              0.236,
+              0.552,
+              0.16,
+              0.178,
+              0.564,
+              0.4,
+              5.382
+            ],
+            "sectionOrder": [
+              "front",
+              "catalyst",
+              "center",
+              "resonator",
+              "rear",
+              "silencer",
+              "tail",
+              "silencerLitres"
+            ],
+            "innerDiameterM": 0.045,
+            "provenance": "Section lengths derived from existing vehicle acoustic geometry. Pipe diameters published for select variants; wall thickness and silencer volume estimated."
+          },
+          "cam": {
+            "lowLiftMm": [
+              7.885,
+              8.3
+            ],
+            "highLiftMm": [
+              7.885,
+              8.3
+            ],
+            "valveDiameterMm": [
+              26.52,
+              31.2
+            ],
+            "valvesPerCylinder": [
+              2,
+              2
+            ],
+            "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+          },
+          "rotaryPorts": null,
+          "turbo": null
+        }
+      },
+      "valved": false,
+      "firingDegrees": [
+        0,
+        180,
+        360,
+        540
+      ],
+      "firingOrder": [
+        1,
+        3,
+        4,
+        2
+      ],
+      "valveTiming": "phased",
+      "turboLayout": "natural",
+      "referenceIntakeM": 0.32,
+      "referencePipeM": [
+        2.601,
+        2.601
+      ],
+      "referenceExhaustDiameterM": 0.045,
+      "geometry": {
+        "displacementCc": 1586,
+        "boreMm": 78,
+        "compressionRatio": 11
+      },
+      "cam": {
+        "liftMm": 8.3,
+        "durationAt1mm": [
+          228,
+          232,
+          109,
+          109
+        ],
+        "high": null,
+        "switchRpm": null,
+        "geometry": {
+          "lowLiftMm": [
+            7.885,
+            8.3
+          ],
+          "highLiftMm": [
+            7.885,
+            8.3
+          ],
+          "valveDiameterMm": [
+            26.52,
+            31.2
+          ],
+          "valvesPerCylinder": [
+            2,
+            2
+          ],
+          "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+        }
+      },
+      "detail": {
+        "intake": [
+          0.038,
+          1.903,
+          0.24,
+          0.055
+        ],
+        "exhaust": [
+          0.51,
+          0.236,
+          0.552,
+          0.16,
+          0.178,
+          0.564,
+          0.4,
+          5.382
+        ],
+        "turbo": null,
+        "boostSchedule": null
+      }
+    },
+    "K14C": {
+      "family": "K14C",
+      "profile": "profiles/engines/K14C.json",
+      "vehicles": [
+        "zc33s"
+      ],
+      "rpms": [
+        800,
+        2000,
+        3100,
+        4200,
+        5150,
+        5900
+      ],
+      "spool": [
+        1450,
+        2500
+      ],
+      "reuse": null,
+      "structureProfile": "profiles/engines-detail/K14C.json",
+      "evidence": {
+        "prototype": "铃木 Swift Sport ZC33S（2017 日规五门，K14C 1.4T，6MT）",
+        "sourceVehicle": "zc33s",
+        "sources": [
+          "https://www.globalsuzuki.com/iaa2017/pdf/iaa2017.pdf#page=3",
+          "https://www.suzuki.co.jp/release/a/2017/0913/",
+          "https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/162.pdf"
+        ],
+        "timing": "engineering estimate",
+        "pipeDimensions": "inherited acoustic estimates; no OEM measured length claimed",
+        "firing": "family/architecture convention; individual service data not available for every variant",
+        "turbo": "single; operating maps modeled, OEM compressor maps unavailable",
+        "manifold": "integrated or close-coupled short exhaust manifold; effective acoustic length",
+        "oemResearch": {
+          "sources": [
+            {
+              "url": "https://www.suzuki.co.jp/release/a/2017/0913/",
+              "kind": "manufacturer",
+              "application": "2017 ZC33S Swift Sport, non-hybrid"
+            },
+            {
+              "url": "https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/162.pdf",
+              "kind": "manufacturer",
+              "application": "Japanese 6MT geometry and torque plateau"
+            },
+            {
+              "url": "https://www.globalsuzuki.com/iaa2017/pdf/iaa2017.pdf#page=3",
+              "kind": "manufacturer",
+              "application": "Swift Sport Boosterjet short ports and integrated manifold"
+            }
+          ],
+          "cam": "DOHC VVT, no published lobe trace",
+          "intake": "Short-port intake and direct injection",
+          "exhaust": "Integrated exhaust manifold and dual rear outlets",
+          "turbo": "Single turbo with normally closed wastegate. Boost and spool curves are acoustic estimates",
+          "measured": {
+            "displacementCc": 1371,
+            "boreMm": 73,
+            "strokeMm": 81.9,
+            "compressionRatio": 9.9
+          },
+          "overrides": {},
+          "applied": {},
+          "limitations": "Published figures are identified in measured. Absolute acoustic lengths, relative size and lobe changes without measurements, phase schedules and turbo size categories are engineering estimates. Twin-scroll topology is documented but separate scroll dynamics are not implemented.",
+          "twinScroll": false
+        },
+        "detailedCalibration": {
+          "sourceScope": [
+            {
+              "url": "https://www.globalsuzuki.com/iaa2017/pdf/iaa2017.pdf#page=3",
+              "application": "Short intake ports, integrated exhaust manifold, direct injection. No dimensional port drawing or turbine map"
+            }
+          ],
+          "inheritedPublished": {
+            "displacementCc": 1371,
+            "boreMm": 73,
+            "strokeMm": 81.9,
+            "compressionRatio": 9.9
+          },
+          "newPublishedOrSupplierValues": {},
+          "intake": {
+            "runnerDiameterM": 0.035769999999999996,
+            "plenumLitres": 1.6452,
+            "neckM": 0.21749999999999997,
+            "throttleDiameterM": 0.05091214859932745,
+            "provenance": "Existing local geometry where supplied; measured throttle where available; otherwise dimensional engineering estimates."
+          },
+          "exhaust": {
+            "sections": [
+              0.884,
+              0.188,
+              0.601,
+              0.174,
+              0.194,
+              0.64,
+              0.499,
+              5.07
+            ],
+            "sectionOrder": [
+              "front",
+              "catalyst",
+              "center",
+              "resonator",
+              "rear",
+              "silencer",
+              "tail",
+              "silencerLitres"
+            ],
+            "innerDiameterM": 0.041,
+            "provenance": "Section lengths derived from existing vehicle acoustic geometry. Pipe diameters published for select variants; wall thickness and silencer volume estimated."
+          },
+          "cam": {
+            "lowLiftMm": [
+              7.767,
+              8.176
+            ],
+            "highLiftMm": [
+              7.767,
+              8.176
+            ],
+            "valveDiameterMm": [
+              24.82,
+              29.2
+            ],
+            "valvesPerCylinder": [
+              2,
+              2
+            ],
+            "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+          },
+          "rotaryPorts": null,
+          "turbo": {
+            "shaftGeometry": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "boostSchedule": [
+              1450,
+              2000,
+              4500,
+              0.815
+            ],
+            "boostBar": 0.9,
+            "twinScroll": false,
+            "provenance": "Published geometry/speed limits where nonzero; otherwise native sizing. Full-load torque and spool range used as a proxy for ECU boost schedule; no complete OEM compressor/efficiency maps verified."
+          }
+        }
+      },
+      "valved": false,
+      "firingDegrees": [
+        0,
+        180,
+        360,
+        540
+      ],
+      "firingOrder": [
+        1,
+        3,
+        4,
+        2
+      ],
+      "valveTiming": "phased",
+      "turboLayout": "single",
+      "referenceIntakeM": 0.29,
+      "referencePipeM": [
+        3.18,
+        3.18
+      ],
+      "referenceExhaustDiameterM": 0.041,
+      "geometry": {
+        "displacementCc": 1371,
+        "boreMm": 73,
+        "compressionRatio": 9.9
+      },
+      "cam": {
+        "liftMm": 8.176,
+        "durationAt1mm": [
+          218,
+          222,
+          112,
+          112
+        ],
+        "high": null,
+        "switchRpm": null,
+        "geometry": {
+          "lowLiftMm": [
+            7.767,
+            8.176
+          ],
+          "highLiftMm": [
+            7.767,
+            8.176
+          ],
+          "valveDiameterMm": [
+            24.82,
+            29.2
+          ],
+          "valvesPerCylinder": [
+            2,
+            2
+          ],
+          "model": "Raised-cosine seat-to-seat lift constrained by 1 mm timing and separate peak lift; curtain area bounded by valve head area. Reconstructed, not a digitized lobe trace."
+        }
+      },
+      "detail": {
+        "intake": [
+          0.036,
+          1.645,
+          0.217,
+          0.051
+        ],
+        "exhaust": [
+          0.884,
+          0.188,
+          0.601,
+          0.174,
+          0.194,
+          0.64,
+          0.499,
+          5.07
+        ],
+        "turbo": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "boostSchedule": [
+          1450,
+          2000,
+          4500,
+          0.815
+        ]
+      }
+    },
     "L15A-GD": {
       "family": "L15A",
       "profile": "profiles/engines/L15A-GD.json",
@@ -24436,6 +24898,53 @@
             0.46
           ],
           "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "zc32s": {
+      "engine": "M16A-ZC32S",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 0.89,
+          "collector": 0.98,
+          "refl": 0.36,
+          "damp": 0.61,
+          "muffler": [
+            0.33,
+            0.18,
+            0.11
+          ],
+          "tailpipes": [
+            0.44,
+            0.44
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "zc33s": {
+      "engine": "K14C",
+      "acoustics": {
+        "intake": 0.29,
+        "exhaust": {
+          "bank": 1.06,
+          "collector": 1.03,
+          "refl": 0.42,
+          "damp": 0.63,
+          "muffler": [
+            0.34,
+            0.21,
+            0.13
+          ],
+          "tailpipes": [
+            0.53,
+            0.53
+          ],
+          "pipeMix": 0.62,
+          "turbineCutoff": 1830
         },
         "placement": "front"
       }

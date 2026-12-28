@@ -125,6 +125,19 @@ record('2ZR-FXE','https://jdmfsm.info/Auto/Japan/Toyota/Prius/XW40%20Prius%2B%20
 record('M15A','https://partsouq.com/en/catalog/genuine/parts?c=Suzuki&gid=87&q=JSAEZC21S00405812&ssd=%24%2AKwFfa3pNIT4OL1gFRh1GdwcTMzQqEwIPEXQLWBsFBSonPyosbnkUXD9bWllcXlEFCAAAAACIaYjT%24&vid=9',SUPPLIER,'Genuine Suzuki M15A parts catalog mirror, exact cam part references; full geometry unavailable','Separate intake and exhaust camshafts','Original intake manifold catalog','Original exhaust assembly; no dimensions','Naturally aspirated');
 record('M16A','https://toda-racing.co.jp/english/m16a-cam-innerkit/',SUPPLIER,'TODA comparison identifies stock ZC31S/ZC32S cam specs','Stock intake 240°/8.5 mm, exhaust 232°/8.1 mm; checking lift unstated','Production MPI intake','Stock exhaust dimensions not provided','Naturally aspirated',{intakeAdvertisedDeg:240,exhaustAdvertisedDeg:232,intakeLiftMm:8.5,exhaustLiftMm:8.1},{camLiftMm:8.3});
 extra('M16A','https://support.haltech.com/portal/en/kb/articles/m16a-engine',SUPPLIER,'ZC31S MPI intake VVT family details');
+record('M16A-ZC32S','https://www.suzuki.co.jp/release/a/2011/1128/index.html',OEM,
+  '2011 ZC32S Swift Sport, launch tune','Intake VVT, increased valve lift, exact trace unavailable',
+  'Variable intake manifold. Acoustic model uses a single effective path','Dedicated dual outlets','Naturally aspirated',
+  {displacementCc:1586,boreMm:78,strokeMm:83,compressionRatio:11},{camLiftMm:8.3});
+extra('M16A-ZC32S','https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/161.pdf',OEM,'Japanese 6MT geometry and output');
+extra('M16A-ZC32S','https://toda-racing.co.jp/english/m16a-cam-innerkit/',SUPPLIER,'Shared M16A comparison. English and Japanese specs disagree on standard cams, so the lift is estimated');
+extra('M16A-ZC32S','https://toda-racing.co.jp/product/m16a-cam-innerkit/',SUPPLIER,'Japanese comparison quotes different lift and duration');
+record('K14C','https://www.suzuki.co.jp/release/a/2017/0913/',OEM,
+  '2017 ZC33S Swift Sport, non-hybrid','DOHC VVT, no published lobe trace','Short-port intake and direct injection',
+  'Integrated exhaust manifold and dual rear outlets','Single turbo with normally closed wastegate. Boost and spool curves are acoustic estimates',
+  {displacementCc:1371,boreMm:73,strokeMm:81.9,compressionRatio:9.9});
+extra('K14C','https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/162.pdf',OEM,'Japanese 6MT geometry and torque plateau');
+extra('K14C','https://www.globalsuzuki.com/iaa2017/pdf/iaa2017.pdf#page=3',OEM,'Swift Sport Boosterjet short ports and integrated manifold');
 record('L15A-GD L15A-GE','https://global.honda/jp/technical-review/PDF/020-1/20-1_6.pdf#page=7',OEM,'Honda 2008 Fit development comparison to 2003 engine','SOHC 4-valve VTEC; earlier one-intake-valve low-speed and newer high-output i-VTEC configurations','Model-specific intake geometry','Original exhaust; exact dimensions unavailable','Naturally aspirated',{},{valveTiming:'two_step'});
 record('L15B','https://www.honda.co.jp/factbook/auto/fit/201309/p20.pdf',OEM,'2013 GK Fit 1.5 L direct-injected DOHC i-VTEC','29 mm intake and 25 mm exhaust valves, DOHC','Direct injection and reshaped ports','Cylinder head/exhaust design, unknown lengths','Naturally aspirated',{intakeValveDiameterMm:29,exhaustValveDiameterMm:25},{camshaft:'dohc'});
 record('L15Z','https://www.honda.co.jp/Fit/common/pdf/fit_spec_list.pdf?from=faq_digest#page=1',OEM,'Japanese GS4 Fit L15Z official specification','Chain-driven DOHC two intake/two exhaust valves, previous SOHC template incorrect','Production 1.5 intake','Original silencer lengths not published','Naturally aspirated',{},{camshaft:'dohc'});

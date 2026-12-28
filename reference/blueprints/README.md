@@ -1,6 +1,6 @@
 # 车辆线稿与资料索引
 
-共收录 125 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。116 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
+共收录 127 款。排除六款卡车和山地车，保留皮卡、房车、巴士、农用拖拉机和摩托车。118 款有外部图纸或尺寸图，9 款的四视图仅有游戏模型投影。实车照片计数将在各车型目录持续维护，点击末列查看。
 
 点击车型查看完整原图、版本差异和出处。外部原图以 `source-` 开头，分图按原像素裁切。侧视和俯视统一车头朝左，比例以各车型轴距和车身尺寸为准。图纸仅作本地建模参考，请勿随游戏发布。
 
@@ -9,6 +9,8 @@
 每款车的实车照片、手册与取点记录、模型对照图分别归入本车目录的 `photos/`、`docs/`、`checks/`。多车共用文件用相对链接关联。
 
 [车辆设计规范](../车辆设计规范.md) · [车型基准表](车型基准.md) · [MX-5 NA 风挡四视图](Mazda-MX-5-NA8C/checks/model-windscreen.png) · [MX-5 NB 风挡四视图](Mazda-MX-5-NB1/checks/model-windscreen.png) · [MX-5 NC1、NC2、NC3 同机位](Mazda-MX-5-NC1/checks/model-generations.png) · [FUSO Shogun 卡车共用驾驶室及原厂侧、俯图](FUSO-Shogun-FV2440T-6x4/README.md) · [日规 86 与 GR86 对照](Toyota-GR86/checks/model-generations.png) · [86 / GR86 实车同透视](Toyota-GR86/checks/photo-perspective-comparison.png) · [第七代 Golf GTI 与 R 对照](Volkswagen-Golf-GTI-Mk7/checks/model-comparison.png) · [四代飞度模型对比](Honda-Fit-GD3/checks/four-generations.png) · [七车俯视对比](Honda-Accord-CL7-Euro-R/checks/cl7-r53-e46-e82-swift-plan.png) · [车尾俯视对比](BMW-E46-330Ci/checks/e46-e82-cl7-plan.png)
+
+[Swift Sport ZC32S 与 ZC33S 对照](Suzuki-Swift-ZC32S/checks/model-generations.png)
 
 车型 | 游戏编号 | 正视 | 侧视 | 后视 | 俯视 | 实车照片
 --- | --- | --- | --- | --- | --- | ---
@@ -63,6 +65,8 @@
 [Toyota Prius III ZVW30 S 2010](Toyota-Prius-ZVW30/) | `liftback10` | [正视](Toyota-Prius-ZVW30/front.png) | [侧视](Toyota-Prius-ZVW30/side.png) | [后视](Toyota-Prius-ZVW30/rear.png) | [俯视](Toyota-Prius-ZVW30/top.png) | [4 张实车照与叠图](Toyota-Prius-ZVW30/README.md)
 [Suzuki Swift ZC21S 1.5 XS](Suzuki-Swift-ZC21S/) | `city13` | [正视](Suzuki-Swift-ZC21S/front.png) | [侧视](Suzuki-Swift-ZC21S/side.png) | [后视](Suzuki-Swift-ZC21S/rear.png) | [俯视](Suzuki-Swift-ZC21S/top.png) | [5 张](Suzuki-Swift-ZC21S/photos/)
 [Suzuki Swift ZC31S Sport](Suzuki-Swift-ZC31S/) | `zc31s` | [正视](Suzuki-Swift-ZC31S/front.png) | [侧视](Suzuki-Swift-ZC31S/side.png) | [后视](Suzuki-Swift-ZC31S/rear.png) | [俯视](Suzuki-Swift-ZC31S/top.png) | [10 张](Suzuki-Swift-ZC31S/photos/)
+[Suzuki Swift ZC32S Sport](Suzuki-Swift-ZC32S/) | `zc32s` | [正视](Suzuki-Swift-ZC32S/front.png) | [侧视](Suzuki-Swift-ZC32S/side.png) | [后视](Suzuki-Swift-ZC32S/rear.png) | [俯视](Suzuki-Swift-ZC32S/top.png) | [4 张](Suzuki-Swift-ZC32S/photos/)
+[Suzuki Swift ZC33S Sport](Suzuki-Swift-ZC33S/) | `zc33s` | [正视](Suzuki-Swift-ZC33S/front.png) | [侧视](Suzuki-Swift-ZC33S/side.png) | [后视](Suzuki-Swift-ZC33S/rear.png) | [俯视](Suzuki-Swift-ZC33S/top.png) | [2 张](Suzuki-Swift-ZC33S/photos/)
 [Toyota RAV4 GX 2.5 AWD 6AT 新西兰版](Toyota-RAV4-2016/) | `utility16` | [正视](Toyota-RAV4-2016/front.png) | [侧视](Toyota-RAV4-2016/side.png)（镜像） | [后视](Toyota-RAV4-2016/rear.png) | [俯视](Toyota-RAV4-2016/top.png)（镜像） | [2 张实车照与叠图](Toyota-RAV4-2016/README.md)
 [Toyota Supra RZ JZA80](Toyota-Supra-JZA80/) | `gt93` | [正视](Toyota-Supra-JZA80/front.png) | [侧视](Toyota-Supra-JZA80/side.png) | [后视](Toyota-Supra-JZA80/rear.png) | [俯视](Toyota-Supra-JZA80/top.png) | [16 张实车](Toyota-Supra-JZA80/checks/model-real-cars.png) · [门板折边](Toyota-Supra-JZA80/checks/model-door.png) · [俯视车宽](Toyota-Supra-JZA80/checks/model-arches.png) · [前后杠与车灯](Toyota-Supra-JZA80/checks/model-focus.png) · [后窗修正](Toyota-Supra-JZA80/checks/model-pillar.png) · [尾灯修正](Toyota-Supra-JZA80/checks/model-tail.png) · [交互核对](Toyota-Supra-JZA80/checks/model-compare.html) · [重建对照](Toyota-Supra-JZA80/checks/model-comparison.png)
 [Toyota Chaser Tourer V JZX100](Toyota-Chaser-JZX100/) | `tour01` | [正视](Toyota-Chaser-JZX100/front.png) | [侧视](Toyota-Chaser-JZX100/side.png) | [后视](Toyota-Chaser-JZX100/rear.png) | [俯视](Toyota-Chaser-JZX100/top.png) | [800 面含原厂翼，1998 型录 Avante G 共用车身](Toyota-Chaser-JZX100/README.md) · [尾翼实车对比](Toyota-Chaser-JZX100/checks/model-wing.png) · [切换实车和四视图](Toyota-Chaser-JZX100/checks/model-overlay.html#tour-front)

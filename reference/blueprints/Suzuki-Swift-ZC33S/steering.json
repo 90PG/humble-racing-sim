@@ -1,0 +1,33 @@
+{
+  "id": "zc33s",
+  "sources": [
+    {
+      "scope": "2017 日规 ZC33S 6MT",
+      "url": "https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/162.pdf",
+      "diameterM": 10.2,
+      "assist": "EPS"
+    },
+    {
+      "scope": "HKS ZC33S 原厂基准值",
+      "url": "https://www.hks-power.co.jp/product_db/hipermax/db/36603",
+      "camberFrontDeg": -0.2,
+      "camberRearDeg": -1
+    }
+  ],
+  "estimated": {
+    "ratio": 14.5,
+    "turns": 2.6892,
+    "lockDeg": 33.38332,
+    "casterDeg": 5,
+    "toeFrontDeg": 0.094,
+    "toeRearDeg": 0.377,
+    "mechanicalTrailMm": 22.01,
+    "pneumaticTrailMm": 14.13,
+    "yawKgM2": 1244.3,
+    "frontNPerRad": 88698,
+    "rearNPerRad": 52913,
+    "shaftDampingNms": 0.5346
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.94},
+  "evidence": {"diameterM": "exact", "assist": "exact", "camberFrontDeg": "related", "camberRearDeg": "related"}
+}

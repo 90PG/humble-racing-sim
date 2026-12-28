@@ -338,6 +338,12 @@ import city13_wheels from '../../../../reference/blueprints/Suzuki-Swift-ZC21S/w
 import zc31s_vehicle from '../../../../reference/blueprints/Suzuki-Swift-ZC31S/vehicle.json' with {type:'json'};
 import zc31s_brakes from '../../../../reference/blueprints/Suzuki-Swift-ZC31S/brakes.json' with {type:'json'};
 import zc31s_wheels from '../../../../reference/blueprints/Suzuki-Swift-ZC31S/wheels.json' with {type:'json'};
+import zc32s_vehicle from '../../../../reference/blueprints/Suzuki-Swift-ZC32S/vehicle.json' with {type:'json'};
+import zc32s_brakes from '../../../../reference/blueprints/Suzuki-Swift-ZC32S/brakes.json' with {type:'json'};
+import zc32s_wheels from '../../../../reference/blueprints/Suzuki-Swift-ZC32S/wheels.json' with {type:'json'};
+import zc33s_vehicle from '../../../../reference/blueprints/Suzuki-Swift-ZC33S/vehicle.json' with {type:'json'};
+import zc33s_brakes from '../../../../reference/blueprints/Suzuki-Swift-ZC33S/brakes.json' with {type:'json'};
+import zc33s_wheels from '../../../../reference/blueprints/Suzuki-Swift-ZC33S/wheels.json' with {type:'json'};
 import fit01_vehicle from '../../../../reference/blueprints/Honda-Fit-GD3/vehicle.json' with {type:'json'};
 import fit01_brakes from '../../../../reference/blueprints/Honda-Fit-GD3/brakes.json' with {type:'json'};
 import fit01_wheels from '../../../../reference/blueprints/Honda-Fit-GD3/wheels.json' with {type:'json'};
@@ -547,6 +553,8 @@ for(const [record,brakes,wheels] of [
   [liftback10_vehicle,liftback10_brakes,liftback10_wheels],
   [city13_vehicle,city13_brakes,city13_wheels],
   [zc31s_vehicle,zc31s_brakes,zc31s_wheels],
+  [zc32s_vehicle,zc32s_brakes,zc32s_wheels],
+  [zc33s_vehicle,zc33s_brakes,zc33s_wheels],
   [fit01_vehicle,fit01_brakes,fit01_wheels],
   [fit08_vehicle,fit08_brakes,fit08_wheels],
   [fit14_vehicle,fit14_brakes,fit14_wheels],

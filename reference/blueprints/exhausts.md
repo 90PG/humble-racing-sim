@@ -4,7 +4,7 @@
 
 ## 结构与尺寸
 
-[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5、两款 E60、R35、两款 Swift 和两款 CP9A 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
+[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5、两款 E60、R35、四款 Swift 和两款 CP9A 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
 
 [2008 年 R35](Nissan-GT-R-R35/checks/model-exhaust-revision.png) 每侧两个管口共用一个后围凹槽。按侧视 CAD，管口高 120 mm，中心离地 340 mm，外侧口比内侧口向车头收 44 mm。口沿沿后围斜切，金属外壁沿 Z 方向外露 12 mm，深色内腔从口沿向内延伸 88 mm。
 
@@ -17,6 +17,8 @@
 [787B](Mazda-787B/docs/body.py) 的单管从右侧裙排出。八边形隔热板包围开口，管口中心距地 210 mm，内壁向车内延伸 87 mm。原车壳已留孔，跳过通用后围切割。
 
 [Swift 车壳脚本](swift/body.py)将八边形管口和后围连在一起，内腔深 101 mm。按实车照估算，XS 右侧单管直径 62 mm，中心离地 252 mm，偏右 350 mm。Sport 两管直径 92 mm，中心离地 251 mm，左右各偏 422 mm。
+
+[后两代五门 Sport](swift/sport.py)同样在后围上开孔。根据后视尺寸图和斜照估算，ZC32S 管口外径 94 mm、离地 330 mm、左右偏 433 mm，ZC33S 外径 104 mm、离地 345 mm、左右偏 524 mm。
 
 ## 更新开孔
 
@@ -34,6 +36,8 @@
 丰田 Crown Majesta C-type（UZS186，2004） | `majesta04` | 双边双出 | 703
 铃木 Swift 1.5 XS（2004） | `city13` | [右侧单出](Suzuki-Swift-ZC21S/checks/model-details.png) | 1282
 铃木 Swift Sport（2005） | `zc31s` | [双边双出](Suzuki-Swift-ZC31S/checks/model-details.png) | 1406
+铃木 Swift Sport（2011） | `zc32s` | [双边双出](Suzuki-Swift-ZC32S/checks/model-details.png) | 1466
+铃木 Swift Sport（2017） | `zc33s` | [双边双出](Suzuki-Swift-ZC33S/checks/model-details.png) | 1478
 丰田 GR Yaris Circuit Pack（2020） | `gryaris` | 双边双出 | 744
 本田思域 Type R（EP3 前期，2001） | `ep3` | 右侧双出 | 600
 本田思域 Type R（EP3 后期，2004） | `ep3fl` | 右侧双出 | 600

@@ -113,6 +113,8 @@ import wrxsti from '../../../../reference/blueprints/Subaru-WRX-STI-VA/steering.
 import wrx from '../../../../reference/blueprints/Subaru-WRX-VA/steering.json' with {type:'json'};
 import city13 from '../../../../reference/blueprints/Suzuki-Swift-ZC21S/steering.json' with {type:'json'};
 import zc31s from '../../../../reference/blueprints/Suzuki-Swift-ZC31S/steering.json' with {type:'json'};
+import zc32s from '../../../../reference/blueprints/Suzuki-Swift-ZC32S/steering.json' with {type:'json'};
+import zc33s from '../../../../reference/blueprints/Suzuki-Swift-ZC33S/steering.json' with {type:'json'};
 import hybrid12 from '../../../../reference/blueprints/Toyota-Aqua/steering.json' with {type:'json'};
 import tour01 from '../../../../reference/blueprints/Toyota-Chaser-JZX100/steering.json' with {type:'json'};
 import sedan05 from '../../../../reference/blueprints/Toyota-Corolla-ZRE152R/steering.json' with {type:'json'};
@@ -248,6 +250,8 @@ export const steeringRecords={
   wrx,
   city13,
   zc31s,
+  zc32s,
+  zc33s,
   hybrid12,
   tour01,
   sedan05,

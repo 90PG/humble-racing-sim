@@ -1,0 +1,26 @@
+{
+  "id": "zc32s",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 272,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": [54]
+  },
+  "rear": {
+    "sources": "DTSP",
+    "diameter": 259,
+    "thickness": 9,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": [34]
+  },
+  "note": "日规 M16A 五孔。选用 Brembo 09.D252.21 / 08.C046.11，卡钳孔径参照同代海外目录。",
+  "references": [
+    "https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/161.pdf",
+    "https://www.bremboparts.com/europe/en/catalogue/suzuki-swift-iv-fz-nz-1-6-azg416-azh416-rs416-zc32s-za32s/000011746-1"
+  ]
+}

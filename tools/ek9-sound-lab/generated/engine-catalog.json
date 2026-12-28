@@ -1502,6 +1502,43 @@
       "spool": null,
       "reuse": null
     },
+    "M16A-ZC32S": {
+      "family": "M16A",
+      "profile": "profiles/engines/M16A-ZC32S.json",
+      "vehicles": [
+        "zc32s"
+      ],
+      "rpms": [
+        800,
+        2300,
+        3650,
+        4950,
+        6000,
+        6900
+      ],
+      "spool": null,
+      "reuse": null
+    },
+    "K14C": {
+      "family": "K14C",
+      "profile": "profiles/engines/K14C.json",
+      "vehicles": [
+        "zc33s"
+      ],
+      "rpms": [
+        800,
+        2000,
+        3100,
+        4200,
+        5150,
+        5900
+      ],
+      "spool": [
+        1450,
+        2500
+      ],
+      "reuse": null
+    },
     "L15A-GD": {
       "family": "L15A",
       "profile": "profiles/engines/L15A-GD.json",
@@ -4157,6 +4194,53 @@
             0.46
           ],
           "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "zc32s": {
+      "engine": "M16A-ZC32S",
+      "acoustics": {
+        "intake": 0.32,
+        "exhaust": {
+          "bank": 0.89,
+          "collector": 0.98,
+          "refl": 0.36,
+          "damp": 0.61,
+          "muffler": [
+            0.33,
+            0.18,
+            0.11
+          ],
+          "tailpipes": [
+            0.44,
+            0.44
+          ],
+          "pipeMix": 0.68
+        },
+        "placement": "front"
+      }
+    },
+    "zc33s": {
+      "engine": "K14C",
+      "acoustics": {
+        "intake": 0.29,
+        "exhaust": {
+          "bank": 1.06,
+          "collector": 1.03,
+          "refl": 0.42,
+          "damp": 0.63,
+          "muffler": [
+            0.34,
+            0.21,
+            0.13
+          ],
+          "tailpipes": [
+            0.53,
+            0.53
+          ],
+          "pipeMix": 0.62,
+          "turbineCutoff": 1830
         },
         "placement": "front"
       }

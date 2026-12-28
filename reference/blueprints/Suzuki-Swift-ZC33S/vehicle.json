@@ -1,0 +1,161 @@
+{
+  "id": "zc33s",
+  "prototype": "铃木 Swift Sport ZC33S（2017 日规五门，K14C 1.4T，6MT）",
+  "catalog": {"group": "street", "make": "suzuki", "body": "hatch", "engine": "turbo"},
+  "zh": {
+    "name": "铃木 Swift Sport（ZC33S，2017）",
+    "tag": "铃木 Swift Sport（ZC33S，2017）",
+    "aliases": "铃木 雨燕 运动版 速翼特 日规 斯威夫特 スイフトスポーツ スイスポ Swift Sports CBA-ZC33S ZC33 6MT JDM K14C 1.4T Boosterjet"
+  },
+  "en": {
+    "name": "Suzuki Swift Sport (ZC33S, 2017)",
+    "tag": "Suzuki Swift Sport (ZC33S, 2017)",
+    "aliases": "Suzuki 5 door Swift Sports CBA-ZC33S ZC33 6MT JDM K14C 1.4T Boosterjet"
+  },
+  "spec": {
+    "name": "铃木 Swift Sport（ZC33S，2017）",
+    "tag": "铃木 Swift Sport（ZC33S，2017）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.45,
+    "bodyLength": 3.89,
+    "mass": 970,
+    "brakeForce": 13900,
+    "cgHeight": 0.482,
+    "maxSteer": 0.582649,
+    "wdF": 0.6391753,
+    "bal": 0.055,
+    "tw": 1.5125,
+    "axleTracks": [1.51, 1.515],
+    "rollF": 0.595,
+    "maxRpm": 6200,
+    "redline": 6000,
+    "shiftUp": 5850,
+    "shiftDn": 2150,
+    "idleRpm": 800,
+    "launchRpm": 2600,
+    "pedalRate": 11,
+    "shiftTime": 0.2,
+    "gears": [3.615, 2.047, 1.518, 1.156, 0.918, 0.794],
+    "final": 3.944,
+    "reverseRatio": 13.729064,
+    "torqueCurve": [
+      [800, 89],
+      [1200, 132],
+      [1600, 183],
+      [2000, 211],
+      [2500, 230],
+      [3500, 230],
+      [4000, 222],
+      [4500, 208],
+      [5000, 192],
+      [5250, 185.2],
+      [5500, 178.8374],
+      [5750, 168],
+      [6000, 152],
+      [6200, 130]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000348,
+    "suspK": 32500,
+    "suspD": 2820,
+    "travel": 0.145,
+    "speedLimiterFade": 0.25,
+    "camF": -0.2,
+    "camR": -1,
+    "boostRate": 8.3
+  },
+  "paint": {
+    "source": "https://www.suzuki.co.jp/release/a/2017/0913/",
+    "options": [
+      {
+        "id": "champion-yellow-4",
+        "name": {"en": "Champion Yellow 4", "zh": "冠军黄 4 号"},
+        "hex": "#ffdc14",
+        "press": true
+      },
+      {
+        "id": "super-black",
+        "name": {"en": "Super Black Pearl", "zh": "超黑珍珠"},
+        "hex": "#1e2127",
+        "press": false
+      },
+      {
+        "id": "burning-red",
+        "name": {"en": "Burning Red Pearl Metallic", "zh": "烈焰红珍珠金属漆"},
+        "hex": "#b61b2c",
+        "press": false
+      },
+      {
+        "id": "speedy-blue",
+        "name": {"en": "Speedy Blue Metallic", "zh": "疾速蓝金属漆"},
+        "hex": "#1674b8",
+        "press": false
+      },
+      {"id": "pure-white", "name": {"en": "Pure White Pearl", "zh": "纯白珍珠"}, "hex": "#f1f0ea", "press": false},
+      {
+        "id": "premium-silver",
+        "name": {"en": "Premium Silver Metallic", "zh": "尊贵银金属漆"},
+        "hex": "#aeb4b9",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 260,
+    "tach": 8,
+    "accent": "#e33537",
+    "needle": "#ff4b4d",
+    "ring": "steel",
+    "start": -139
+  },
+  "sound": {
+    "labLevel": 0.109,
+    "bus": 0.45,
+    "drive": 2.85,
+    "jitter": 0.66,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 174,
+    "bodyGain": [2.85, 0.91],
+    "resonance": 360,
+    "resonanceGain": 2.15,
+    "mechanical": 0.026,
+    "muffleScale": 0.73,
+    "exhaust": {
+      "bank": 1.06,
+      "collector": 1.03,
+      "refl": 0.42,
+      "damp": 0.63,
+      "muffler": [0.34, 0.21, 0.13],
+      "tailpipes": [0.53, 0.53],
+      "pipeMix": 0.62,
+      "turbineCutoff": 1830
+    },
+    "gas": 1.17,
+    "inertia": 0.182,
+    "limiterBand": 100,
+    "turbo": {
+      "spool": [1450, 2500],
+      "time": 0.175,
+      "pitch": [450, 1610],
+      "gain": 0.015,
+      "airGain": 0.041,
+      "release": 0.012
+    }
+  },
+  "engineLab": {"litres": 1.371, "dimensions": [73, 81.9, 9.9, 0.29]},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": -524, "y": 345, "depth": 1793, "rx": 52, "ry": 52, "style": "round"},
+      {"x": 524, "y": 345, "depth": 1793, "rx": 52, "ry": 52, "style": "round"}
+    ]
+  },
+  "wing": {"styles": ["factory", "none"]},
+  "traffic": {"value": 9}
+}

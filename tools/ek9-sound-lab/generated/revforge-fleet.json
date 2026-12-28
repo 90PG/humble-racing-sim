@@ -2913,6 +2913,58 @@
     "engineKey": "M16A"
   },
   {
+    "id": "zc32s",
+    "name": "Suzuki Swift Sport (ZC32S, 2011)",
+    "engine": "M16A-ZC32S",
+    "architecture": "inline 4",
+    "layout": "inline",
+    "idle": 800,
+    "redline": 7000,
+    "maxRpm": 7250,
+    "cylinders": 4,
+    "rotors": null,
+    "litres": 1.586,
+    "bore": 78,
+    "compression": 11,
+    "stroke": 83,
+    "rpms": [
+      800,
+      2300,
+      3650,
+      4950,
+      6000,
+      6900
+    ],
+    "mods": false,
+    "engineKey": "M16A-ZC32S"
+  },
+  {
+    "id": "zc33s",
+    "name": "Suzuki Swift Sport (ZC33S, 2017)",
+    "engine": "K14C",
+    "architecture": "inline 4",
+    "layout": "inline",
+    "idle": 800,
+    "redline": 6000,
+    "maxRpm": 6200,
+    "cylinders": 4,
+    "rotors": null,
+    "litres": 1.371,
+    "bore": 73,
+    "compression": 9.9,
+    "stroke": 81.9,
+    "rpms": [
+      800,
+      2000,
+      3100,
+      4200,
+      5150,
+      5900
+    ],
+    "mods": false,
+    "engineKey": "K14C"
+  },
+  {
     "id": "fit01",
     "name": "Honda Fit 1.5W (GD3, 2004)",
     "engine": "L15A-GD",

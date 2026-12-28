@@ -1,0 +1,154 @@
+{
+  "id": "zc32s",
+  "prototype": "铃木 Swift Sport ZC32S（2011 日规五门，M16A 1.6，6MT）",
+  "catalog": {"group": "street", "make": "suzuki", "body": "hatch", "engine": "na"},
+  "zh": {
+    "name": "铃木 Swift Sport（ZC32S，2011）",
+    "tag": "铃木 Swift Sport（ZC32S，2011）",
+    "aliases": "铃木 雨燕 运动版 速翼特 日规 斯威夫特 スイフトスポーツ スイスポ Swift Sports CBA-ZC32S ZC32 6MT JDM M16A 1.6 NA"
+  },
+  "en": {
+    "name": "Suzuki Swift Sport (ZC32S, 2011)",
+    "tag": "Suzuki Swift Sport (ZC32S, 2011)",
+    "aliases": "Suzuki 5 door Swift Sports CBA-ZC32S ZC32 6MT JDM M16A 1.6 NA"
+  },
+  "spec": {
+    "name": "铃木 Swift Sport（ZC32S，2011）",
+    "tag": "铃木 Swift Sport（ZC32S，2011）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 7567482,
+    "rideLift": 0,
+    "wheelbase": 2.43,
+    "bodyLength": 3.89,
+    "mass": 1050,
+    "brakeForce": 14200,
+    "cgHeight": 0.498,
+    "maxSteer": 0.561585,
+    "wdF": 0.6285714,
+    "bal": 0.05,
+    "tw": 1.4725,
+    "axleTracks": [1.47, 1.475],
+    "rollF": 0.61,
+    "maxRpm": 7250,
+    "redline": 7000,
+    "shiftUp": 6950,
+    "shiftDn": 2650,
+    "idleRpm": 800,
+    "launchRpm": 3200,
+    "pedalRate": 12,
+    "shiftTime": 0.2,
+    "gears": [3.615, 2.047, 1.518, 1.156, 0.918, 0.794],
+    "final": 3.944,
+    "reverseRatio": 13.729064,
+    "torqueCurve": [
+      [800, 75],
+      [1300, 99],
+      [2000, 130],
+      [2500, 135],
+      [3000, 142],
+      [3500, 150],
+      [4000, 156],
+      [4400, 160],
+      [4700, 158.7],
+      [5000, 155],
+      [5500, 150],
+      [6000, 146],
+      [6500, 142],
+      [6750, 140.6],
+      [6900, 138.3956],
+      [7000, 135],
+      [7250, 115]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000386,
+    "suspK": 31800,
+    "suspD": 2920,
+    "travel": 0.15,
+    "speedLimiterFade": 0.25,
+    "camF": -0.2,
+    "camR": -1.25
+  },
+  "paint": {
+    "source": "https://www.suzuki.co.jp/release/a/2011/1128/index.html",
+    "options": [
+      {
+        "id": "champion-yellow-4",
+        "name": {"en": "Champion Yellow 4", "zh": "冠军黄 4 号"},
+        "hex": "#ffdc14",
+        "press": true
+      },
+      {
+        "id": "super-black",
+        "name": {"en": "Super Black Pearl", "zh": "超黑珍珠"},
+        "hex": "#1e2127",
+        "press": false
+      },
+      {
+        "id": "ablaze-red-2",
+        "name": {"en": "Ablaze Red Pearl 2", "zh": "炽红珍珠 2 号"},
+        "hex": "#c12836",
+        "press": false
+      },
+      {
+        "id": "boost-blue",
+        "name": {"en": "Boost Blue Pearl Metallic", "zh": "加速蓝珍珠金属漆"},
+        "hex": "#23639e",
+        "press": false
+      },
+      {"id": "snow-white", "name": {"en": "Snow White Pearl", "zh": "雪白珍珠"}, "hex": "#efefeb", "press": false},
+      {
+        "id": "premium-silver",
+        "name": {"en": "Premium Silver Metallic", "zh": "尊贵银金属漆"},
+        "hex": "#aeb4b9",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 240,
+    "tach": 8,
+    "accent": "#e9e9df",
+    "needle": "#ff4b4d",
+    "ring": "steel",
+    "start": -155
+  },
+  "sound": {
+    "labLevel": 0.117,
+    "bus": 0.43,
+    "drive": 3.1,
+    "jitter": 0.72,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 200,
+    "bodyGain": [3.15, 0.92],
+    "resonance": 405,
+    "resonanceGain": 2.45,
+    "mechanical": 0.021,
+    "muffleScale": 0.58,
+    "exhaust": {
+      "bank": 0.89,
+      "collector": 0.98,
+      "refl": 0.36,
+      "damp": 0.61,
+      "muffler": [0.33, 0.18, 0.11],
+      "tailpipes": [0.44, 0.44],
+      "pipeMix": 0.68
+    },
+    "gas": 1.19,
+    "inertia": 0.201,
+    "limiterBand": 100
+  },
+  "engineLab": {"litres": 1.586, "dimensions": [78, 83, 11, 0.32]},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": -433, "y": 330, "depth": 1784, "rx": 47, "ry": 47, "style": "round"},
+      {"x": 433, "y": 330, "depth": 1784, "rx": 47, "ry": 47, "style": "round"}
+    ]
+  },
+  "wing": {"styles": ["factory", "none"]},
+  "traffic": {"value": 8}
+}
