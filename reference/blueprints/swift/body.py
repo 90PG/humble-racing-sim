@@ -121,7 +121,7 @@ BROW = [(577,1440,272),(570,1457,88),(567,1464,-310),(558,1454,-778),
 # The C pillar ends at the lamp crown. Its return to the rear glass is
 # one plane through both end corners and the intermediate glass station.
 C_SIDE = [BROW[-1],(593.097,1378,-1230.23),(670.044,1196,-1341.848),(702.102,1044.468,-1449.997)]
-TAIL_CROWN = (719.192,1038.207,-1365.782)
+TAIL_CROWN = (719.741,1040.489,-1358.351)
 SILL_END = (733.823,1046.915,-1266.902)
 
 
@@ -226,8 +226,8 @@ def skirt(m, sign, lip, flare):
 # towards the fuel door above, rather than continuing down into the arch.
 FRONT = [(808.4,877,797),(816,869,996),(814,840,1195),(807,783,1378),
          (798,701,1510),(783,627,1593)]
-REAR = [(801.2,949,-797),(800.4,957,-987),(795.432,964.772,-1195),(780.795,950.256,-1310.744),
-        (774.067,923,-1508),(774.307,742,-1583.345)]
+REAR = [(801.2,949,-797),(800.4,957,-987),(795.432,964.772,-1195),(788.516,950.3,-1299.441),
+        (774.194,922.305,-1498.641),(774.322,742,-1568.01)]
 HEAD = [
     [(453,569,1827),(560,576,1790),(650,589,1746),(690,603,1710)],
     [(476,641,1797),(606,647,1736),(710,661,1652)],
@@ -238,12 +238,11 @@ HEAD = [
 # The two trims use the same lens. All edges are shared with the hatch,
 # bumper and quarter panel. Decimal coordinates preserve plane intersections
 # after export. Measurement accuracy is limited by the photos and drawings.
-TAIL_BASE = [(496.723,742,-1686.718),(735.307,742,-1628.052),REAR[-1]]
-TAIL_INNER = [(552.984,873,-1655),(589.943,928,-1638.403),
-              (616.117,988.358,-1583.992),(676.769,1031.78,-1519.068)]
-TAIL_BROW = (740.367,1016.368,-1322.531)
-TAIL_RETURN = (774,941.097,-1429.922)
-TAIL_FLANK = (780.573,829.998,-1539.397)
+TAIL_BASE = [(495.0,742,-1685.463),(732.445,742,-1619.957),REAR[-1]]
+TAIL_INNER = [(554.572,874.435,-1652.186),(588.0,928,-1636.152),
+              (615.0,990.927,-1579.905)]
+TAIL_BROW = (741.204,1019.583,-1311.034)
+TAIL_FLANK = (781.205,830.383,-1525.39)
 
 
 def quarter(m, flare, waist, post):
@@ -257,13 +256,11 @@ def quarter(m, flare, waist, post):
     m.face('paint',waist[1],*flare[4:6],waist[2])
     m.face('paint',waist[2],*flare[5:7])
     m.face('paint',waist[2],*flare[6:8],waist[3])
+    m.face('paint',waist[3],*flare[7:9],waist[4])
     if waist is REAR:
-        m.face('paint',waist[3],flare[7],TAIL_RETURN)
-        m.face('paint',TAIL_RETURN,flare[7],flare[8],waist[4])
         m.face('paint',waist[4],flare[8],TAIL_FLANK)
         m.face('paint',TAIL_FLANK,flare[8],flare[9],waist[5])
     else:
-        m.face('paint',waist[3],*flare[7:9],waist[4])
         m.face('paint',waist[4],*flare[8:10],waist[5])
     m.face('paint',waist[5],*flare[9:11],post[-2])
     for a,b in zip(post[2:-2],post[3:-1]):
@@ -385,24 +382,22 @@ def transverse_slope(p,q):
 
 
 def hatch(m):
-    # Six planar facets, from the broad rear panel to the short side tip.
+    # Five planar facets, from the broad rear panel to the short side tip.
     # Two internal vertices support all folds around the rear corner.
     base,heel,outer = TAIL_BASE
-    lower,upper,knee,crest = TAIL_INNER
+    lower,upper,knee = TAIL_INNER
     tip,corner = REAR[3:5]
-    root = (703.655,843.331,-1622.001)
-    ridge = (749.773,956.278,-1521.946)
+    root = (705.049,844.253,-1614.512)
+    ridge = (748.783,956.485,-1516.982)
     m.face('tail',base,heel,root,lower)
     m.face('tail',root,upper,lower)
     m.face('tail',heel,outer,TAIL_FLANK,root)
     m.face('tail',root,TAIL_FLANK,corner,ridge)
     m.face('tail',upper,root,ridge,knee)
-    m.face('tail',knee,ridge,crest)
-    m.face('tail',crest,ridge,C_SIDE[-1])
+    m.face('tail',knee,ridge,C_SIDE[-1])
     m.face('tail',C_SIDE[-1],ridge,TAIL_CROWN)
-    m.face('tail',ridge,corner,TAIL_RETURN,TAIL_CROWN)
-    m.face('tail',TAIL_CROWN,TAIL_RETURN,TAIL_BROW)
-    m.face('tail',TAIL_BROW,TAIL_RETURN,tip)
+    m.face('tail',ridge,corner,TAIL_BROW,TAIL_CROWN)
+    m.face('tail',TAIL_BROW,corner,tip)
     # Match the rear lens plane below the shoulder, then crease up to the
     # glass. Constant transverse slopes keep both halves of each panel flat.
     flat = transverse_slope(BACKLIGHT[0],BACKLIGHT[1])
@@ -419,8 +414,8 @@ def hatch(m):
     m.strip('paint',belt[:2],BACKLIGHT[:2])
     # Three planar returns from the bottom of the glass to the lamp.
     m.face('paint',belt[1],upper,knee,BACKLIGHT[1])
-    m.face('paint',BACKLIGHT[1],BACKLIGHT[2],crest,knee)
-    m.face('paint',BACKLIGHT[2],BACKLIGHT[3],C_SIDE[-1],crest)
+    m.face('paint',BACKLIGHT[1],BACKLIGHT[2],knee)
+    m.face('paint',BACKLIGHT[2],BACKLIGHT[3],C_SIDE[-1],knee)
     m.hatch_belt = belt[0]
     return [*bottom[:2],*TAIL_BASE]
 

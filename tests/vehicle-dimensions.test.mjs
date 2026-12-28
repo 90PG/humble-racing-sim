@@ -4114,14 +4114,15 @@ test('Swift backlight corners leave paint above the hooked lens and the bumper c
     const positions=lenses[0].geometry.attributes.position;
     const vertex=i=>new T.Vector3().fromBufferAttribute(positions,i);
     for(const sign of [-1,1]){
-      // Adjacent triangles on each of the six planar faces share a normal.
+      // Adjacent triangles on each of the five planar faces share a normal.
       const normals=[];
       for(let i=0;i<positions.count;i+=3){
         if(sign*positions.getX(i)<0)continue;
         const n=T.Triangle.getNormal(vertex(i),vertex(i+1),vertex(i+2),new T.Vector3());
         if(!normals.some(v=>v.dot(n)>.999999))normals.push(n);
       }
-      assert.ok(normals.length>1&&normals.length<=6,id+' diagonal folds on the lens');
+      assert.ok(normals.length>1&&normals.length<=5,id+' diagonal folds on the lens');
+      assert.ok(tail.filter(i=>sign*xyz[3*i]>0).length<=14*3,id+' tail lamp triangle budget');
       const hitSide=(depth,height)=>{
         ray.set(new T.Vector3(sign*2,height,-depth),new T.Vector3(-sign,0,0));
         return ray.intersectObject(shell)[0];
@@ -4186,6 +4187,11 @@ test('Swift XS and Sport keep distinct factory bumpers, wheels, exhausts and roo
     shell.updateMatrixWorld(true);
     assert.deepEqual(spec.axleTracks,sport?[1.46,1.47]:[1.47,1.48]);
     assert.equal(spec.wheels.faces.A.count,sport?15:5);
+    const {front,rear,faces:{A:stock}}=spec.wheels;
+    for(const axle of [front,rear]){
+      assert.deepEqual([axle.rimIn,axle.rimWidthIn],sport?[16,6]:[15,5.5]);
+    }
+    assert.deepEqual([stock.lugs,stock.pcd,stock.lugPhase],sport?[5,.1143,0]:[4,.1,0]);
     assert.equal(!!factoryWing,sport);
     if(sport){
       assert.equal(factoryWing.material,paint);

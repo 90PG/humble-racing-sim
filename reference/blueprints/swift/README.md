@@ -10,8 +10,8 @@
 
 车型 | 长 × 宽 × 高（mm） | 轴距 | 前悬 / 后悬（建模值） | 前 / 后轮距 | 整车重做前 / 本轮修前 / 当前三角面数
 --- | --- | --- | --- | --- | ---
-[2004 XS](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swift/156.pdf) | 3695 × 1690 × 1510 | 2390 | 743 / 562 | 1470 / 1480 | 476 / 1318 / 1282
-[2005 Sport](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/160.pdf) | 3765 × 1690 × 1510 | 2390 | 780 / 595 | 1460 / 1470 | 516 / 1442 / 1406
+[2004 XS](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swift/156.pdf) | 3695 × 1690 × 1510 | 2390 | 743 / 562 | 1470 / 1480 | 476 / 1318 / 1274
+[2005 Sport](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/160.pdf) | 3765 × 1690 × 1510 | 2390 | 780 / 595 | 1460 / 1470 | 516 / 1442 / 1398
 
 宽度不含外后视镜。前后悬分配只用于建模。XS 借用[同车长的赛事资料第 2 页](https://www.mnasz.hu/uploads/documents/71/h0106_sswiftnetevo1.pdf#page=2)，Sport 按两端包围照片分配多出的 70 mm。轮距均按前后轴分别定位。转向记录中的横摆惯量估值按项目公式随车长和平均轮距重算。
 
@@ -43,8 +43,8 @@
 
 - 普通版借用 [PlanetCarsZ 的 2005 五门 VVT 侧照](https://www.planetcarsz.com/carros/2005-suzuki-swift-vvt)，文件为 [side-vvt-2005.jpg](../Suzuki-Swift-ZC21S/photos/side-vvt-2005.jpg)。车轮和包围以日规 XS 为准。按原图从上至下 y = 220、250、270、290、295 px，在漆面与玻璃相接处读到 x 约为 860、881、894、907、911，模型为 860、880、895、910、913。亮边及雨刷会影响取点。
 - Sport 借用 Goo-net 的 [2006 五门白车侧照](https://www.goo-net-exchange.com/usedcars/SUZUKI/SWIFT/700040388830240529002/)和[同年黄车后斜照](https://www.goo-net-exchange.com/usedcars/SUZUKI/SWIFT/700090030430250508001/)。见 [side-sport-2006.jpg](../Suzuki-Swift-ZC31S/photos/side-sport-2006.jpg) 和 [rear-side-sport-2006.jpg](../Suzuki-Swift-ZC31S/photos/rear-side-sport-2006.jpg)。照片中可见独立后门和后门把手。黑色背景与后窗接近，侧照按白色后柱边线估读，在 y = 148、165、184 px 处 x 约为 531、544、558，模型约为 534、547、563。用黄车照交叉检查翼下空间和后窗转角。
-- 尾灯按 2004 XS 和 2005 Sport 各自的 450 × 225 px 后斜照取点。每侧用 17 个点描出近侧灯罩与车漆交界。内侧向下放宽，上沿绕向翼子板，侧面前端短而平，灯底和后杠共边。每盏由 19 减到 16 个三角面，构成 6 个平面，保留一片连续红色。用同机位可见红色区域与手描区域计算交并比，约为 [XS 81% → 91%](../Suzuki-Swift-ZC21S/checks/model-tail-outline.png) 和 [Sport 81% → 93%](../Suzuki-Swift-ZC31S/checks/model-tail-outline.png)。青线只用于标示轮廓。两款均无同年款、同机位的反侧实车特写，另一侧通过对称网格和左右 35° 后斜视图检查。
-- 两车各减 36 个三角面，主要精简轮拱内衬、尾灯和尾门分面。高位制动灯仍在后窗上沿正中，Sport 拆翼后为 1362 面。车顶后端接触点取自后柱顶角，半宽 547 mm、高 1422 mm，距轴距中点 1193 mm。
+- 尾灯按 2004 XS 和 2005 Sport 各自的 450 × 225 px 后斜照取点。每侧用 17 个点描出近侧灯罩与车漆交界。内侧向下放宽，上沿绕向翼子板，侧面前端短而平，灯底和后杠共边。每盏由 19 减到 14 个三角面，构成 5 个平面，保留一片连续红色。用同机位可见红色区域与手描区域计算交并比，约为 [XS 81% → 88%](../Suzuki-Swift-ZC21S/checks/model-tail-outline.png) 和 [Sport 81% → 89%](../Suzuki-Swift-ZC31S/checks/model-tail-outline.png)。青线只用于标示轮廓。两款均无同年款、同机位的反侧实车特写，另一侧通过对称网格和左右 35° 后斜视图检查。
+- 两车各减 44 个三角面，主要精简轮拱内衬、尾灯和尾门分面。高位制动灯仍在后窗上沿正中，Sport 拆翼后为 1354 面。车顶后端接触点取自后柱顶角，半宽 547 mm、高 1422 mm，距轴距中点 1193 mm。
 
 ### 轮距与物理核对
 

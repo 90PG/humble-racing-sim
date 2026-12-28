@@ -95,7 +95,7 @@ function render(){
   const side=view==='profile-blend',blend=side||view==='blend';
   const tail=side||['profile','taillight','tail-outline'].includes(view);
   const whole=['comparison','blend'].includes(view);
-  const count=tail?(sport?'1442 → 1406':'1318 → 1282'):whole?(sport?'516 → 1406':'476 → 1282'):(sport?'1406':'1282');
+  const count=tail?(sport?'1442 → 1398':'1318 → 1274'):whole?(sport?'516 → 1398':'476 → 1274'):(sport?'1398':'1274');
   byId('stats').textContent=(sport?'2005 · 3765':'2004 · 3695')+' × 1690 × 1510 mm　/　轴距 2390 mm　/　'+
     (tail?'本轮车尾修整':whole?'整车重做':'原厂车身')+' '+count+' 个三角面，轮组另计';
   byId('sheet').hidden=byId('full').hidden=blend;
