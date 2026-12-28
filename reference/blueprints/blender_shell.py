@@ -143,7 +143,7 @@ class End:
         skin.paint(low[-1],high[-1],b[-1],a[-1])
 
 
-def build_mesh(c, folder, out, body, name, limit=550):
+def build_mesh(c, folder, out, body, name, limit=550, *, glass_normals=None):
     """Build and validate the packed Blender file before serializing game data."""
     scene, refs = scene_for(c,folder)
     skin = body(c)
@@ -186,7 +186,7 @@ def build_mesh(c, folder, out, body, name, limit=550):
     def kind(f):
         return mesh.materials[f.material_index].name
     def surface(f):
-        return kind(f) not in ('accent','grille','metal','red')
+        return kind(f) not in ('accent','grille','metal','red','fog','handle')
     def game(v):
         return tuple(round(x*1000,3) for x in (v.co.x,v.co.z,-v.co.y))
     bmesh.ops.recalc_face_normals(bm,faces=[f for f in bm.faces if surface(f)])
@@ -203,8 +203,11 @@ def build_mesh(c, folder, out, body, name, limit=550):
     groups = {}
     for f in bm.faces:
         tag = kind(f)
-        if not surface(f) and f.normal.y*f.calc_center_median().y<0:
-            f.normal_flip()
+        if not surface(f):
+            # The door pulls face left and right, including on the rear doors.
+            axis = 0 if tag=='handle' else 1
+            if f.normal[axis]*f.calc_center_median()[axis]<0:
+                f.normal_flip()
         tri = [game(v) for v in f.verts]
         groups.setdefault(skin.finishes.get(tag,tag),[]).append(tri)
         assert f.calc_area()>=1e-7, (c.code,'degenerate',tag,tri)
@@ -229,6 +232,17 @@ def build_mesh(c, folder, out, body, name, limit=550):
 
     # Guard the CAD output against accidental scale, centering, or four-view drift.
     game_vertices = [(round(v.co.x*1000,3), round(v.co.z*1000,3), round(-v.co.y*1000,3)) for v in mesh.vertices]
+    if glass_normals is not None and hasattr(skin,'glass_normals'):
+        # Blender needs loop normals at the glass/frame seam. Export the
+        # same directions by vertex index for the game's glass batch only.
+        glass_normals.update(skin.glass_normals(groups['glass']))
+        corners = [(0,0,0)] * len(mesh.loops)
+        for poly in mesh.polygons:
+            if poly.material_index == mesh.materials.find('glass'):
+                for i in poly.loop_indices:
+                    x,y,z = glass_normals[game_vertices[mesh.loops[i].vertex_index]]
+                    corners[i] = (x,-z,y)
+        mesh.normals_split_custom_set(corners)
     _, ys, zs = zip(*game_vertices)
     length,width,height,wb,overhang = c.size
     nose = wb/2 + overhang
@@ -272,12 +286,16 @@ def js_array(values,stride,prefix=None):
 
 
 def build(c, folder, out, body, name, limit=550):
-    groups,physics = build_mesh(c,folder,out,body,name,limit)
+    normals = {}
+    groups,physics = build_mesh(c,folder,out,body,name,limit,glass_normals=normals)
     coords, indices = {},{}
     for tag,tris in groups.items():
         indices[tag] = [coords.setdefault(tuple(p),len(coords)) for tri in tris for p in tri]
     lines = ['export const '+c.key+'Mesh={\n  xyz:'+js_array([v for p in coords for v in p],15)]
     lines.extend('  '+tag+':'+js_array(index,24) for tag,index in indices.items())
+    if normals:
+        rows = [str(i)+':'+json.dumps(normals[p],separators=(',',':')) for p,i in coords.items() if p in normals]
+        lines.append('  glassNormals:{\n    '+',\n    '.join(rows)+'\n  }')
     module = ',\n'.join(lines)+'\n};\n'
     module += 'export const '+c.key+'Shape={\n  mesh:'+c.key+'Mesh,sill:'+str(c.sill/1000)+',archLiners:true,\n'
     module += ',\n'.join('  '+name+':'+json.dumps(row,separators=(',',':')) for name,row in physics.items())

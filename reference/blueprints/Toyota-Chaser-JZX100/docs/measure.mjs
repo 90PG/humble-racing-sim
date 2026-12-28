@@ -25,7 +25,9 @@ export const detailViews=Object.entries(calibration.details).map(([id,{view,box}
   const extra=calibration.extraPhotos[view];
   const parent=extra?{source:'photos/'+extra.file,pose:extra.pose,key:view}:baseViews.find(v=>v.id===view);
   assert.ok(parent&&!parent.archived,'missing calibration for '+id);
-  return {...parent,id,box,group:'detail-'+id,detail:true};
+  const full=extra?.size;
+  if(full)assert.deepEqual(box,[0,0,...full]);
+  return {...parent,id,box,group:'detail-'+id,detail:!full};
 });
 // BF74927 has four uncut 640×480 views of the same Tourer V. Reuse each
 // detail's camera and samples so a wider framing cannot change the reading.
@@ -33,13 +35,23 @@ const dealerViews=['bf-front','bf-quarter','bf-side','bf-tail'].map(id=>{
   const view=detailViews.find(v=>v.id===id);
   return {...view,id:'full-'+id,box:[0,0,640,480],detail:false};
 });
-export const views=[...baseViews,...dealerViews];
+export const views=[...baseViews,...dealerViews,...detailViews.filter(v=>!v.detail)];
 
-const roles=['paint','trim','roof','frame','glass','housing','grille','mirror','head','tail','accent','wing'];
+// Include optional installed parts by name. Stored comparison scenes predate
+// the separate exhaust finisher and fog lamp lenses.
+export function shellRoles(shell){
+  const roles=['paint','trim','roof','frame','glass','housing','grille','mirror','head','tail','accent','wing'];
+  for(const [i,obj] of shell.children.entries()){
+    if(obj.name==='Metal trim')roles.splice(i,0,'metal');
+    if(obj.name==='Fog lamps')roles.splice(i,0,'fog');
+  }
+  assert.equal(shell.children.length,roles.length);
+  return roles;
+}
 export function partsOf(shell){
   const parts={};
   shell.updateMatrixWorld(true);
-  assert.equal(shell.children.length,roles.length);
+  const roles=shellRoles(shell);
   function collect(obj,role){
     const g=obj.geometry, pos=g.getAttribute('position');
     if(role==='glass')assert.equal(obj.material.color.getHex(),0x34495b);
@@ -82,10 +94,10 @@ function connected(triangles){
   return sets;
 }
 
-function panes(glass){
+function panes(glass,sign=1){
   const sets=connected(glass);
   assert.equal(sets.length,4,'two separate screens and two unbroken side windows');
-  const side=sets.find(p=>p.every(([x])=>x>0));
+  const side=sets.find(p=>p.every(([x])=>sign*x>0));
   const front=sets.find(p=>p.every(([,,z])=>z>0));
   const rear=sets.find(p=>p.every(([,,z])=>z<0));
   return {side,front,rear};
@@ -134,7 +146,7 @@ export function measureDetails(shell){
   const parts=partsOf(shell);
   // The three centre openings and each fog recess are separate panels.
   // Identify these by connectivity so moving an edge cannot drop a triangle.
-  const openings=connected(parts.grille);
+  const openings=connected(parts.grille).filter(panel=>panel.every(([,,z])=>z>0));
   const height=panel=>Math.min(...panel.map(([,y])=>y));
   const central=openings.filter(panel=>panel.some(([x])=>x===0)).sort((a,b)=>height(a)-height(b));
   assert.equal(openings.length,5);
@@ -147,8 +159,13 @@ export function measureDetails(shell){
     }
     return faces;
   }
+  const axle=1.365;
   const components={
     body:['paint','frame','glass','head','tail','roof'].flatMap(k=>parts[k]),
+    // A low camera can see the projection of the other end below the lip.
+    // Measure only the painted overhang indicated by the photograph.
+    frontBumper:select(parts.paint,(x,y,z)=>z>axle),
+    rearBumper:select(parts.paint,(x,y,z)=>z< -axle),
     ...panes(parts.glass),
     mirror:select([...parts.housing,...parts.mirror,...parts.trim],(x,y)=>x>0&&y>.8),
     lowerSlot:central[0],upperSlot:central[1],grille:central[2],
@@ -157,11 +174,17 @@ export function measureDetails(shell){
     rightHead:select(parts.head,x=>x>0),leftHead:select(parts.head,x=>x<0),
     rightTail:select(parts.tail,x=>x>0),leftTail:select(parts.tail,x=>x<0)
   };
+  // A far-side arch seen through a wheel well does not define the opening
+  // on the camera side. Use only the painted return on that side of the car.
+  const near=[-1,1].map(sign=>({
+    nearSide:sign>0?components.side:panes(parts.glass,sign).side,
+    nearPaint:select(parts.paint,x=>sign*x>.60)
+  }));
   const rows=[];
   for(const {id,key,pose,axes,group,box:[left,top,w,h]} of detailViews){
     const [u,v,k]=axes??[];
     for(const [name,edge,samples] of calibration.details[id].lines){
-      const source=components[name];
+      const source=components[name]??near[Number(pose?.[0]>0)][name];
       assert.ok(source?.length&&source.length%3===0,name+' must use complete triangles');
       const points=source.map(([x,y,z])=>pose?photoPoint([x,y,z],pose):
         key==='side'?[u-k*z,v-k*y]:key==='top'?[u-k*z,v+k*x]:[u+k*x*(key==='front'?1:-1),v-k*y]);
@@ -176,7 +199,7 @@ export function measureDetails(shell){
           assert.ok(x>=left&&x<=left+w&&y>=top&&y<=top+h,id+' sample outside crop '+[x,y]);
           const i=targets.length===2?n:sides.indexOf(edge);
           const value=values[i],delta=(value-target)*(pose?1:1000/k);
-          rows.push({group,line,edge:sides[i],target,value,delta});
+          rows.push({group,part:name,line,edge:sides[i],target,value,delta});
         }
       }
     }

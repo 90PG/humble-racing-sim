@@ -4,7 +4,7 @@
 
 ## 结构与尺寸
 
-[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5、两款 E60、R35、四款 Swift 和两款 CP9A 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
+[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5、两款 E60、R35、JZX100、四款 Swift 和两款 CP9A 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
 
 [2008 年 R35](Nissan-GT-R-R35/checks/model-exhaust-revision.png) 每侧两个管口共用一个后围凹槽。按侧视 CAD，管口高 120 mm，中心离地 340 mm，外侧口比内侧口向车头收 44 mm。口沿沿后围斜切，金属外壁沿 Z 方向外露 12 mm，深色内腔从口沿向内延伸 88 mm。
 
@@ -20,6 +20,8 @@
 
 [后两代五门 Sport](swift/sport.py)同样在后围上开孔。根据后视尺寸图和斜照估算，ZC32S 管口外径 94 mm、离地 330 mm、左右偏 433 mm，ZC33S 外径 104 mm、离地 345 mm、左右偏 524 mm。
 
+[Chaser Tourer V JZX100](Toyota-Chaser-JZX100/checks/model-revision.png) 的单管从右后杠下方伸出。按 [Japanese Classics 6891](https://www.japaneseclassics.com/vehicle/2000-toyota-chaser-tourer-v/) 的低机位正后照和 [BF74927](https://www.beforward.jp/toyota/chaser/bf74927/id/69018/) 的右后斜照估算管口中心为 (−540, 253, −2415) mm。八边形口沿宽 86 mm、高 62 mm，内腔底距外口 98 mm。[车壳脚本](Toyota-Chaser-JZX100/model.py)直接把管根焊到下围内衬，跳过通用切割。
+
 ## 更新开孔
 
 修改车壳三角面、尾管位置或尺寸后，在项目根目录执行 `python3 reference/blueprints/exhausts/cut.py`。需要 Node 22.15 以上、Shapely 2.1 以上和 GEOS 3.10 以上。[源面提取脚本](exhausts/source.mjs)跳过已有开孔数据，读取原始面。[切割脚本](exhausts/cut.py)对每个受影响的三角面做差集和约束三角剖分，将折线交点和切割后的索引写入各车型目录内的 `exhaust-cuts*.json`，同步生成文件索引 [exhaust-cuts.mjs](../../src/js/simulation/vehicle-dynamics/exhaust-cuts.mjs)。游戏装配时复用已有顶点，保留其余面的位置与材质。执行 `node --test tests/vehicle-dimensions.test.mjs` 检查接缝、口沿和管腔深度。
@@ -32,6 +34,7 @@
 ---|---|---|---:
 马自达 RX-8 Type S（SE3P，2003） | `rx8` | 双边双出 | 752
 马自达 787B（1991） | `787b` | [右侧单出](Mazda-787B/checks/model-details.png) | 1678
+丰田 Chaser Tourer V（JZX100，1998 5MT） | `tour01` | [右侧单出](Toyota-Chaser-JZX100/checks/model-overlay.html#jc-rear) | 800
 丰田 Crown Athlete G Package（GRS184，2005） | `grs184` | 双边双出 | 735
 丰田 Crown Majesta C-type（UZS186，2004） | `majesta04` | 双边双出 | 703
 铃木 Swift 1.5 XS（2004） | `city13` | [右侧单出](Suzuki-Swift-ZC21S/checks/model-details.png) | 1282

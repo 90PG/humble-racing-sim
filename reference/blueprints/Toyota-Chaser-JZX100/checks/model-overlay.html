@@ -52,8 +52,11 @@ a{color:#075e87;text-underline-offset:3px}
 <main>
   <nav aria-label="底图">
     <select id="family" aria-label="参考资料">
+      <option value="jc">2000 Tourer V · 低机位</option>
+      <option value="bf">1999 Tourer V · 高机位</option>
+      <option value="green">2000 Tourer V · 深绿</option>
+      <option value="photos">Tourer V · 型录与白底照</option>
       <option value="shared">同代 2.5 车身</option>
-      <option value="photos">Tourer V 实车照</option>
       <option value="features">Tourer V 局部</option>
       <option value="wings">Tourer V 尾翼</option>
       <option value="plans">1998 原厂尺寸图</option>
@@ -97,6 +100,11 @@ a{color:#075e87;text-underline-offset:3px}
   <p id="detail"></p>
   <footer>
     <a id="raw" target="_blank">查看完整底图</a>
+    <a href="model-revision.png" target="_blank">实车、上版与本次</a>
+    <a href="model-eight-angles.png" target="_blank">同车八个角度</a>
+    <a href="model-references.png" target="_blank">新增的 19 张实车照</a>
+    <a href="model-windscreens.png" target="_blank">前后风挡反光</a>
+    <a href="model-rear-light.png" target="_blank">左右后斜换光</a>
     <a href="model-tourer.png" target="_blank">Tourer V 实车四角度</a>
     <a href="model-trims.png" target="_blank">不同配置同角度对照</a>
     <a href="model-shared.png" target="_blank">同代车身实拍</a>
@@ -108,8 +116,6 @@ a{color:#075e87;text-underline-offset:3px}
     <a href="model-wing.png" target="_blank">尾翼实车对照</a>
     <a href="model-mounts.png" target="_blank">装翼与拆翼</a>
     <a href="model-scale.png" target="_blank">两张侧图的车高差异</a>
-    <a href="model-garage-front.png" target="_blank">车库前斜</a>
-    <a href="model-garage.png" target="_blank">车库后斜</a>
     <a href="model-frame.png" target="_blank">实车与模型</a>
     <a href="model-zoom.png" target="_blank">车头与车尾</a>
     <a href="model-views.png" target="_blank">六角度装配</a>
@@ -122,6 +128,11 @@ a{color:#075e87;text-underline-offset:3px}
 const $=id=>document.getElementById(id);
 const plans={side:'侧视',top:'俯视',front:'正视',rear:'后视'};
 const groups={
+  jc:{'jc-front':'正前','jc-fl':'左前斜','jc-left':'左侧','jc-rl':'左后斜','jc-rear':'正后',
+    'jc-rr':'右后斜','jc-right':'右侧','jc-fr':'右前斜'},
+  bf:{'full-bf-front':'正前','full-bf-quarter':'左前斜','full-bf-side':'左侧','bf-rl':'左后斜',
+    'full-bf-tail':'正后','bf-rr':'右后斜','bf-right':'右侧','bf-fr':'右前斜'},
+  green:{'green-fl':'左前斜','green-side':'左侧','green-rl':'左后斜'},
   shared:{'av-front':'Avante G 正面','s-front':'Tourer S 正面','av-side':'Avante G 侧面','s-side':'Tourer S 侧面',
     's-catalog':'Tourer S 前斜','av-catalog':'Avante 前斜','avg-catalog':'Avante G 后斜'},
   features:{'tour-glass':'前挡','tour-side-glass':'侧窗','tour-back-glass':'侧窗与后挡','tour-mirror':'后视镜','tour-head':'前灯','ae-nose':'灯和中网',
@@ -129,11 +140,25 @@ const groups={
     'bf-bumper':'后杠','tour-rear-bumper':'后杠斜视','bf-side':'前后悬'},
   corners:{'side-nose':'车头侧视','top-nose':'车头俯视','front-lights':'前脸','rear-lights':'尾灯'},
   wings:{'wing-rear-tourer':'型录后斜','wing-tour-front':'型录前斜'},
-  photos:{'tour-front':'型录前斜','rear-tourer':'型录后斜',frontWhite:'白底前斜',
-    'full-bf-front':'实拍正前','full-bf-quarter':'实拍前斜','full-bf-side':'实拍侧面','full-bf-tail':'实拍正后'},
+  photos:{'tour-front':'型录前斜','rear-tourer':'型录后斜',frontWhite:'白底前斜'},
   plans,old:Object.fromEntries(Object.entries(plans).map(([k,v])=>['old_'+k,v]))
 };
 const notes={
+  'jc-front':'低机位近正前。中网、上下进气口和两侧雾灯分开量，避开前车牌。',
+  'jc-fl':'从左前方看前灯外角向翼子板的转折，以及两道进气口与雾灯的高差。',
+  'jc-fr':'从右前方复核两侧大灯与中网。远侧灯角受透视压缩。',
+  'jc-left':'按轮心核对侧窗、两处把手和轮拱。实车侧窗上方装有雨挡。',
+  'jc-right':'对照后门玻璃下角、后轮拱和尾管露出量。实车门槛低于模型。',
+  'jc-rear':'正后核对尾灯内缘、牌照槽、后杠收口和右侧单尾管。杠底只看后轴以后的漆面，排除尾管及从底盘下方投影过来的前杠。',
+  'jc-rl':'左后低机位，核对尾翼开口、后挡落点和尾灯包角。',
+  'jc-rr':'右后低机位，核对后挡、尾灯和后杠下唇，尾管只作外观对照。',
+  'bf-rl':'左后高机位，核对 C 柱下方的肩线、后挡和尾灯。',
+  'bf-rr':'右后高机位，检查尾灯外角、后杠收口和远侧边界。',
+  'bf-right':'右侧核对侧窗、轮拱、车身前后端。模型保留原厂轮组。',
+  'bf-fr':'右前高机位，核对机盖、前挡、近侧灯罩和前杠。',
+  'green-fl':'借深色漆面反光辨认机盖两条筋线。忽略下方加装的前唇。',
+  'green-side':'量侧窗、车身上缘和轮拱。两排同色把手下方的暗边可见。',
+  'green-rl':'检查后侧围到尾灯的转折，以及后挡和厢盖的交界。',
   'av-front':'1999 Avante G，BE FORWARD BF90859。镜头高于大灯，能看清机盖两侧。',
   'av-side':'1999 Avante G，BE FORWARD BF90859。无尾翼，后挡落点清楚。',
   's-front':'1999 Tourer S，BE FORWARD BF84227。核对灯罩外形，忽略灯内分色。',
@@ -161,6 +186,12 @@ const notes={
   frontWhite:'Car Sensor 1998 年改款图，原图 640 × 480。前斜约 46.4°，俯角约 4°。'
 };
 const measurements={side:'车壳上缘（不计翼）',top:'俯视两侧',front:'正视两侧',rear:'后视两侧',
+  'jc-front':'前灯、中网和前杠','jc-fl':'灯罩、开口和杠底','jc-fr':'灯罩、开口和杠底',
+  'jc-left':'侧窗、轮拱和前后端','jc-right':'侧窗、轮拱和前后端','jc-rear':'尾灯和后杠',
+  'jc-rl':'后挡、尾灯和车身外缘','jc-rr':'后挡、尾灯和车身外缘',
+  'bf-rl':'后挡、尾灯和车身外缘','bf-rr':'后挡、尾灯和车身外缘',
+  'bf-right':'侧窗、轮拱和前后端','bf-fr':'前挡、灯罩和前杠',
+  'green-fl':'上缘、前挡、前灯和中网','green-side':'上缘、侧窗和轮拱','green-rl':'上缘、玻璃和尾灯',
   'av-front':'前挡、机盖外缘和前灯','s-front':'前挡、机盖外缘和前灯','av-side':'车顶、机盖和侧窗','s-side':'车顶、机盖和侧窗',
   'av-catalog':'上缘、前挡和近侧灯罩','s-catalog':'上缘、前挡和近侧灯罩','avg-catalog':'上缘、侧窗和后挡',
   'bf-front':'灯罩、中网与前杠','bf-quarter':'车头与车身上缘','tour-slots':'进气口与下唇',
@@ -203,10 +234,13 @@ function setView(id){
   $('metric').textContent=archive?'深色是旧线稿。两版模型均装翼，保留与线稿的偏差。':
     (wing?'尾翼上缘和开口上沿':measurements[base]||groups.features[base]||'车身上缘')+' · '+v.points.length+' 点平均绝对偏差　'+past+' '+v.errors[0]+' → 本次 '+v.errors[1]+(photo?' px':' mm');
   const shared=id in groups.shared?' 仅量车身与玻璃、灯罩。两版保留 Tourer V 轮组、前后杠和尾翼，这些部件不计入跨版本读数。':'';
-  $('detail').textContent=photo?notes[base]+(wing?' 两版使用相同的整车机位。修翼前为平板加两座，本次沿用上版的 52 面一体翼，读数按原图像素计算。':
-    shared+' 上版为 0731480，同一张图共用一个估算机位，按原图像素测量。'):
+  const vehicle=id in groups.jc?'Japanese Classics 6891，2000 年 4AT，换装 17 英寸轮圈。':
+    id in groups.green?'BE FORWARD BF845000，2000 年 4AT，加装包围未取点。':
+    id in groups.bf&&!id.startsWith('full-')?'BE FORWARD BF74927，1999 年，轮圈已改。':'';
+  $('detail').textContent=photo?vehicle+notes[base]+(wing?' 两版使用相同的整车机位。修翼前为平板加两座，本次沿用上版的 52 面一体翼，读数按原图像素计算。':
+    shared+' 上版为 7127ad09，同一张图共用一个估算机位，按原图像素测量。'):
     (archive?'原线稿按轴距、车宽或车长等比换算。侧图车高折合约 1320 mm，原厂标称 1400 mm。':
-    '丰田型录第 21 页标注 3.0 Avante G，读数按分图比例换算。')+' 底图无翼，两版均装翼。上版为 0731480，比例和原点与本次相同。';
+    '丰田型录第 21 页标注 3.0 Avante G，读数按分图比例换算。')+' 底图无翼，两版均装翼。上版为 7127ad09，比例和原点与本次相同。';
   size();material();
 }
 function material(){
@@ -278,7 +312,7 @@ $('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.
 window.addEventListener('resize',size);
 function navigate(){
   const id=location.hash.slice(1);
-  $('family').value=Object.keys(groups).find(k=>Object.hasOwn(groups[k],id))||'shared';
+  $('family').value=Object.keys(groups).find(k=>Object.hasOwn(groups[k],id))||'jc';
   family(id);
 }
 window.addEventListener('hashchange',navigate);
