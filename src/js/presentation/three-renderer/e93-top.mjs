@@ -61,49 +61,85 @@ function build(parent,shape,glass,roof){
   // Each section ends in a narrow return to give it thickness when stacked.
   // BMW 2011 E93 side drawing, paths 756, 857, 863–864 and 871–874.
   // Crown seams at 625 and 1192 mm aft of the axle midpoint.
-  const post=[733,887,696];
-  const rail=[between([625,lip-29,-1],post,.058),[610,h-68,-287],[603,h-68,-638],
-    [603,h-68,-645],[611,h-104,-901],[637,h-179,-1108],[638,h-182,-1115],
-    [657,h-211,-1172],[678,1137,-1234],[686,1077,-1272],[694,1000,-1279]];
-  const wind=[[0,lip,75],[350,lip-8,51],[625,lip-29,-1]];
+  // 2009 brochure, wheelbase-scaled side view. Continue the fixed
+  // header into the glass arch and turn the quarter light back at the sill.
+  const post=[733,930,620],screenDrop=traced?0:1356-header;
+  const rail=[[625,1277-screenDrop,32],[610,1323,-287],[603,traced?1319:h-68,-638],
+    [603,traced?1319:h-68,-645],[611,traced?1287:h-104,-901],
+    [637,traced?1211:h-179,-1108],[638,traced?1208:h-182,-1115],
+    [657,1176,-1172],[677,1135,-1237],[678.086,1106,-1269],
+    [681.053,1079,-1281],[685.511,1053,-1278],[694,1012,-1260]];
+  const wind=[[0,lip,75],[350,lip-8,51],[header===1360?621.2:621.77,header===1360?1325:1332-screenDrop,-1]];
   const a=[wind[0],wind[1],between(wind[1],wind[2],.72),wind[2]];
-  const b=arch([[0,h-7,-281],[340,h-15,-283],[543,h-33,-285],[610,h-52,-287]],[30, 30, 22, 10]);
+  const b=arch([[0,h-7,-281],[340,h-15,-283],[543,traced?h-33:1357,-285],[610,traced?h-52:1348,-287]],[30, 30, 22, 10]);
   const c=arch([[0,h,-625],[340,h-8,-628],[544,h-29,-633],[603,h-53,-638]],[29, 29, 23, 10]);
   const d=c.map(([x,y,z])=>[x,y,z-7]);
   const e=arch([[0,h-19,-929],[340,h-30,-926],[547,h-61,-914],[611,h-90,-901]],[25, 25, 19, 9]);
   const f=arch([[0,h-65,-1185],[340,h-76,-1174],[552,h-112,-1135],[637,h-165,-1108]],[20, 20, 14, 6]);
   const g=f.map(([x,y,z])=>[x,y-3,z-7]);
-  function plate(node,rows,bottom){
+  // The window climbs fastest immediately behind the windscreen.
+  // Use the same bend on the glass, outer lip and its rubber lining.
+  const bend=[618,1307-screenDrop*.5,-115];
+  function plate(node,rows,bottom,corner){
     const upper=rows.map(r=>r[3]);
     const undersides=rows.map(row=>row.map(([x,y,z])=>[x*.991,y-21,z]));
-    skin(node,roof,[...bands(rows),...strip(upper,bottom)]).name=node.name+' skin';
+    // Face outwards without moving the diagonal against the fixed A-pillar.
+    const returns=strip(upper,bottom).map(([a,b,c,d])=>[a,d,c,b]);
+    const lining=strip(undersides.map(r=>r[3]),bottom);
+    if(corner){
+      returns[0].splice(2,0,corner);
+      lining[0].splice(3,0,corner);
+    }
+    skin(node,roof,[...bands(rows),...returns]).name=node.name+' skin';
     skin(node,rubber,[...bands(undersides),...strip(rows[0],undersides[0]),
       ...strip(rows.at(-1),undersides.at(-1)),
-      ...strip(undersides.map(r=>r[3]),bottom)]).name=node.name+' lining';
+      ...lining]).name=node.name+' lining';
   }
-  plate(front,[a,b,c],rail.slice(0,3));
+  plate(front,[a,b,c],rail.slice(0,3),bend);
   plate(centre,[d,e,f],rail.slice(3,6));
   skin(front,rubber,strip(c,d.map(([x,y,z])=>[x,y-2,z]))).name='E93 front seal';
   skin(centre,rubber,strip(f,g)).name='E93 centre seal';
 
-  const lintel=arch([[0,h-111,-1298],[332,h-122,-1278],[492,h-145,-1216],[532,h-169,-1178]],[12, 12, 9, 5]);
-  const waist=[[0,1187,-1489],[334,1184,-1463],[510,1166,-1398],[557,1153,-1345]];
-  const low=[[0,1082,-1696],[334,1077,-1664],[510,1070,-1607],[568,1071,-1527]];
-  const base=[[0,1046,-1799],[315,1043,-1758],[499,1042,-1734],[610,1033,-1634]];
+  // BMW 2009 Convertible p.26: path 1069 ends the side glass, 1074
+  // follows the exterior and 1076 outlines the inset rear windscreen.
+  // The two panes have separate edges on either side of the C-pillar.
+  const drop=traced?0:header===1360?9:15;
+  const lintel=[[0,1296-drop,-1296],[332,1290-drop,-1289],[440,1281-drop,-1279],[472,1273-drop,-1275]];
+  const waist=[[0,1210-drop,-1489],[334,1205-drop,-1476],[470,1196-drop,-1462],[505,1185-drop,-1440]];
+  const low=[[0,1102-drop,-1692],[334,1096-drop,-1665],[495,1093-drop,-1648],[531,1092-drop,-1625]];
+  const base=[[0,1046,-1799],[315,1043,-1758],[499,1042,-1734],[610,1033,-1597]];
   const foot=[666,1018,-1506];
   const glassRows=[lintel,waist,low];
   skin(rear,pane,bands(glassRows)).name='E93 rear glass';
-  const seal=glassRows.map(row=>row.map(([x,y,z],i)=>[
-    x+(i===3?13:0),y+(row===lintel?8:row===low?-8:0),z+(row===lintel?15:row===low?-13:0)]));
-  const edge=seal.map(r=>r[3]);
-  skin(rear,rubber,[...strip(lintel,seal[0]),...strip(low,seal[2]),
-    ...strip(glassRows.map(r=>r[3]),edge),...strip(g,g.map(([x,y,z])=>[x,y-19,z]))]).name='E93 rear seal';
-  skin(rear,roof,[...strip(g,seal[0]),...strip(seal[2],base),
+  // BMW 2009 Convertible p.4: the black ceramic border reaches the
+  // roof joint and the deck. Only the inset aperture transmits light.
+  const frit=pane.clone();
+  frit.color.setHex(0x10151c);
+  Object.assign(frit,{transparent:false,opacity:1,depthWrite:true,metalness:.18});
+  const edge=[.08,.5,.92].map(t=>between(g[2],base[3],t));
+  skin(rear,frit,[...strip([...g.slice(0,3),edge[0]],lintel),
+    ...strip(edge,glassRows.map(r=>r[3])),
+    ...strip(low.slice(0,3),base.slice(0,3)),
+    [low[2],low[3],base[2]],[base[2],low[3],edge[2],base[3]]]).name='E93 rear frit';
+  skin(rear,rubber,strip(g,g.map(([x,y,z])=>[x,y-19,z]))).name='E93 rear seal';
+  skin(rear,roof,[[g[2],g[3],edge[0]],
     [g[3],rail[6],rail[7],edge[0]],[edge[0],rail[7],rail[8],edge[1]],
-    [edge[1],rail[8],foot,edge[2]],[foot,rail[8],rail[9],rail[10]],[edge[2],foot,base[3]]]).name='E93 C-pillars';
-  const sill=[...base,foot,rail[10]];
-  skin(rear,rubber,strip(sill,sill.map(([x,y,z])=>[x*.995,y-16,z+2]))).name='E93 deck seal';
-  const windows=sideWindows(group,'E93',glass,rail,post,[694,997,-1282]);
+    [edge[1],rail[8],foot,edge[2]],[foot,...rail.slice(8)],[edge[2],foot,base[3]]]).name='E93 C-pillars';
+  const sill=[...base,foot,rail.at(-1)];
+  skin(rear,rubber,strip(sill,sill.map(([x,y,z])=>[x*.995,y-(z>-1300?3:16),z+2]))).name='E93 deck seal';
+  const windows=sideWindows(group,'E93',glass,rail,post,[679,1005,-1260],belt=>{
+    // The seal rakes forward from the panel joint. Fan the curved end
+    // from the last full-height column so no glass crosses the return.
+    const base=rail.slice(0,8).map(p=>belt(p[2]));
+    base[2]=belt(-550);
+    base[3]=belt(-557);
+    return {
+      panes:[[post,[685.484,1111-screenDrop*.5,370],[655.407,1214-screenDrop*.75,185],rail[0],base[0]],
+        [base[0],rail[0],bend,rail[1],base[1]],...strip(rail.slice(1,3),base.slice(1,3)),
+        ...strip(rail.slice(3,8),base.slice(3)),...rail.slice(8).map((p,i)=>[base[7],rail[7+i],p])],
+      seal:[rail[2],base[2],base[3],rail[3]]
+    };
+  });
   const arms=carriers(group,rubber,alloy);
   const lift=struts(pack,'E93 front links',rubber,alloy,597,25);
   const guide=struts(pack,'E93 rear links',rubber,alloy,602,23);
@@ -121,9 +157,9 @@ function build(parent,shape,glass,roof){
     windows(down);
     opening.show(lid>0);
     pack.visible=t<1;
-    locate(front,[h,-625],[h-12*release-23*slide+(traced?30:64)*travel,-625-670*slide],-.077*slide-.009*travel);
+    locate(front,[h,-625],[h-12*release-23*slide+(traced?40:header===1360?62:60)*travel,-625-670*slide],-.077*slide-.009*travel);
     locate(centre,[h,-632],[h+294*raise-72*slide,-632-15*raise-20*slide],.025*raise);
-    locate(rear,[h-68,-1192],[h-68+179*nest+62*Math.sin(Math.PI*nest)+38*travel,-1192+492*nest-52*travel],.389*nest);
+    locate(rear,[h-68,-1192],[h-68+179*nest+62*Math.sin(Math.PI*nest)+38*travel,-1192+492*nest-62*travel],.389*nest);
     locate(opening.lid,[671,-2347],[671+38*phase(lid,0,.16)+98*lid,-2347-74*lid-48*Math.sin(Math.PI*lid)],-1.063*phase(lid,0,1));
     locate(pack,[1420,-880],[1420-622*(1-Math.cos(sweep))+65*Math.sin(2*sweep),
       -880-873*Math.sin(sweep)],.029*travel-.089*Math.sin(2*sweep));

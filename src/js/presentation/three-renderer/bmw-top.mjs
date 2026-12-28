@@ -41,20 +41,25 @@ export function onPart(node,[y,z]){
 
 // Window guides are curved inward at the top. Each station stops at the
 // belt as the glass slides into the door. Both panes remain single pieces.
-export function sideWindows(parent,name,glass,rail,front,back){
+export function sideWindows(parent,name,glass,rail,front,back,layout){
   const belt=z=>between(front,back,(front[2]-z)/(front[2]-back[2]));
   const slide=([x,y,z],t,v)=>{
     const [w,h]=belt(z),drop=Math.max(0,Math.min(450*t,y-h));
     const f=y>h?drop/(y-h):0;
     v.set(x+(w-x)*f,y-drop,z);
   };
-  const {group,surface,pane,pose}=topSurfaces(glass,name,null,null,0,null,slide);
+  const {group,surface,pane,rubber,pose}=topSurfaces(glass,name,null,null,0,null,slide);
   group.name=name+' side windows';
   parent.add(group);
-  const base=rail.map(p=>belt(p[2]));
-  // Triangulate in narrow columns, including the rake of the windshield.
-  surface(name+' door glass',pane,[[front,rail[0],base[0]],
-    ...strip(rail,base),[base.at(-1),rail.at(-1),back]]);
+  if(layout){
+    const {panes,seal}=layout(belt);
+    surface(name+' door glass',pane,panes);
+    surface(name+' door seal',rubber,[seal],true);
+  }else{
+    const base=rail.map(p=>belt(p[2]));
+    surface(name+' door glass',pane,[[front,rail[0],base[0]],
+      ...strip(rail,base),[base.at(-1),rail.at(-1),back]]);
+  }
   return down=>pose(0,down);
 }
 

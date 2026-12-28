@@ -120,6 +120,50 @@ for(const id of ids)test(id+' opens the real deck and parks the complete roof be
   }else{
     assert.equal(part('moving tail').material,player.tail);
     assert.equal(part('centre panel skin').material,roof);
+    assert.ok(part('door seal').visible);
+    const edge=side.geometry.attributes.position;
+    const quarter=Array.from({length:edge.count},(_,i)=>localPoint(shell,side,i))
+      .filter(p=>p.x>0&&p.z< -1.2);
+    const tip=quarter.reduce((a,b)=>a.z<b.z?a:b);
+    // BMW p.26 path 1069 turns forward from 1281 to 1260 mm at the sill.
+    near(tip.z,-1.281);
+    assert.ok(quarter.some(p=>p.z>tip.z+.019&&p.y<tip.y-.05),id+' quarter window return');
+    // The rear pane lies inboard of the painted pillars (path 1076).
+    const frit=part('rear frit');
+    assert.equal(frit.parent,window.parent);
+    assert.ok(!frit.material.transparent&&frit.material.depthWrite);
+    assert.ok(frit.material.color.r<.02&&frit.material.color.b<.03);
+    assert.notEqual(frit.material,roof);
+    near(box(frit).max.x,.610);
+    near(box(frit).min.z,-1.799);
+    const perimeter=mesh=>{
+      const {index,attributes:{position:p}}=mesh.geometry;
+      const edges=new Set();
+      const point=i=>new T.Vector3().fromBufferAttribute(p,index.getX(i)).toArray().join(',');
+      for(let i=0;i<index.count;i+=3){
+        for(let j=0;j<3;j++){
+          const key=[point(i+j),point(i+(j+1)%3)].sort().join('/');
+          if(!edges.delete(key))edges.add(key);
+        }
+      }
+      return edges;
+    };
+    const rim=perimeter(frit);
+    for(const edge of perimeter(window))assert.ok(rim.has(edge),id+' gap in rear glass border');
+    const rearBounds=box(window);
+    near(rearBounds.max.x,.531);
+    near(rearBounds.min.z,-1.692);
+    near(rearBounds.max.z,-1.275);
+
+    // Painted returns over the side windows face out on both sides.
+    for(const panel of [front,part('centre panel skin')]){
+      const {position,normal}=panel.geometry.attributes;
+      for(const sign of [-1,1]){
+        const edge=Array.from({length:position.count},(_,i)=>i)
+          .filter(i=>sign*position.getX(i)>.59&&Math.abs(normal.getX(i))>.95);
+        assert.ok(edge.length&&edge.every(i=>sign*normal.getX(i)>0),id+' '+panel.name);
+      }
+    }
     near(box(part('centre panel skin')).max.y,id==='e93m3'?1.392:id==='e93330i'?1.384:1.413);
   }
   const measureGlass=()=>{
@@ -138,7 +182,10 @@ for(const id of ids)test(id+' opens the real deck and parks the complete roof be
     const pts=measureGlass();
     for(let n=0;n<3;n++)near(pts[n].distanceTo(pts[(n+1)%3]),glassLengths[n],id+' glass at '+i);
     poses.push(profile());
-    if(i===15)assert.ok(!side.visible&&!part('lid').visible);
+    if(i===15){
+      assert.ok(!side.visible&&!part('lid').visible);
+      if(!isCloth)assert.ok(!part('door seal').visible);
+    }
     if(i===33&&isCloth){
       assert.ok(box(window).max.y>1.43);
       assert.ok(!part('lid').visible);

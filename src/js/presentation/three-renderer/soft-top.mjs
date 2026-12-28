@@ -106,7 +106,7 @@ export function topSurfaces(glass,prefix,cloth,belt,windowTravel,linkage,slideGl
   group.name=prefix+' soft top';
   // Mirror each control point once. Only glazing shares shading normals.
   const parts=[],tracks=new Map();
-  function surface(name,material,faces){
+  function surface(name,material,faces,door=name===prefix+' door glass'){
     const points=[];
     const xyz=[],indices=[],vertices=new Map();
     function index(point,side){
@@ -128,7 +128,7 @@ export function topSurfaces(glass,prefix,cloth,belt,windowTravel,linkage,slideGl
     }
     const geo=roofGeometry(xyz,indices,material===pane);
     const part=carMesh(group,geo,material);
-    parts.push({part,points:material===pane?points:indices.map(i=>points[i])});
+    parts.push({part,door,points:material===pane?points:indices.map(i=>points[i])});
     part.name=name;
     part.castShadow=!material.transparent;
     return part;
@@ -143,8 +143,7 @@ export function topSurfaces(glass,prefix,cloth,belt,windowTravel,linkage,slideGl
   const v=new T.Vector3();
   function pose(t,down,detached=false){
     linkage?.(t);
-    for(const {part,points} of parts){
-      const door=part.name===prefix+' door glass';
+    for(const {part,points,door} of parts){
       part.visible=!door||down<1;
       if(!part.visible)continue;
       const g=part.geometry,p=g.attributes.position;

@@ -739,35 +739,64 @@ class Body:
         # Top down: a thick windshield header, a second row of seats and
         # a flush tonneau above the folded three-section hardtop.
         outer = [(0,h,132),(350,h-8,108),(625,h-29,56)]
-        inner = [(0,h-45,174),(340,h-55,148),(581,h-78,94)]
-        if h==1356:
-            inner = [(0,1334,174),(340,1324,148),(581,1285,94)]
+        # BMW Convertible p.26, paths 950 and 952. The scuttle is
+        # separate from the glass and retains the shared E92 bonnet edge.
+        drop = 1356-h
+        inner = [(0,1335-drop,186),(340,1327-drop,157),(581,1309-drop,107)]
         near = [(x,y+(14 if h==1356 else -15),z-57) for x,y,z in outer]
+        # Keep the fixed roof joint while rolling the outer rail
+        # gradually into the header (BMW side paths 986 and 1058).
+        # The fixed rail and the painted return above the door meet on
+        # one plane. Match its rear edge to the moving front panel.
+        near[-1] = (621.2 if self.m else 621.77,1325 if self.m else 1332-drop,-1)
+        outer[-1] = (636.408,1318-drop,67)
         glass = [(x,y+9,z-29) for x,y,z in inner]
+        sill = [(0,976,842),(390,978,804),(721,980,717)]
+        self.strip('frame',[cowl[0],cowl[3],cowl[-1]],sill)
+        self.split(cowl[0],cowl[3],cowl[1])
+        self.split(cowl[1],cowl[3],cowl[2])
+        self.split(cowl[3],cowl[-1],cowl[4])
         start = len(self.faces)
-        mid = self.screen(cowl,inner,1)
+        mid = (666,1131-drop*.5,448)
+        middle = [(0,1193-drop*.5,474),(372,1170-drop*.5,466),mid]
+        self.strip('glass',sill,middle)
+        self.strip('glass',middle,inner)
+        # Quarter stations on the centre arc, shared by both halves.
+        self.split(sill[0],middle[0],(0,1086-drop*.25,662))
+        self.split(middle[0],inner[0],(0,1282-drop*.75,306))
         # A single transparent pane spans a closed, three-dimensional frame.
         for i in range(start,len(self.faces)):
             mat,ring,_ = self.faces[i]
             self.faces[i] = (mat,ring,(0,1,1))
-        door = [(678,908,560),(678,994,-1288)]
+        door = [(688,934,560),(694,1015,-1288)]
         base = (689,908,692)
-        post = (733,887,696)
-        far = mix(a,outer[-1],.5)
-        rear = mix(post,near[-1],.5)
-        front = mix(base,glass[-1],.5)
-        outer.extend([far,a])
-        near.extend([rear,post])
-        inner.extend([mid,cowl[-1]])
-        glass.extend([front,base])
-        self.strip('frame',outer,inner)
-        self.strip('frame',outer,near)
-        self.strip('frame',glass,near)
+        post = (733,930,620)
+        shoulder_glass = (628,1235-drop*.75,263)
+        self.split(inner[-1],mid,shoulder_glass)
+        front = (654,1112-drop*.5,385)
+        outer.extend([(664.586,1259-drop*.75,209),(700.811,1151-drop*.5,425),a])
+        near.extend([(625,1277-drop,32),(655.407,1214-drop*.75,185),
+                     (685.484,1111-drop*.5,370),post])
+        inner.extend([shoulder_glass,mid,sill[-1]])
+        glass.extend([(628,1224-drop*.75,226),front,base])
+        toe = (752.158,956,695)
+        self.strip('paint',outer[:-1],inner[:-1])
+        self.face('paint',outer[-2],toe,inner[-1],inner[-2])
+        self.face('paint',toe,a,inner[-1])
+        self.strip('paint',outer[:3],near[:3])
+        self.split(outer[1],outer[2],(549,1338-drop,80))
+        self.face('paint',outer[2],near[2],near[3])
+        self.strip('paint',outer[2:-1]+[toe],near[3:])
+        self.face('paint',toe,post,a)
+        self.strip('frame',glass[:3],near[:3])
+        self.face('frame',glass[2],near[2],near[3])
+        self.strip('frame',glass[2:],near[3:])
         self.strip('frame',inner,glass)
+        self.face('frame',a,sill[-1],cowl[-1])
         self.face('frame',a,post,base,door[0])
         self.face('paint',*shoulder,door[1],door[0])
         dash = [(0,907,568),(392,901,567),door[0]]
-        self.face('trim',*cowl,base,*reversed(dash))
+        self.face('trim',*sill,base,*reversed(dash))
         roll = [(0,1045,-1367),(465,1035,-1347),door[1]]
         first = len(self.faces)
         # Overhead BMW Cabrio 2007 shot: saddle-coloured parcel shelf
