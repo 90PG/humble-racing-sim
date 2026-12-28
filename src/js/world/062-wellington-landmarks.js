@@ -4430,12 +4430,10 @@ function wellingtonOldBank(add,box){
   // LINZ / Wellington City Council 2025 orthophoto BQ31_1000_2035
   // (CC BY 4.0), NZTM reprojected to the local UTM 60S road grid.
   const plan=[[-28.1,-65.5],[-2.4,0],[2.4,0],[26.3,-62.8],[-.6,-73.5],
-    [-2.4,-69.9],[-22.4,-77.4],[-29.1,-70.6]];
+    [-6.5,-58.55]];
+  // The former rear terrace belongs to the adjoining MLC footprint.
   wellingtonFootprint(add,plan,-3,17.8,stone);
   wellingtonFootprint(add,plan,17.8,18.06,0xa45747);
-  const terrace=[plan[0],[-8,-59.5],plan[5],plan[6],plan[7]];
-  wellingtonFootprint(add,terrace,18.04,18.42,0xd3cec3);
-  for(let j=0;j<4;j++)box(-17+j*2.75,18.81,-66,2.12,.8,3.4,0x959a99);
   const atrium=[[-1,-45.3],[11.5,-40.6],[9.4,-35.8],[3.4,-33.8]];
   wellingtonFootprint(add,atrium,18.05,18.63,0x64858c);
   function seam([x,z],[u,v],h,width){
@@ -4482,6 +4480,15 @@ function wellingtonOldBank(add,box){
       }
       for(let i=-2;i<=2;i++)panel(u+i*bay/5,17,.26,.21,.45,.39,cream);
       if(nose)continue;
+      if(k===3||k===2&&j>=n-7){
+        const r=bay*.31;
+        panel(u,3,.04,bay,6,.09,0xbf986c);
+        panel(u,2.25,.13,2*r,3.5,.12,glass);
+        place(new T.CircleGeometry(r,14,0,Math.PI),glass,u,4,.2);
+        place(new T.TorusGeometry(r+.1,.13,5,14,Math.PI),shade,u,4,.24);
+        panel(u,3.93,.23,2*r,.11,.09,iron);
+        continue;
+      }
       panel(u,2.54,.07,bay-.86,4.98,.16,glass);
       panel(u,1.6,.19,.1,3.3,.14,iron);
       panel(u,4.16,.19,bay-.85,.11,.1,iron);
@@ -5022,6 +5029,11 @@ function wellingtonAonCentre(add,box){
   box(-24,6.56,29.47,11.5,2.18,.1,iron);
   box(-29.78,6.56,24.8,.1,2.18,9.4,iron);
   for(let j=0;j<18;j++)box(-26+j*3.19,.41,31.28,.14,1.16,.14,steel);
+  // Willeston terrace runs along the north (-X) face, beyond Willis Lane.
+  box(-30.28,4.88,-7,4.4,.23,23,black);
+  box(-30.55,.58,-7,1.45,1.38,18,iron);
+  for(const v of [-15,-10,-5,0])box(-30.3,3,v,1.45,3.58,1.06,black);
+  for(let i=0;i<5;i++)box(-31.3+i*.39,.1+i*.12,-18.5,.4,.2+i*.24,4,0x999795);
   // Victoria Street terrace.
   for(let j=0;j<3;j++)box(0,.08+j*.16,-27+j*1.8,56,.25,1.82,0x999795);
   for(const u of [-20,-10,10,20]){
@@ -5030,11 +5042,141 @@ function wellingtonAonCentre(add,box){
   }
 }
 
+// Street grid in metres, +X along Willeston towards Victoria, +Z along Willis.
+// Supply centred geometry so terrain sampling and culling stay local to each site.
+function wellingtonHunterPrecinct(){
+  const silver=0xbac6ce,white=0xe3e4e0,ink=0x192532,blue=0x345575;
+  function site(n,u,v,blocks,draw,signs){
+    const a=21*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+    return {n,x:c*u-s*v,z:s*u+c*v,yaw:-21,blocks,
+      signs:signs.map(p=>({...p,x:p.x-u,z:p.z-v})),
+      model(emit){
+        const add=(g,color,x=0,y=0,z=0)=>emit(g,color,x-u,y,z-v);
+        const box=(x,y,z,w,h,d,color)=>add(new T.BoxGeometry(w,h,d),color,x,y,z);
+        // Walk the frontage with positive depth towards the street.
+        function walls(plan,drawFace){
+          plan.forEach(([x,z],i)=>{
+            const [X,Z]=plan[(i+1)%plan.length],w=Math.hypot(X-x,Z-z);
+            const a=Math.atan2(z-Z,X-x),c=Math.cos(a),s=Math.sin(a);
+            function panel(t,y,d,l,h,b,color,tilt=0){
+              add(new T.BoxGeometry(l,h,b).rotateX(tilt).rotateY(a),color,x+c*t+s*d,y,z-s*t+c*d);
+            }
+            drawFace(panel,w,i);
+          });
+        }
+        function glass(plan,bottom,top,pitch,spacing,rib,thickness){
+          wellingtonFootprint(add,plan,bottom,top,blue);
+          walls(plan,(p,w)=>{
+            const count=Math.max(1,Math.round(w/spacing));
+            for(let y=bottom+pitch;y<top;y+=pitch)p(w/2,y,.04,w,.105,.12,ink);
+            for(let j=0;j<count;j++){
+              p(j*w/count,(top+bottom)/2,.09,thickness,top-bottom,.22,rib);
+              if(thickness>.3)p((j+.5)*w/count,(top+bottom)/2,.04,.09,top-bottom,.12,ink);
+            }
+          });
+        }
+        draw({add,box,walls,glass});
+      }};
+  }
+  const trust=site('Public Trust · Willeston Street',41,-25,[[46,-11],[61,-1]],({add,glass,walls,box})=>{
+    const podium=[[11,-13],[69,-13],[71,-15],[71,-43],[45,-43],[45,-33],[11,-33]];
+    const corner=[[11,-13],[28,-13],[28,-33],[11,-33]];
+    const tower=[[48,-13],[69,-13],[71,-15],[71,-32],[59,-43],[46,-43],[46,-15]];
+    wellingtonFootprint(add,podium,-2,4.3,ink);
+    wellingtonFootprint(add,podium,4.3,7.3,0x253e59);
+    wellingtonFootprint(add,podium,7.3,15.8,blue);
+    glass(corner,15.8,25,3.75,2.05,silver,.12);
+    glass(tower,15.8,68,3.73,2.1,silver,.13);
+    // The Victoria return rises diagonally from the low shop wing.
+    const rake=Math.atan2(6,11);
+    add(new T.BoxGeometry(Math.hypot(11,6),.32,12).rotateZ(rake).rotateY(Math.PI/2),
+      silver,65,18.8,-37.5);
+    const gable=new T.Shape([new T.Vector2(0,0),new T.Vector2(11,0),new T.Vector2(11,6)]);
+    add(new T.ExtrudeGeometry(gable,{depth:12,bevelEnabled:false}).rotateY(Math.PI/2),
+      blue,59,15.79,-32);
+    for(let j=1;j<=6;j++)box(71.04,15.8+j/2,-32-j*11/6,.16,j,.12,silver);
+    walls(podium,(p,w,i)=>{
+      if(i>2&&i!==6)return;
+      const count=Math.round(w/2);
+      p(w/2,4.28,.97,w+.12,.42,2.15,white);
+      p(w/2,7.8,.34,w,1.16,.12,ink,.54);
+      p(w/2,12.05,.33,w,7.5,.64,blue);
+      for(const y of [8.32,9.2,12,12.8,15.78])p(w/2,y,.69,w,.105,.13,silver);
+      for(let j=0;j<=count;j++){
+        const t=w*j/count;
+        p(t,12.05,.72,.13,7.55,.19,silver);
+        p(t,7.8,.36,.13,1.21,.18,silver,.54);
+        p(t,5.9,.07,j%4?.11:.5,2.83,.18,j%4?silver:0x365489);
+        p(t,2,.07,.1,4.14,.17,0x52606c);
+        if(j<count)p(t+w/count/2,1.62,.04,w/count-.13,3.18,.1,0x354653);
+      }
+    });
+    box(19,9.4,-12.14,14,5,.24,ink);
+    box(19,9.85,-11.99,13.7,3.86,.1,0x655186);
+    box(39,7,-11.65,9,.48,3.2,silver);
+    box(39,5.6,-12.66,8.8,2.6,.76,white);
+  },[
+    {text:'Public Trust',x:17,y:24.1,z:-12.67,w:11.8,h:1.9,paint:0xa52841},
+    {text:'Public Trust',x:39,y:5.6,z:-12.24,w:5,h:1.13,paint:0xb33235},
+    {text:"Levi’s",x:15,y:3.51,z:-12.78,w:2.5,h:.87,paint:0xbd1929},
+    {text:'STAY CUT BARBERS',x:72.14,y:4.32,z:-39,w:5,h:.86,yaw:Math.PI/2,paint:ink}
+  ]);
+  function office(jackson){
+    const x=jackson?39:-48,z=jackson?-53:-119,w=jackson?32:40,d=jackson?44:32;
+    const plan=[[x,z],[x+w-2,z],[x+w,z-2],[x+w,z-d+2],[x+w-2,z-d],[x,z-d]];
+    return site(jackson?'JacksonStone · Hunter Street':'Perpetual Guardian · Hunter Street',
+      x+w/2,z-d/2,jackson?[[77,-51]]:[[20,-139]],({add,glass,walls})=>{
+        wellingtonFootprint(add,plan,-2,4,ink);
+        glass(plan,4,15,3.65,1.55,jackson?ink:white,jackson?.09:.19);
+        walls(plan,(p,l)=>{
+          p(l/2,3.95,.61,l,.26,1.45,ink);
+          p(l/2,14.7,.15,l,.7,.4,jackson?ink:white);
+          for(let j=1;j<l/2;j++)p(j*2,1.75,.05,.13,3.65,.17,0x455667);
+        });
+        const left=x+(jackson?7:3),right=x+w-(jackson?4:10);
+        const front=z-3,back=z-d+3;
+        const tower=[[left,front],[right-1.5,front],[right,front-1.5],[right,back+1.5],[right-1.5,back],[left,back]];
+        glass(tower,15,jackson?52:48,3.3,3.18,white,.69);
+        wellingtonFootprint(add,tower,jackson?52:48,jackson?52.4:49,white);
+      },jackson?[
+        {text:'JacksonStone',x:71.4,y:13.8,z:-90,w:7,h:1.4,yaw:Math.PI/2,paint:0x533d78},
+        {text:'JacksonStone',x:49,y:3.54,z:-97.24,w:8,h:.7,yaw:Math.PI,paint:0x533d78}
+      ]:[{text:'perpetual guardian',x:-16,y:5,z:-118.65,w:10,h:1.65,paint:white,ink:blue}]);
+  }
+  const mlc=site('MLC · Lambton Quay',-51,-94,[[-16,-105]],({add,box,walls})=>{
+    const plan=[[-60,-84.85],[-37.12,-85.05],[-37.12,-102],[-64,-102],[-67,-95]];
+    const clay=0xc28e60,stone=0xe0b682;
+    wellingtonFootprint(add,plan,-2,5,0x805b43);
+    wellingtonFootprint(add,plan,5,34,clay);
+    walls(plan,(p,w,i)=>{
+      const count=Math.max(1,Math.round(w/3.45));
+      for(let j=0;j<count;j++){
+        const t=(j+.5)*w/count;
+        p(t,2,.09,w/count*.76,3.8,.2,ink);
+        for(let k=0;k<8;k++)p(t,6.95+k*3.52,.06,w/count*.64,2.37,.15,0x39383a);
+        p(t,19,.16,.095,28,.12,stone);
+        p(j*w/count,19,.08,.26,29,.26,stone);
+      }
+      p(w/2,33.86,.1,w,.4,.34,stone);
+      if(i!==3)return;
+      p(w/2,37,-2.65,w,6.1,5.6,stone);
+      p(w/2,41,-2.65,w-.85,2,5,clay);
+      const angle=Math.atan2(-7,-3);
+      const face=(g,color,d)=>add(g.rotateY(angle),color,-65.5+Math.sin(angle)*d,37,-98.5+Math.cos(angle)*d);
+      face(new T.CircleGeometry(1.94,32),ink,.21);
+      face(new T.CircleGeometry(1.42,32),white,.23);
+      for(const r of [-.52,1.12])face(new T.BoxGeometry(.12,1.32,.08).translate(0,.61,0).rotateZ(r),ink,.29);
+      box(-63,44,-97.4,.08,5,.08,ink);
+    });
+  },[{text:'M L C',x:-65.78,y:33,z:-98.62,w:5,h:1.3,yaw:Math.atan2(-7,-3)}]);
+  return [trust,office(true),office(false),mlc];
+}
+
 function wellingtonCustomhouseRow(){
   const pale=0xe4dfd1,glass=0x304355,iron=0x263240;
-  return {n:'Customhouse Quay · Zambesi',x:24.2,z:-30,yaw:-111,blocks:[[46,-11],[40,-30],[46,-48]],
+  return {n:'Customhouse Quay · Zambesi',x:24.2,z:-30,yaw:-111,blocks:[[40,-30],[46,-48]],
     model(add,box){
-      for(const [l,r,h,color] of [[-27,-7,27,0x566476],[-7,21,24,0xa06e59]]){
+      for(const [l,r,h,color] of [[-27,-7,27,0x566476],[-7,3.6,24,0xa06e59]]){
         const w=r-l,m=(l+r)/2,bays=Math.round(w/3),step=w/bays;
         box(m,h/2-1,-8,w,h+2,16,color);
         box(m,h,-8,w+.2,.38,16.5,pale);
@@ -5055,7 +5197,7 @@ function wellingtonCustomhouseRow(){
         box(m,3.42,1,w,.18,2.12,iron);
         box(m,3.34,2,w,.48,.18,iron);
       }
-    },signs:[{text:'ZAMBESI',x:3,y:3.78,z:2.11,w:5,h:.65,paint:pale,ink:iron}]};
+    },signs:[{text:'ZAMBESI',x:-1.7,y:3.78,z:2.11,w:5,h:.65,paint:pale,ink:iron}]};
 }
 
 // Local x runs north from chainage 65 m. The projecting glazed shop is
@@ -14186,17 +14328,18 @@ const WELLINGTON_SHOPS=[
     entranceX:-29,entranceZ:-39,model:wellingtonVictoriaWestpac},
   {n:'Aon Centre · 1 Willis Street',x:24,z:45,yaw:-111,blocks:[[24,45]],entranceZ:29,
     model:wellingtonAonCentre,signs:[
+      {text:'Aon Centre',x:-31.31,y:.8,z:-13,yaw:-Math.PI/2,w:3,h:.46},
       {text:'WILLIS LANE',x:-24,y:3.6,z:29.58,w:5.26,h:.87,paint:0x151922},
       {text:'WILLIS LANE',x:-29.95,y:3.56,z:24,yaw:-Math.PI/2,w:5,h:.8,paint:0x151922},
       {text:'gorman',x:-14.4,y:3.54,z:29.57,w:4.32,h:.94,paint:0x191922,ink:0xd39c9b},
       {text:'Aon Centre',x:6.5,y:3.83,z:29.51,w:4.86,h:.83,ink:0xe7eaef},
       {text:'1 Willis Street',x:6.5,y:2.48,z:29.02,w:1.66,h:.27}]},
-  {n:'Old Bank Arcade',x:2.5,z:-35,datumY:2.65,blocks:[[-8,-75],[-16,-105]],pavement:wellingtonBankPaving,model:wellingtonOldBank,
+  {n:'Old Bank Arcade',x:2.5,z:-35,datumY:2.65,blocks:[[-8,-75]],pavement:wellingtonBankPaving,model:wellingtonOldBank,
     signs:[{text:'1901',x:0,y:20.32,z:.36,w:1.58,h:.58,ink:0x75634b},
       {text:'OLD BANK',x:0,y:2.84,z:.14,w:4.18,h:.71,ink:0x272331},
       {text:'SHOPPING ARCADE',x:0,y:2.23,z:.14,w:4.34,h:.49,ink:0x272331},
       {text:'Shop · Stay · Getaway',x:0,y:4.86,z:.35,w:4.36,h:.68}]},
-  wellingtonStewartDawson(),wellingtonCustomhouseRow(),
+  wellingtonStewartDawson(),wellingtonCustomhouseRow(),...wellingtonHunterPrecinct(),
   ...wellingtonWillisWest(),
   {n:'Willis Street · Oscar Wylee, ANZ and Spark',x:-23.46,z:60.55,yaw:68.85,entranceZ:-6,
     blocks:[[-48,29],[-29,34],[-52,50],[-48,75]],model:wellingtonWillisRetail,signs:[

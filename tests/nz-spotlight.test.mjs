@@ -395,7 +395,7 @@ test('Dragons faces Tory Street and its canopy clears the roadway',()=>{
 });
 
 test('Terrace dealers and Old Bank precinct clear the adjoining streets',()=>{
-  const root=new T.Group(),sites=shops.filter(s=>s.showroom||s.n==="Old Bank Arcade"||s.n.includes("Quay ·")||s.n.startsWith("8 Willis Street")||s.n.startsWith("Aon Centre")||s.n.startsWith("Wilson Parking")||s.n.startsWith("Westpac ·"));
+  const root=new T.Group(),sites=shops.filter(s=>s.showroom||/^(Public Trust ·|JacksonStone ·|Perpetual Guardian ·|MLC ·)/.test(s.n)||s.n==="Old Bank Arcade"||s.n.includes("Quay ·")||s.n.startsWith("8 Willis Street")||s.n.startsWith("Aon Centre")||s.n.startsWith("Wilson Parking")||s.n.startsWith("Westpac ·"));
   const {buildings,roads,names}=JSON.parse(gunzipSync(read('data/wellington.gz')));
   build({root,shops:sites,terrain:()=>0});
   for(const site of sites){
