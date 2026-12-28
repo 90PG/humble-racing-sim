@@ -4,6 +4,7 @@ import {CAR_BRAND_ORDER, CAR_BRAND_REGION, CAR_CATALOG, CAR_FACETS, CAR_FAMILIES
 import {t, setLang} from '../src/js/infrastructure/i18n/index.mjs';
 
 const ndIds = ['nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r'];
+const rx8Ids = ['rx8base','rx8e','rx8','rx8ms','rx8e06','rx840mt','rx840at','rx8base08','rx8e08','rx8s08','rx8rs','rx8spirit','rx8spiritat'];
 const rfIds = ['nd1rf','nd2rf','nd3rf'];
 
 function ids(view) {
@@ -136,7 +137,8 @@ test('search matches localized names, prototype codes and aliases independent of
       ['福克斯RS','focusrs'], ['Ford Focus RS','focusrs'], ['Focus Mk3','focusrs'], ['C346','focusrs'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],
       ['SQ7 TDI','sq7'], ['987 Cayman S','cayman987'], ['卡曼 2.7','cayman98727'], ['Cayman 5MT','cayman98727'],
-      ['Mazda RX8','rx8'], ['RX-8 Type S','rx8'], ['SE3P','rx8'], ['13B-MSP','rx8'], ['双转子','rx8'],
+      ['RX-8 2003 Type S','rx8'], ['RX-8 Type RS','rx8rs'], ['Mazdaspeed II','rx8ms'], ['RX-8 4AT','rx8e'],
+      ['RX8 2006 Type E','rx8e06'], ['RX8 SPIRIT R 6MT','rx8spirit'], ['RX8 2012 6AT','rx8spiritat'],
       ['GT86 2012','gt86'], ['Toyota 86 GT Limited','gt86'], ['ZN6','gt86'], ['GR86 RZ','gr86'], ['ZN8','gr86'],
       ['NHW20','nhw20'], ['Prius Gen 2','nhw20'], ['二代普锐斯','nhw20'], ['普锐斯二代','nhw20'],
       ['ZVW30','liftback10'], ['Prius Gen 3','liftback10'], ['三代普锐斯','liftback10'], ['普锐斯三代','liftback10'],
@@ -161,6 +163,14 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'gtR'})), ['r32','sport95','r34','r35']);
     assert.deepEqual(ids(browse({query:'Skyline'})), ['r32','sport95','r34']);
     assert.deepEqual(ids(browse({query:'皇冠'})), ['grs184','majesta04']);
+    for (const query of ['Mazda RX8','SE3P','13B-MSP','双转子','RENESIS'])
+      assert.deepEqual(ids(browse({query})),rx8Ids,query);
+    assert.deepEqual(ids(browse({query:'RX-8 Type S'})),['rx8','rx8s08']);
+    assert.deepEqual(ids(browse({query:'RX-8 Type E'})),['rx8e','rx8e06','rx8e08']);
+    assert.deepEqual(ids(browse({query:'RX-8 40周年'})),['rx840mt','rx840at']);
+    assert.deepEqual(ids(browse({query:'RX-8 2012'})),['rx8spirit','rx8spiritat']);
+    assert.deepEqual(ids(browse({query:'RX-8 S1'})),rx8Ids.slice(0,7));
+    assert.deepEqual(ids(browse({query:'RX-8 后期'})),rx8Ids.slice(7));
     assert.deepEqual(ids(browse({query:'ＢＭＷ   Ｅ９０'})), ['e90','e90323']);
     for(const query of ['I6 sedan','六缸轿车']) assert.deepEqual(ids(browse({query})), ['e90','e46325i','e46330i','e90323'],query);
     assert.deepEqual(ids(browse({query:'E90', engine:'na', drive:'rwd', body:'sedan'})), ['e90323']);
@@ -423,8 +433,10 @@ test('Focus RS Mk3 uses both MMT6 final drives and the sustained EcoBoost curve'
 test('RX-8 has a separate rotary filter and a six-speed Type S driveline', async () => {
   const {game, browse, peaks} = await garage();
   const sp = game.simulation.CAR_SPECS.rx8;
-  assert.deepEqual(ids(browse({cylinders:'rotary', drive:'rwd', engine:'na'})), ['rx8']);
-  assert.ok(!ids(browse({cylinders:'4'})).includes('rx8'));
+  assert.deepEqual(ids(browse({cylinders:'rotary', drive:'rwd', engine:'na'})), rx8Ids);
+  assert.ok(!ids(browse({cylinders:'4'})).some(id=>rx8Ids.includes(id)));
+  assert.equal(CAR_FAMILIES.rx8.cover,'rx8');
+  assert.deepEqual(CAR_FAMILIES.rx8.versions.map(([id])=>id),rx8Ids);
   assert.equal(sp.rotors,2);
   assert.deepEqual(sp.gears,[3.760,2.269,1.539,1.187,1,.843]);
   assert.equal(sp.final,4.444);
@@ -657,7 +669,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 89);
+  assert.equal(regions[0].items.length, 101);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);

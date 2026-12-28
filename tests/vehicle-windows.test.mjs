@@ -119,7 +119,7 @@ test('E46 coupe side glass follows the low sill and carries past the rear hub',(
   }
 });
 
-for(const id of ['hybrid12','nhw20','liftback10','city13','zc31s','fit01','fit08','fit14','fit20','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','ek9','ep3','ep3fl','fd2','fl5','sq7','x7g07','e46330ci','e46330cd','cayman98727','cayman987','grs184','majesta04','taycan','f60jcw','eg6','broncoraptor','utility16','crv','prado14','x6mf96','m3g80','e82135i','e87120i','gt86','gr86','gt93','r32','sport95','r34','r35','c6z06','a3rally','vipervx','rx8','gryaris','gtir','evo3','gti7','golf7r','focusrs','wrxsti','wrx','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
+for(const id of ['hybrid12','nhw20','liftback10','city13','zc31s','fit01','fit08','fit14','fit20','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','ek9','ep3','ep3fl','fd2','fl5','sq7','x7g07','e46330ci','e46330cd','cayman98727','cayman987','grs184','majesta04','taycan','f60jcw','eg6','broncoraptor','utility16','crv','prado14','x6mf96','m3g80','e82135i','e87120i','gt86','gr86','gt93','r32','sport95','r34','r35','c6z06','a3rally','vipervx',...Object.keys(CAR_SHAPES).filter(id=>id.startsWith('rx8')),'gryaris','gtir','evo3','gti7','golf7r','focusrs','wrxsti','wrx','e90','e90323','f45tourer','f458italia','f458speciale'])test(id+' has continuous reflections within each pane',()=>{
   const {position:p,normal:n}=glazing(CAR_SHAPES[id]).geometry.attributes;
   const screen=windscreenVertices(p,n);
   const normals=new Map();

@@ -1362,7 +1362,19 @@
       "family": "13B-MSP",
       "profile": "profiles/engines/13B-MSP.json",
       "vehicles": [
-        "rx8"
+        "rx8",
+        "rx8base",
+        "rx8e",
+        "rx8ms",
+        "rx8e06",
+        "rx840mt",
+        "rx840at",
+        "rx8base08",
+        "rx8e08",
+        "rx8s08",
+        "rx8rs",
+        "rx8spirit",
+        "rx8spiritat"
       ],
       "rpms": [
         850,
@@ -3959,6 +3971,306 @@
           "tailpipes": [
             0.91,
             0.94
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8base": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.91,
+            0.94
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8e": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.91,
+            0.94
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8ms": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.91,
+            0.94
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8e06": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.91,
+            0.94
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx840mt": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.91,
+            0.94
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx840at": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.91,
+            0.94
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8base08": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.94,
+            0.97
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8e08": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.94,
+            0.97
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8s08": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.94,
+            0.97
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8rs": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.94,
+            0.97
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8spirit": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.94,
+            0.97
+          ],
+          "crossoverMix": 0.72,
+          "pipeMix": 0.63
+        },
+        "placement": "front"
+      }
+    },
+    "rx8spiritat": {
+      "engine": "13B-MSP",
+      "acoustics": {
+        "intake": null,
+        "exhaust": {
+          "bank": 0.93,
+          "bankB": 0.93,
+          "collector": 1.12,
+          "refl": 0.39,
+          "damp": 0.53,
+          "muffler": [
+            0.35,
+            0.18,
+            0.12
+          ],
+          "tailpipes": [
+            0.94,
+            0.97
           ],
           "crossoverMix": 0.72,
           "pipeMix": 0.63

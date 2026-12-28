@@ -4,7 +4,9 @@
 
 ## 结构与尺寸
 
-[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5、两款 E60、R35 和两款 Swift 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
+[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5、两款 E60、R35、RX-8 和两款 Swift 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
+
+[RX-8 前后期](Mazda-RX-8-SE3P/series.md) 前期双尾管口径取 [76 mm](https://minkara.carview.co.jp/userid/270702/car/164232/380324/note.aspx)，中心 (±613,348,−2105) mm。后期按[马自达改款资料第 2 页](https://news.mazdausa.com/download/2009-RX-8-Release.pdf#page=2)取 90 mm，中心 (±613,302,−2160) mm。中心坐标依线稿和实车估读，内腔深 102 mm。
 
 [2008 年 R35](Nissan-GT-R-R35/checks/model-exhaust-revision.png) 每侧两个管口共用一个后围凹槽。按侧视 CAD，管口高 120 mm，中心离地 340 mm，外侧口比内侧口向车头收 44 mm。口沿沿后围斜切，金属外壁沿 Z 方向外露 12 mm，深色内腔从口沿向内延伸 88 mm。
 
@@ -28,7 +30,19 @@
 
 车型 | 游戏编号 | 布局 | 车身三角面
 ---|---|---|---:
-马自达 RX-8 Type S（SE3P，2003） | `rx8` | 双边双出 | 752
+马自达 RX-8 标准版（SE3P，2003 5MT） | `rx8base` | 双边双出 | 1336
+马自达 RX-8 Type E（SE3P，2003 4AT） | `rx8e` | 双边双出 | 1336
+马自达 RX-8 Type S（SE3P，2003 6MT） | `rx8` | 双边双出 | 1336
+马自达 RX-8 Mazdaspeed Version II（SE3P，2004 6MT） | `rx8ms` | 双边双出 | 1378
+马自达 RX-8 Type E（SE3P，2006 6AT） | `rx8e06` | 双边双出 | 1336
+马自达 RX-8 转子 40 周年（SE3P，2007 6MT） | `rx840mt` | 双边双出 | 1336
+马自达 RX-8 转子 40 周年（SE3P，2007 6AT） | `rx840at` | 双边双出 | 1336
+马自达 RX-8 标准版（SE3P，2008 5MT） | `rx8base08` | 双边双出 | 1318
+马自达 RX-8 Type E（SE3P，2008 6AT） | `rx8e08` | 双边双出 | 1318
+马自达 RX-8 Type S（SE3P，2008 6MT） | `rx8s08` | 双边双出 | 1318
+马自达 RX-8 Type RS（SE3P，2008 6MT） | `rx8rs` | 双边双出 | 1388
+马自达 RX-8 SPIRIT R（SE3P，2011 6MT） | `rx8spirit` | 双边双出 | 1388
+马自达 RX-8 SPIRIT R（SE3P，2011 6AT） | `rx8spiritat` | 双边双出 | 1318
 马自达 787B（1991） | `787b` | [右侧单出](Mazda-787B/checks/model-details.png) | 1678
 丰田 Crown Athlete G Package（GRS184，2005） | `grs184` | 双边双出 | 735
 丰田 Crown Majesta C-type（UZS186，2004） | `majesta04` | 双边双出 | 703

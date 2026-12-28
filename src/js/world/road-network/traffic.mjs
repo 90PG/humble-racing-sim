@@ -29,7 +29,8 @@ const trafficOrder=[
   'fv2653','fp1640','sv650','gsxr750','vstrom650','mt03','monkey125','mc22','campervan','bus',
   'logtruck','stocktruck','milktruck','containertruck','tractor','ek9','ek9race','ek9fl','ek9flrace','ek9rx',
   'ep3','ep3fl','fd2','fl5','wrxsti','wrx','cayman98727','cayman987','gt86','gr86',
-  'rx8','gryaris','s2000','broncoraptor','fit01','fit08','fit14','fit20','c6z06','vipervx',
+  'rx8','rx8base','rx8e','rx8ms','rx8e06','rx840mt','rx840at','rx8base08','rx8e08','rx8s08','rx8rs','rx8spirit','rx8spiritat',
+  'gryaris','s2000','broncoraptor','fit01','fit08','fit14','fit20','c6z06','vipervx',
   'm3g80','sq7','x7g07','x6mf96','taycan','a3rally','f458italia','f458speciale','e60m5','golf7tsi','787b','a3','s3','rs3',
 ];
 const traffic=vehicleField('traffic');

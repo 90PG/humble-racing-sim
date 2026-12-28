@@ -1,0 +1,1 @@
+../../Mazda-RX-8-SE3P/docs/crop.py

@@ -161,6 +161,46 @@ async function run(width, height, lang) {
       assert.ok((await home.locator('[data-home-car="'+id+'"]').innerText()).includes(info));
     }
     await shot('va');
+    const rx8Ids=['rx8base','rx8e','rx8','rx8ms','rx8e06','rx840mt','rx840at',
+      'rx8base08','rx8e08','rx8s08','rx8rs','rx8spirit','rx8spiritat'];
+    await input(home).fill('RX-8');
+    await result(home,rx8Ids);
+    await open(home,'rx8',rx8Ids);
+    for(const [id,year,gear,ps,mass] of [
+      ['rx8base',2003,'5MT',210,1310],['rx8e',2003,'4AT',210,1330],['rx8',2003,'6MT',250,1310],
+      ['rx8ms',2004,'6MT',250,1340],['rx8e06',2006,'6AT',215,1340],['rx840at',2007,'6AT',215,1350],
+      ['rx8rs',2008,'6MT',235,1350],['rx8spirit',2011,'6MT',235,1350],['rx8spiritat',2011,'6AT',215,1370]
+    ]){
+      const label=await pick(id).textContent();
+      for(const text of [year,gear,ps+' PS',mass+' kg'])assert.ok(label.includes(text),id+' '+label);
+    }
+    assert.ok((await pick('rx8base').textContent()).includes(lang==='zh'?'标准版':'Standard'));
+    assert.ok((await pick('rx840mt').textContent()).includes(lang==='zh'?'转子 40 周年':'40th Anniversary'));
+    await page.keyboard.press('Home');
+    assert.equal(await focusId(),'rx8base');
+    await shot('rx8-early');
+    await page.keyboard.press('End');
+    assert.equal(await focusId(),'rx8spiritat');
+    await shot('rx8-late');
+    for(const [id,gear,ports,power] of [['rx8spiritat',6,6,215],['rx8e',4,4,210]]){
+      await click(custom(id));
+      assert.equal(await page.evaluate(()=>carDetailType),id);
+      const title=garage.locator('#quick-car-title');
+      assert.ok(await title.evaluate(el=>el.scrollHeight<=el.clientHeight+1),id+' title clipped');
+      if(id==='rx8spiritat')assert.ok((await title.innerText()).includes('6AT'));
+      await click(garage.locator('[data-drive-section="specs"]'));
+      const specs=await garage.locator('[data-drive-pane="specs"]').innerText();
+      for(const text of ['13B-MSP RENESIS','654 cm³ × 2',power+' PS',
+        lang==='zh'?gear+' 速自动':gear+'-speed automatic',
+        lang==='zh'?ports+' 个进气口':ports+' intake ports'])assert.ok(specs.includes(text),id+' '+text);
+      await click(garage.locator('#car-back'));
+      assert.equal(await focusId(),id);
+    }
+    await click(popup.locator('.variant-close'));
+    await input(home).fill(lang==='zh'?'RX8 40周年':'RX8 40th');
+    await result(home,['rx840mt','rx840at']);
+    await input(home).fill('RX8 2012 6MT');
+    await result(home,['rx8spirit']);
     await input(home).fill('B18C');
     await result(home,['dc2r96','dc2','db8r96','db8']);
     await shot('integra');

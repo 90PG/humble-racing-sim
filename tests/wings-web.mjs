@@ -7,6 +7,7 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 
 const folder=process.argv[2]??'.map-cache/wing-browser';
 mkdirSync(folder,{recursive:true});
+const rx8Wings=['rx8ms','rx8rs','rx8spirit'];
 const browser=await chromium.launch({
   ...(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'}),
   args:['--use-angle=metal','--enable-gpu']
@@ -67,7 +68,7 @@ try{
       assert.equal(result.saved,style);
       assert.ok(result.live,id+' '+style+' live preview off');
       assert.ok(result.panelVisible,id+' '+style+' panel in live preview');
-      const factoryPart=id==='nd'||id==='gt86'||id==='dc5s'||id==='dc5saunz'||id==='gtir'||id==='fd2'||id==='fl5';
+      const factoryPart=rx8Wings.includes(id)||id==='nd'||id==='gt86'||id==='dc5s'||id==='dc5saunz'||id==='gtir'||id==='fd2'||id==='fl5';
       const moulded=['dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','sport95','r34','r35'].includes(id)||id==='ek9';
       assert.equal(result.attached,style!=='none'&&(style!=='factory'||factoryPart));
       assert.equal(result.shown>0,result.attached,id+' '+style+' wing in live preview');
@@ -115,7 +116,7 @@ try{
       await choose('street');
       await check('gr86','street');
       if(width===1440){
-        for(const id of ['nd115','nd220','nd','cayman98727','dc5is']){
+        for(const id of ['nd115','nd220','nd','cayman98727','dc5is','rx8','rx8spiritat']){
           await open(id);
           const stock=await check(id,'factory');
           await choose('gt');
@@ -123,12 +124,12 @@ try{
           await click('[data-wing-reset]');
           assert.ok(await check(id,'factory')===stock);
         }
-        for(const id of ['dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5s','dc5saunz','ek9','gtir','fd2','fl5','sport95','r34','r35']){
+        for(const id of [...rx8Wings,'dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5s','dc5saunz','ek9','gtir','fd2','fl5','sport95','r34','r35']){
           await open(id);
           const stock=await check(id,'factory');
           await click('[data-wing-remove]');
           assert.ok(await check(id,'none')!==stock);
-          if(['dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','sport95','r34','r35'].includes(id)||id==='dc5s'||id==='dc5saunz'||id==='fd2'){
+          if(rx8Wings.includes(id)||['dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','sport95','r34','r35'].includes(id)||id==='dc5s'||id==='dc5saunz'||id==='fd2'){
             await choose('gt');
             await check(id,'gt');
           }else assert.equal(await page.locator('#wing-styles [data-wing-style]').count(),2);

@@ -1,0 +1,150 @@
+{
+  "id": "rx8spirit",
+  "prototype": "马自达 RX-8 SPIRIT R 6MT（ABA-SE3P，2011 日规，13B-MSP RENESIS 双转子，235 PS）",
+  "catalog": {"group": "street", "make": "mazda", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "rx8",
+    "rank": 11,
+    "badge": "SPIRIT R",
+    "year": 2011,
+    "gearbox": "6MT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "马自达 RX-8 SPIRIT R 6MT（SE3P，2011）",
+    "tag": "马自达 RX-8 SPIRIT R 6MT（SE3P，2011）",
+    "compact": "RX-8 6MT SPIRIT R",
+    "aliases": "RX8 SE3P ABA-SE3P RENESIS 13B-MSP 13BMSP 6MT 235PS 19in 双转子 转子引擎 对开门 日规 日本 后期 改款 手动 手动挡 六进气口 六口 末代 终版 2012"
+  },
+  "en": {
+    "name": "Mazda RX-8 SPIRIT R 6MT (SE3P, 2011)",
+    "tag": "Mazda RX-8 SPIRIT R 6MT (SE3P, 2011)",
+    "compact": "RX-8 6MT SPIRIT R",
+    "aliases": "RX8 SE3P ABA-SE3P RENESIS 13B-MSP 13BMSP 6MT 235PS 19in twin rotor rotary Wankel JDM Japan S2 Series II facelift MT manual 6-port SpiritR final edition 2012"
+  },
+  "spec": {
+    "name": "马自达 RX-8 SPIRIT R 6MT（SE3P，2011）",
+    "tag": "马自达 RX-8 SPIRIT R 6MT（SE3P，2011）",
+    "rotors": 2,
+    "drive": "rwd",
+    "caliperColor": 13184299,
+    "rideLift": 0,
+    "wheelbase": 2.7,
+    "bodyLength": 4.47,
+    "mass": 1350,
+    "brakeForce": 21500,
+    "cgHeight": 0.465,
+    "maxSteer": 0.56,
+    "wdF": 0.5,
+    "bal": 0.04,
+    "tw": 1.5075,
+    "axleTracks": [1.505, 1.51],
+    "rollF": 0.52,
+    "diff": {"rear": {"preload": 0, "lock": 0.23, "coast": 0.08}},
+    "maxRpm": 9100,
+    "redline": 9000,
+    "shiftUp": 8760,
+    "shiftDn": 3850,
+    "idleRpm": 850,
+    "launchRpm": 4500,
+    "pedalRate": 13,
+    "shiftTime": 0.135,
+    "gears": [3.815, 2.26, 1.536, 1.177, 1, 0.787],
+    "final": 4.777,
+    "reverseRatio": 17.211531,
+    "torqueCurve": [
+      [850, 78],
+      [1600, 133],
+      [2600, 167],
+      [3700, 191],
+      [4600, 207],
+      [5500, 216],
+      [6400, 212],
+      [7200, 214],
+      [7800, 209],
+      [8200, 201.28],
+      [8500, 191],
+      [8800, 178],
+      [9100, 161]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.0003576,
+    "suspK": 38800,
+    "suspD": 3540,
+    "travel": 0.125,
+    "launchInFirstOnly": true,
+    "toeF": 0.091667,
+    "toeR": 0.158333,
+    "camF": -0.25,
+    "camR": -0.8,
+    "casterF": 6.366667
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/mazda/rx-8/F001/M005G006/",
+    "options": [
+      {
+        "id": "aluminum",
+        "name": {"en": "Aluminum Metallic", "zh": "铝银金属"},
+        "hex": "#b1b8bf",
+        "press": true
+      },
+      {
+        "id": "sparkling-black",
+        "name": {"en": "Sparkling Black Mica", "zh": "星耀黑云母"},
+        "hex": "#23242c",
+        "press": false
+      },
+      {
+        "id": "crystal-white",
+        "name": {"en": "Crystal White Pearl Mica", "zh": "水晶白珍珠云母"},
+        "hex": "#edeff1",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "rotary", "tach": 10, "accent": "#e4443e", "needle": "#ec342a"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.65,
+    "jitter": 0.34,
+    "banks": [[[0, 360], 1, 0], [[180, 540], 1, 0]],
+    "body": 226,
+    "bodyGain": [2.6, 0.85],
+    "resonance": 745,
+    "resonanceGain": 2.9,
+    "mechanical": 0.014,
+    "muffleScale": 0.71,
+    "exhaust": {
+      "bank": 0.93,
+      "bankB": 0.93,
+      "collector": 1.12,
+      "refl": 0.39,
+      "damp": 0.53,
+      "muffler": [0.35, 0.18, 0.12],
+      "tailpipes": [0.94, 0.97],
+      "crossoverMix": 0.72,
+      "pipeMix": 0.63
+    },
+    "gas": 1.23,
+    "inertia": 0.18,
+    "limiterBand": 90
+  },
+  "engineLab": {"litres": 1.308, "code": "13B-MSP RENESIS", "intakePorts": 6},
+  "wing": {"seat": 0.979, "span": 0.78, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 613, "y": 302, "depth": 2160, "rx": 45, "ry": 45, "style": "round"},
+      {"x": -613, "y": 302, "depth": 2160, "rx": 45, "ry": 45, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 1533.333333333},
+  "notes": {
+    "spec": ["2011 日规 ABA-SE3P。13B-MSP，6 个进气口，6MT，19 英寸轮组。", "2011 年 11 月上市，2012 年停产。以 Type RS 为基础，配备铜色锻造轮圈。"],
+    "sound": ["13B-MSP. One exhaust pulse per rotor per shaft revolution."]
+  }
+}

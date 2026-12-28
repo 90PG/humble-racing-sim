@@ -2,12 +2,30 @@
 // 纯计算与模拟接口——规格 DOM 渲染与选车/镜头控制器仍在本目录 540-car-ui.js 壳内。
 // 模拟函数（engineTorque/stepVehicleMotion 等）来自 game.simulation 单例，经 deps 注入；
 // CAR_ORDER 属 application 层，同样按架构规则经 deps 注入。
+import {vehicles} from '../../simulation/vehicle-dynamics/vehicle-records.mjs';
 import {t} from "../../infrastructure/i18n/index.mjs";
 
 const DRIVE_LABELS={rwd:['carSpec.drive.rwd','RWD'],awd:['carSpec.drive.awd','AWD'],fwd:['carSpec.drive.fwd','FWD']};
 
 export function createCarUi(deps){
 function nextCarType(){const idx=deps.CAR_ORDER.indexOf(deps.settings.car);return deps.CAR_ORDER[(idx+1)%deps.CAR_ORDER.length]}
+
+function gearboxLabel(sp,final){
+  if(sp.electric)return t('carSpec.singleSpeed',{final:sp.final});
+  if(sp.cvt)return t('carSpec.cvt',{max:sp.gears[0],min:sp.cvt.min,final});
+  // A documented reverse gear is also present on automatics.
+  const gearbox=vehicles[sp.id]?.family?.gearbox;
+  const key=sp.bike?'carSpec.sequential':sp.rig?'carSpec.shiftPilot':
+    gearbox?.endsWith('AT')?'carSpec.gearboxAutomatic':
+    gearbox?.endsWith('MT')||sp.reverseRatio?'carSpec.gearboxManual':'carSpec.gearboxAuto';
+  return t(key,{n:sp.gears.length,ratios:sp.gears.join(' / '),final});
+}
+function rotaryLabel(sp){
+  const engine=vehicles[sp.id]?.engineLab;
+  if(!sp.rotors||!engine?.intakePorts)return '';
+  return t('carSpec.rotaryEngine',{code:engine.code,cc:Math.round(engine.litres*1000/sp.rotors),
+    rotors:sp.rotors,ports:engine.intakePorts});
+}
 
 function specPeaks(sp){
   if(sp.bicycle)return {tQ:79,tR:0,pKw:sp.peakWatts/1000,ps:sp.peakWatts/735.5,pR:75};
@@ -69,6 +87,6 @@ function diffLabel(sp){
 }
 // accelerationCache 原是 540 的页面全局，545-garage（typeof 守卫）与 verify.js（裸 clear）都要清它——
 // 导出只带 clear 的包装，缓存本体保持模块内部。
-return {nextCarType,specPeaks,benchmarkAcceleration,diffText,diffLabel,DRIVE_LABELS,
+return {nextCarType,gearboxLabel,rotaryLabel,specPeaks,benchmarkAcceleration,diffText,diffLabel,DRIVE_LABELS,
   accelerationCache:{clear(){accelerationCache.clear()}}};
 }

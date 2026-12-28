@@ -1,0 +1,139 @@
+{
+  "id": "rx840at",
+  "prototype": "马自达 RX-8 转子 40 周年 6AT（ABA-SE3P，2007 日规，13B-MSP RENESIS 双转子，215 PS）",
+  "catalog": {"group": "street", "make": "mazda", "body": "coupe", "engine": "na"},
+  "family": {
+    "key": "rx8",
+    "rank": 6,
+    "badge": "40th Anniversary",
+    "year": 2007,
+    "gearbox": "6AT",
+    "market": "jp",
+    "cover": false
+  },
+  "zh": {
+    "name": "马自达 RX-8 转子 40 周年 6AT（SE3P，2007）",
+    "tag": "马自达 RX-8 转子 40 周年 6AT（SE3P，2007）",
+    "compact": "RX-8 40周年 6AT",
+    "aliases": "RX8 SE3P ABA-SE3P RENESIS 13B-MSP 13BMSP 6AT 215PS 18in 双转子 转子引擎 对开门 日规 日本 前期 自动 自动挡 六进气口 六口 40周年 四十周年 纪念版",
+    "badge": "转子 40 周年"
+  },
+  "en": {
+    "name": "Mazda RX-8 40th Anniversary 6AT (SE3P, 2007)",
+    "tag": "Mazda RX-8 40th Anniversary 6AT (SE3P, 2007)",
+    "compact": "RX-8 40th 6AT",
+    "badge": "40th Anniversary",
+    "aliases": "RX8 SE3P ABA-SE3P RENESIS 13B-MSP 13BMSP 6AT 215PS 18in twin rotor rotary Wankel JDM Japan S1 Series I AT automatic 6-port RE40 40th Anniversary"
+  },
+  "spec": {
+    "name": "马自达 RX-8 转子 40 周年 6AT（SE3P，2007）",
+    "tag": "马自达 RX-8 转子 40 周年 6AT（SE3P，2007）",
+    "rotors": 2,
+    "drive": "rwd",
+    "caliperColor": 9212054,
+    "rideLift": 0,
+    "wheelbase": 2.7,
+    "bodyLength": 4.435,
+    "mass": 1350,
+    "brakeForce": 21100,
+    "cgHeight": 0.465,
+    "maxSteer": 0.56,
+    "wdF": 0.5,
+    "bal": 0.04,
+    "tw": 1.5025,
+    "axleTracks": [1.5, 1.505],
+    "rollF": 0.52,
+    "diff": {"rear": {"preload": 0, "lock": 0.23, "coast": 0.08}},
+    "maxRpm": 7600,
+    "redline": 7500,
+    "shiftUp": 7460,
+    "shiftDn": 3100,
+    "idleRpm": 850,
+    "launchRpm": 3100,
+    "pedalRate": 11,
+    "shiftTime": 0.235,
+    "gears": [3.538, 2.06, 1.404, 1, 0.713, 0.582],
+    "final": 4.3,
+    "reverseRatio": 13.6224,
+    "torqueCurve": [
+      [850, 80],
+      [1600, 133],
+      [2600, 167],
+      [3700, 193],
+      [4600, 206],
+      [5500, 216],
+      [6300, 211],
+      [6900, 210],
+      [7250, 207],
+      [7450, 202.69],
+      [7600, 195]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.0003658,
+    "suspK": 36800,
+    "suspD": 3430,
+    "travel": 0.128,
+    "driveEfficiency": 0.865,
+    "launchInFirstOnly": true,
+    "toeF": 0.091667,
+    "toeR": 0.133333,
+    "camF": -0.1,
+    "camR": -1.116667,
+    "casterF": 6.25
+  },
+  "paint": {
+    "source": "https://www.carsensor.net/catalog/mazda/rx-8/F001/M003G007/",
+    "options": [
+      {
+        "id": "marble-white",
+        "name": {"en": "Marble White", "zh": "大理石白"},
+        "hex": "#f2efe6",
+        "press": true
+      }
+    ]
+  },
+  "instruments": {"layout": "rotary", "tach": 9, "accent": "#ff6243", "needle": "#ff432d"},
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.57,
+    "jitter": 0.34,
+    "banks": [[[0, 360], 1, 0], [[180, 540], 1, 0]],
+    "body": 226,
+    "bodyGain": [2.6, 0.85],
+    "resonance": 745,
+    "resonanceGain": 2.9,
+    "mechanical": 0.014,
+    "muffleScale": 0.76,
+    "exhaust": {
+      "bank": 0.93,
+      "bankB": 0.93,
+      "collector": 1.12,
+      "refl": 0.39,
+      "damp": 0.53,
+      "muffler": [0.35, 0.18, 0.12],
+      "tailpipes": [0.91, 0.94],
+      "crossoverMix": 0.72,
+      "pipeMix": 0.63
+    },
+    "gas": 1.23,
+    "inertia": 0.21,
+    "limiterBand": 90
+  },
+  "engineLab": {"litres": 1.308, "code": "13B-MSP RENESIS", "intakePorts": 6},
+  "wing": {"seat": 0.959, "span": 0.78, "styles": ["factory", "street", "gt"], "universal": true},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 613, "y": 348, "depth": 2105, "rx": 38, "ry": 38, "style": "round"},
+      {"x": -613, "y": 348, "depth": 2105, "rx": 38, "ry": 38, "style": "round"}
+    ]
+  },
+  "traffic": {"value": 4600},
+  "notes": {
+    "spec": ["2007 日规 ABA-SE3P。13B-MSP，6 个进气口，6AT，18 英寸轮组。"],
+    "sound": ["13B-MSP. One exhaust pulse per rotor per shaft revolution."]
+  }
+}

@@ -1,20 +1,24 @@
 """Inspect the Blender draft or the actual makeCar assembly using the same cameras.
-Usage: python3 checks.py <workdir> draft|game
+Usage: python3 checks.py <workdir> draft|game [vehicle ID]
 Rasterizer and edge extraction adapted from Toyota-GR86/docs/checks.py.
 """
 import json
 from pathlib import Path
 import sys
 import numpy as np
-from PIL import Image, ImageOps, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
 
-car = 'rx8'
-root = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from versions import version
+car = sys.argv[3] if len(sys.argv)>3 else 'rx8'
+root,record,profile,fog,color = version(car)
+late = record['family']['year']>=2008
+speed = profile=='rx8ms'
 work = Path(sys.argv[1])
 mode = sys.argv[2]
 stage = work/mode/car
 stage.mkdir(parents=True,exist_ok=True)
-source = work/'out'/car
+source = work/'out'/profile
 
 
 def unit(a):
@@ -29,8 +33,8 @@ def camera(angle,pitch=0,roll=0):
     return spin @ np.array([h,np.cross(h,n),n])
 
 
-palette = dict(glass='243449', trim='202733', liner='202733', head='ffffff', tail='f92035',
-               mirror='899aa6', grille='0a111a', accent='222832', metal='c4d1d7',
+palette = dict(red='e31e32',fog='e1e7ed', surround='adb6bc', glass='243449', trim='202733', liner='202733', head='ffffff', tail='f92035',
+               mirror='899aa6', grille='0a111a', grilleSide='3c3c42', accent='222832', metal='c4d1d7',
                rim='cad0d7', tyre='222831', rotor='6d7883')
 palette.update({k:'e4c734' for k in ('paint','frame','roof','housing')})
 
@@ -38,6 +42,8 @@ palette.update({k:'e4c734' for k in ('paint','frame','roof','housing')})
 def material(k):
     if k in ('frame','roof','housing','wing'):
         return 'paint'
+    if k in palette:
+        return k
     if k.startswith('wheel'):
         return 'tyre' if k.endswith('20242a') else 'rotor'
     if k.startswith('detail'):
@@ -45,7 +51,7 @@ def material(k):
     return k
 
 
-def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
+def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None,glass_normals=None):
     w,h = size
     zbuf = np.full((h,w),-1e5,dtype=np.float32)
     parts = np.zeros((h,w),np.int8)
@@ -60,7 +66,9 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
         xyz = project(world) if project else world@cam.T*scale+[u,v,0]
         n = np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
         use = n[:,2]<-1e-6
-        for tri,N,f in zip(xyz[use],n[use],norm[use]):
+        pane = glass_normals if tag=='glass' else None
+        for index in np.flatnonzero(use):
+            tri,N,f = xyz[index],n[index],norm[index]
             x,y = np.maximum(np.ceil(tri.min(0)[:2]).astype(int),0)
             r,t = np.minimum(np.floor(tri.max(0)[:2]).astype(int),[w-1,h-1])
             if r<x or t<y:
@@ -75,13 +83,21 @@ def render(data,cam,size,u,v,scale,paint,light=(.48,.91,.4),project=None):
             zbuf[roi][mask] = z[mask]
             parts[roi][mask] = list(palette).index(tag)+1
             normal[roi][mask] = f
-            sun = max(0,np.dot(f,unit(light)))
-            sky = f[1]*.5+.5
+            if pane is not None:
+                # Interpolate only within the actual assembled glass triangles.
+                row,col = np.nonzero(mask)
+                pixel = np.column_stack((col+x,row+y,np.ones(len(row))))
+                coef = pixel @ np.linalg.inv(np.column_stack((tri[:,:2],np.ones(3))))
+                if project:
+                    coef *= tri[:,2]
+                f = unit(coef @ pane[index])
+            sun = np.maximum(0,f @ unit(light))
+            sky = f[...,1]*.5+.5
             value = .48+.23*sky+.43*sun
             if tag in ('head','tail'):
                 value = .94
-            spec = max(0,np.dot(f,unit(cam[2]+unit(light))))**18
-            rgb[roi][mask] = np.clip(base*value+spec*42,0,255)
+            spec = np.maximum(0,f @ unit(cam[2]+unit(light)))**18
+            rgb[roi][mask] = np.clip(base*np.asarray(value)[...,None]+spec[...,None]*42,0,255)
     return Image.fromarray(rgb),parts,normal
 
 def overlay(ref,parts,normal,lamps_only=False):
@@ -111,45 +127,72 @@ def sheet(images,width,height,columns=2):
     return out
 
 
+def assembly(name):
+    path = work/name
+    data = json.loads((path/(car+'.json')).read_text())
+    normals = np.array(json.loads((path/(car+'-glass-normals.json')).read_text()))
+    assert normals.shape == (len(data['glass']),3,3)
+    return data,normals
+
+
 assert mode in ('game','draft')
 dest = stage if mode=='draft' else root/'checks'
 dest.mkdir(exist_ok=True)
-data = json.loads(((source/'draft.json') if mode=='draft' else work/mode/(car+'.json')).read_text())
+draft = json.loads((source/'draft.json').read_text())
+if not fog and 'fog' in draft:
+    draft['grille'].extend(draft.pop('fog'))
+data,glass = draft,None
+before,old_glass = None,None
 if mode=='game':
-    draft = json.loads((source/'draft.json').read_text())
+    data,glass = assembly('game')
+    colors = work/'game'/(car+'-colors.json')
+    if colors.exists():
+        palette.update(json.loads(colors.read_text()))
+    if (work/'before'/(car+'.json')).exists():
+        before,old_glass = assembly('before')
+    assert {k for k in data if k!='rim' and not k.startswith('wheel')}==set(draft)
     for tag,faces in draft.items():
         np.testing.assert_allclose(data[tag],faces,atol=.001,rtol=0)
-color = 'bd202b'
 calibration = json.loads((source/'views.json').read_text())
 panels = []
+comparisons = []
 lamps = []
+lamp_comparisons = []
 for view,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('top',camera(90,90))]:
     ref = Image.open(root/(view+'.png')).convert('RGB')
     u,v,k = calibration[view]
     # Enlarge the four line drawings uniformly. The overlays use
     # the exported camera scale, not a fit to the model bounding box.
-    factor = 5
+    factor = 1 if late else 7
     ref = ref.resize(tuple(a*factor for a in ref.size),Image.Resampling.LANCZOS)
     u,v,k = u*factor,v*factor,k*factor
-    model,ids,normals = render(data,cam,ref.size,u,v,k/1000,color)
+    model,ids,normals = render(data,cam,ref.size,u,v,k/1000,color,glass_normals=glass)
     img = overlay(ref,ids,normals)
     panels.append(img)
+    if before:
+        _,old_ids,old_normals = render(before,cam,ref.size,u,v,k/1000,color,glass_normals=old_glass)
+        comparisons.extend([overlay(ref,old_ids,old_normals),img])
     if view!='top':
         edges = overlay(ref,ids,normals,True)
+        if before:
+            old_edges = overlay(ref,old_ids,old_normals,True)
         for end in ('front','rear'):
             if view!=end and view!='side':
                 continue
             lo,hi = (420,850) if end=='front' else (610,1010)
             x = (-2220 if end=='front' else 1570) if view=='side' else (300 if end=='front' else -925)
-            lamps.append(edges.crop(tuple(round(n) for n in (
-                u+x*k/1000,v-hi*k/1000,u+(x+690)*k/1000,v-lo*k/1000))))
-    img.save(dest/f'overlay-{mode}-{view}.png')
+            box = tuple(round(n) for n in (
+                u+x*k/1000,v-hi*k/1000,u+(x+690)*k/1000,v-lo*k/1000))
+            lamps.append(edges.crop(box))
+            if before:
+                lamp_comparisons.extend([old_edges.crop(box),lamps[-1]])
+    img.save(dest/f'model-overlay-{view}.png')
     model.save(dest/f'model-{view}.png')
 sheet(panels,800,370).save(dest/'model-overlay.png')
 sheet(lamps,600,340).save(dest/'model-lamps.png')
 views = []
 for a,e in [(38,12),(146,8),(-146,8),(-38,12)]:
-    im = render(data,camera(a,e),(1536,816),768,614,.337,color,(.55 if a>0 else -.55,1,.55 if abs(a)<90 else -.55))[0]
+    im = render(data,camera(a,e),(1536,816),768,614,.337,color,(.55 if a>0 else -.55,1,.55 if abs(a)<90 else -.55),glass_normals=glass)[0]
     views.append(im)
 quarters = sheet(views,810,430)
 quarters.save(stage/'angles.png')
@@ -162,28 +205,63 @@ if mode=='game':
     for azimuth in [38,142]:
         for heading in [30,120,210,300]:
             light = camera(heading,24)[2]
-            angles.append(render(shell,camera(azimuth,16),(970,535),485,383,.214,color,light)[0])
+            angles.append(render(shell,camera(azimuth,16),(970,535),485,383,.214,color,light,glass_normals=glass)[0])
     sheet(angles,640,355,4).save(dest/'model-light.png')
 
     # Compare both brochure photos using separate pinhole cameras.
-    # Approximate fits from the two visible wheels and bumper, in 640x480.
+    # Estimate from the two visible wheels and bumper, using the original image size.
     pairs = []
-    for end,params in [
-        ('front',(50.0745,11.0279,-1.1498,376.7436,202.3588,3.9981,130.8193)),
-        ('rear',(149.0953,3.1237,-1.3193,282.6841,206.5109,6.767,142.6931))
-    ]:
+    lenses = [
+        ('front',(49.69088,10.52505,-1.85165,376.82595,197.02433,3.62087,130.52767)),
+        ('rear',(148.9,3.55,-1.42,280.1,209.8,6.57,141.8))
+    ]
+    if late:
+        lenses = [
+            ('front',(45.33746,2.92844,-1.8103,331.74261,243.70241,14.91392,156.77154)),
+            ('rear',(133.94789,4.57405,-2.76157,271.17663,244.89418,7.92986,152.37912))
+        ]
+    if speed:
+        lenses = [
+            ('front',(-33.39748,-1.38264,-.47478,178.6262,160.27051,6.85107,80.40666)),
+            ('rear',(-150.78429,2.02541,.4117,243.76309,145.05631,4.94985,102.92326))
+        ]
+    for end,params in lenses:
         angle,elev,roll,u,v,d,k = params
         cam = camera(angle,elev,roll)
         centre = np.array([u,v])
 
+        name = end+'-quarter.jpg'
+        if not (root/'photos'/name).exists():
+            name = ('type-rs-' if late else 'type-s-')+name
+        photo = Image.open(root/'photos'/name)
+        principal = np.array(photo.size)/2
         def perspective(world):
             q = (world/1000-[0,.65,0]) @ cam.T
             z = q[...,2:]
-            xy = centre+(d*k*q[...,:2]+z*(centre-[320,240]))/(d-z)
+            xy = centre+(d*k*q[...,:2]+z*(centre-principal))/(d-z)
             return np.concatenate((xy,1.e4/(d-z)),axis=-1)
 
-        photo = Image.open(root/'photos'/(end+'-quarter.jpg'))
-        assert photo.size==(640,480)
-        view = render(data,cam,photo.size,0,0,1,color,(.4,1,.3 if end=='front' else -.3),perspective)[0]
-        pairs.extend(img.crop((0,65,640,402)) for img in (photo,view))
-    sheet(pairs,640,337).save(dest/'model-photo-comparison.png')
+        view = render(data,cam,photo.size,0,0,1,color,(.4,1,.3 if end=='front' else -.3),perspective,glass)[0]
+        crop = (0,36,400,279) if speed else (0,65,640,402)
+        pairs.extend(img.crop(crop) for img in (photo,view))
+    sheet(pairs,640,389 if speed else 337).save(dest/'model-photo-comparison.png')
+
+    if before:
+        # Use the same registered projection for each pair, including wheels.
+        sheet(comparisons,920,410).save(dest/'model-overlay-revision.png')
+        sheet(lamp_comparisons,600,340).save(dest/'model-lamps-revision.png')
+        shots = []
+        for yaw,pitch in [(59,14),(90,2),(143,9)]:
+            light = (.58,.93,.46 if yaw<=90 else -.46)
+            for model,pane in [(before,old_glass),(data,glass)]:
+                view = render(model,camera(yaw,pitch),(1850,886),925,665,.371,color,light,glass_normals=pane)[0]
+                shots.append(view)
+        overview = sheet(shots,900,430)
+        result = Image.new('RGB',(overview.width,overview.height+70),'#192736')
+        result.paste(overview,(0,70))
+        draw = ImageDraw.Draw(result)
+        font = ImageFont.load_default(size=26)
+        for x,label,mesh in [(32,'BEFORE',before),(932,'AFTER',data)]:
+            count = sum(len(t) for k,t in mesh.items() if k!='rim' and not k.startswith('wheel'))
+            draw.text((x,21),f'RX-8   /   SE3P       {label}     {count} triangles',font=font,fill='#f7fafc')
+        result.save(dest/'model-revision.png')

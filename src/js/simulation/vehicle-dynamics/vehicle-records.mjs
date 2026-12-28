@@ -307,6 +307,42 @@ import mazda787b_vehicle from '../../../../reference/blueprints/Mazda-787B/vehic
 import rx8_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P/brakes.json' with {type:'json'};
 import mazda787b_brakes from '../../../../reference/blueprints/Mazda-787B/brakes.json' with {type:'json'};
 import rx8_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P/wheels.json' with {type:'json'};
+import rx8base_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2003-Base/vehicle.json' with {type:'json'};
+import rx8base_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2003-Base/brakes.json' with {type:'json'};
+import rx8base_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2003-Base/wheels.json' with {type:'json'};
+import rx8e_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2003-E/vehicle.json' with {type:'json'};
+import rx8e_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2003-E/brakes.json' with {type:'json'};
+import rx8e_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2003-E/wheels.json' with {type:'json'};
+import rx8ms_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2004-Mazdaspeed-II/vehicle.json' with {type:'json'};
+import rx8ms_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2004-Mazdaspeed-II/brakes.json' with {type:'json'};
+import rx8ms_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2004-Mazdaspeed-II/wheels.json' with {type:'json'};
+import rx8e06_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2006-E/vehicle.json' with {type:'json'};
+import rx8e06_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2006-E/brakes.json' with {type:'json'};
+import rx8e06_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2006-E/wheels.json' with {type:'json'};
+import rx840mt_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2007-40th-MT/vehicle.json' with {type:'json'};
+import rx840mt_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2007-40th-MT/brakes.json' with {type:'json'};
+import rx840mt_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2007-40th-MT/wheels.json' with {type:'json'};
+import rx840at_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2007-40th-AT/vehicle.json' with {type:'json'};
+import rx840at_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2007-40th-AT/brakes.json' with {type:'json'};
+import rx840at_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2007-40th-AT/wheels.json' with {type:'json'};
+import rx8base08_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-Base/vehicle.json' with {type:'json'};
+import rx8base08_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-Base/brakes.json' with {type:'json'};
+import rx8base08_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-Base/wheels.json' with {type:'json'};
+import rx8e08_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-E/vehicle.json' with {type:'json'};
+import rx8e08_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-E/brakes.json' with {type:'json'};
+import rx8e08_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-E/wheels.json' with {type:'json'};
+import rx8s08_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-S/vehicle.json' with {type:'json'};
+import rx8s08_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-S/brakes.json' with {type:'json'};
+import rx8s08_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-S/wheels.json' with {type:'json'};
+import rx8rs_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-RS/vehicle.json' with {type:'json'};
+import rx8rs_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-RS/brakes.json' with {type:'json'};
+import rx8rs_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-RS/wheels.json' with {type:'json'};
+import rx8spirit_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2011-Spirit-R-MT/vehicle.json' with {type:'json'};
+import rx8spirit_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2011-Spirit-R-MT/brakes.json' with {type:'json'};
+import rx8spirit_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2011-Spirit-R-MT/wheels.json' with {type:'json'};
+import rx8spiritat_vehicle from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2011-Spirit-R-AT/vehicle.json' with {type:'json'};
+import rx8spiritat_brakes from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2011-Spirit-R-AT/brakes.json' with {type:'json'};
+import rx8spiritat_wheels from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2011-Spirit-R-AT/wheels.json' with {type:'json'};
 import mazda787b_wheels from '../../../../reference/blueprints/Mazda-787B/wheels.json' with {type:'json'};
 import hybrid12_vehicle from '../../../../reference/blueprints/Toyota-Aqua/vehicle.json' with {type:'json'};
 import hybrid12_brakes from '../../../../reference/blueprints/Toyota-Aqua/brakes.json' with {type:'json'};
@@ -520,7 +556,19 @@ for(const [record,brakes,wheels] of [
   [gr86_vehicle,gr86_brakes,gr86_wheels],
   [cayman98727_vehicle,cayman98727_brakes,cayman98727_wheels],
   [cayman987_vehicle,cayman987_brakes,cayman987_wheels],
+  [rx8base_vehicle,rx8base_brakes,rx8base_wheels],
+  [rx8e_vehicle,rx8e_brakes,rx8e_wheels],
   [rx8_vehicle,rx8_brakes,rx8_wheels],
+  [rx8ms_vehicle,rx8ms_brakes,rx8ms_wheels],
+  [rx8e06_vehicle,rx8e06_brakes,rx8e06_wheels],
+  [rx840mt_vehicle,rx840mt_brakes,rx840mt_wheels],
+  [rx840at_vehicle,rx840at_brakes,rx840at_wheels],
+  [rx8base08_vehicle,rx8base08_brakes,rx8base08_wheels],
+  [rx8e08_vehicle,rx8e08_brakes,rx8e08_wheels],
+  [rx8s08_vehicle,rx8s08_brakes,rx8s08_wheels],
+  [rx8rs_vehicle,rx8rs_brakes,rx8rs_wheels],
+  [rx8spirit_vehicle,rx8spirit_brakes,rx8spirit_wheels],
+  [rx8spiritat_vehicle,rx8spiritat_brakes,rx8spiritat_wheels],
   [mazda787b_vehicle,mazda787b_brakes,mazda787b_wheels],
   [hybrid12_vehicle,hybrid12_brakes,hybrid12_wheels],
   [nhw20_vehicle,nhw20_brakes,nhw20_wheels],

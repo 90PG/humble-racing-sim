@@ -91,7 +91,19 @@ import nd315 from '../../../../reference/blueprints/Mazda-MX-5-ND3-1.5/steering.
 import nd12r from '../../../../reference/blueprints/Mazda-MX-5-ND3-12R/steering.json' with {type:'json'};
 import nd320 from '../../../../reference/blueprints/Mazda-MX-5-ND3-2.0/steering.json' with {type:'json'};
 import nd3rf from '../../../../reference/blueprints/Mazda-MX-5-ND3-RF/steering.json' with {type:'json'};
+import rx8base from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2003-Base/steering.json' with {type:'json'};
+import rx8e from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2003-E/steering.json' with {type:'json'};
 import rx8 from '../../../../reference/blueprints/Mazda-RX-8-SE3P/steering.json' with {type:'json'};
+import rx8ms from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2004-Mazdaspeed-II/steering.json' with {type:'json'};
+import rx8e06 from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2006-E/steering.json' with {type:'json'};
+import rx840mt from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2007-40th-MT/steering.json' with {type:'json'};
+import rx840at from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2007-40th-AT/steering.json' with {type:'json'};
+import rx8base08 from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-Base/steering.json' with {type:'json'};
+import rx8e08 from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-E/steering.json' with {type:'json'};
+import rx8s08 from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-S/steering.json' with {type:'json'};
+import rx8rs from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2008-RS/steering.json' with {type:'json'};
+import rx8spirit from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2011-Spirit-R-MT/steering.json' with {type:'json'};
+import rx8spiritat from '../../../../reference/blueprints/Mazda-RX-8-SE3P-2011-Spirit-R-AT/steering.json' with {type:'json'};
 import mazda787b from '../../../../reference/blueprints/Mazda-787B/steering.json' with {type:'json'};
 import campervan from '../../../../reference/blueprints/Mercedes-Benz-Sprinter-W906/steering.json' with {type:'json'};
 import saloon03 from '../../../../reference/blueprints/Mercedes-Benz-W211-E55-AMG/steering.json' with {type:'json'};
@@ -221,7 +233,19 @@ export const steeringRecords={
   nd12r,
   nd320,
   nd3rf,
+  rx8base,
+  rx8e,
   rx8,
+  rx8ms,
+  rx8e06,
+  rx840mt,
+  rx840at,
+  rx8base08,
+  rx8e08,
+  rx8s08,
+  rx8rs,
+  rx8spirit,
+  rx8spiritat,
   '787b':mazda787b,
   campervan,
   saloon03,
