@@ -432,7 +432,8 @@ class Body:
                 aft = (842 if m else 829,waist+(6 if self.open else 1),aft_z)
             if front and not m:
                 # One plane through the three arch folds and both crease points.
-                forward = (864.327,741,1655)
+                # Intersection of the arch plane and the lamp return.
+                forward = (867.517,741,1605.893) if self.lci else (869.254,734,1578.768)
                 flank = (882.242,waist,z)
             if front:
                 aft = (aft[0]+5,788 if m else 775,aft_z)
@@ -592,8 +593,19 @@ class Body:
                     x,_,z = rows[i][j]
                     rows[i][j] = (x,h+(12 if m else 0),z)
         self.split(self.brow[0],self.brow[1],rows[0][1])
-        for i in range(3):
-            self.strip('paint',rows[i],rows[i+1])
+        if self.two_door and not m:
+            # Continue from the lamp tip without a short diagonal above it.
+            brow,front,axle,screen = rows
+            self.strip('paint',brow[:6],front[:6])
+            self.strip('paint',front[:6],axle[:6])
+            self.face('paint',brow[5],brow[6],brow[7],front[5])
+            self.face('paint',front[5],brow[7],axle[6],axle[5])
+            self.face('paint',brow[7],front[7],axle[6])
+            self.face('paint',front[7],axle[7],axle[6])
+            self.strip('paint',axle,screen)
+        else:
+            for i in range(3):
+                self.strip('paint',rows[i],rows[i+1])
         self.split(self.brow[1],self.brow[3],self.brow[2])
         cowl[:] = rows[-1][:-2]
         if m:

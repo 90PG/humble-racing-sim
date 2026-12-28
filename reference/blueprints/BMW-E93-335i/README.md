@@ -31,7 +31,7 @@
 
 [底图取点](docs/e9x_refs.py) · [车身截面](docs/panels.py) · [Blender 导出](docs/model.py) · [本地场景](docs/e93335i.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/e93335i-mesh.mjs) · [装配核对](docs/checks.py)
 
-通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1336 个三角面**，不含轮组及驾驶员。按四座开篷状态装配，驾驶员独立显示，车高量至前挡上框。开篷时侧窗全部降下，只保留前风挡。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
+通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1324 个三角面**，不含轮组及驾驶员。按四座开篷状态装配，驾驶员独立显示，车高量至前挡上框。开篷时侧窗全部降下，只保留前风挡。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
 
 [四视投影](checks/model-views.png) · [线稿叠图](checks/model-overlay.png) · [灯角放大](checks/model-lamps.png) · [左右前后斜视](checks/model-quarters.png) · [实车机位对照](checks/model-photos.png) · [转光检查](checks/model-light.png) · [后肩修正前后](checks/model-deck-revision.png)
 
@@ -45,6 +45,6 @@
 
 同年款 E92、E93 共用前围和 M Sport 下包围。灯眉向翼子板延伸，尾灯沿厢盖接缝下折后再转入后翼子板。[同代 M Sport 前灯](../BMW-E93-335i/checks/model-msport-front.png) · [后期合篷实车尾部](../BMW-E93-330i/checks/model-msport-rear.png) · [灯罩投影比较](../BMW-E92-335i/checks/model-lamp-trace-cabrio.png) · [照片来源和取点方法](../BMW-E92-335i/docs/E9x.md#灯罩和运动包围)
 
-合篷 1710 面，开合中最多 2260 面，包含连杆、盖板内衬与收纳槽。
+合篷 1698 面，开合中最多 2248 面，包含连杆、盖板内衬与收纳槽。
 
 [车身与车顶对照](../BMW-E92-335i/checks/model-inspect.html) · [实车、图纸与机构说明](../BMW-E92-335i/docs/roofs.md)

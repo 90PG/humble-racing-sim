@@ -87,11 +87,13 @@ def boot(body, bumper, floor, apron):
     shelf = [(u,h,z+run) for (u,_,z),h,run in zip(
         bumper,[640,640,648,660,667,671,666],[6,6,9,16,20,29,39])]
     shelf[-1] = (body.rx+5,666,body.rz+39)
-    if cab and not (m or late):
-        # Tuck the deck inboard so the crease reaches the lens without
-        # widening the lamp across the rear elevation.
-        deck[-1] = (730,943,-1950)
-        shelf[-1] = (790,666,-2046)
+    if cab:
+        # Run the shoulder directly to the moving cover, keeping the
+        # original opening clear for the folded shells and lift cylinders.
+        k = 954.953 if m else 960.606 if late else 957.218
+        deck[4:] = [(650,k,-2140),(702,1016,-1927)]
+        if not (m or late):
+            shelf[-1] = (790,666,-2046)
     if coupe:
         # Run each lens band into the quarter on the same rake. Keep
         # the bumper return parallel to the lower edge of the lens.
@@ -132,6 +134,9 @@ def boot(body, bumper, floor, apron):
         body.face('paint',top[-1],deck[3],deck[4])
     if coupe:
         body.face('paint',*rise[1:],deck[-1],deck[3])
+    elif cab:
+        body.face('paint',*rise[1:],deck[4])
+        body.face('paint',rise[-1],deck[-1],deck[4])
     else:
         body.strip('paint',rise[1:],deck[4:])
     body.lamp_turn = turn
@@ -198,7 +203,7 @@ def deck_skin(body,back):
     # shoulders of the quarters. Keep the front of the E93 cover wide
     # enough to pass the stacked shells.
     edge = body.deck
-    outer = (702,1016,-1927) if body.open else (607,1026,-1900)
+    outer = edge[-1] if body.open else (607,1026,-1900)
     if body.code in ('e92325i','e92335i'):
         outer = (628,1026,-1899.539)
     join = 2 if len(edge)==5 else 3
@@ -209,6 +214,9 @@ def deck_skin(body,back):
     body.face('paint',*edge[1:join+1],outer,back[1])
     body.face('paint',back[1],outer,back[-1])
     body.module.update(range(first,len(body.faces)))
+    if body.open:
+        body.face('paint',*edge[join:])
+        return
     if body.code in ('e92325i','e92335i'):
         body.face('paint',outer,*edge[join:])
         body.face('paint',outer,edge[-1],back[-1])
