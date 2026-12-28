@@ -14344,7 +14344,92 @@ function buildKaroriGarden({root,toWorld,yardSurface,lotBeds}){
   root.add(site);
 }
 
+// Wellington City Council 2024 District Plan, MapServer/32 OBJECTID 1,
+// CPK-WIL-A, projected to Wellington local UTM 60S. Route vertices
+// approximate supports. Dimensions and sag are illustrative.
+function wellingtonGrid({root,toWorld,terrain}){
+  const route=[[-1423.49,-3073.59],[-1406.48,-3053.41],[-1416.7,-3028.52],[-1406.25,-2880.92],[-1420.18,-2690.91],[-1539.54,-2554.79],[-1709.24,-2319.49],[-1808.33,-1929.6],[-1865.58,-1703.49],[-1862.03,-1519.52],[-1940.69,-1142.46],[-1972.07,-992.15],[-1923.12,-812.58],[-1897.41,-350.07],[-1908.18,-66.3],[-1860.57,241.11],[-1817.14,520.46],[-1768.02,592.91],[-1535.87,801.59],[-1337.29,1003.43],[-1198.51,1146.81],[-1086.78,1266.73]];
+  const V=T.Vector3,up=new V(0,1,0),arms=[[18,4.3],[22,5],[26,4]];
+  const geometry=asset('geo:wellington:CPK-WIL-A',()=>{
+    const parts=[],cube=new T.BoxGeometry(),disc=new T.CylinderGeometry(.19,.15,.09,8);
+    function beam(a,b,w=.105,color=0x707c80){
+      const d=b.clone().sub(a),length=d.length();
+      parts.push([cube,color,new T.Matrix4().compose(a.clone().lerp(b,.5),
+        new T.Quaternion().setFromUnitVectors(up,d.normalize()),new V(w,length,w))]);
+    }
+    const rings=[[0,3],[4,2.2],[8,1.65],[12,1.14],[15,.9],[18,.85],[22,.78],[26,.7],[29,.16]]
+      .map(([y,r])=>[new V(-r,y,-r),new V(r,y,-r),new V(r,y,r),new V(-r,y,r)]);
+    rings.forEach((row,i)=>row.forEach((a,j)=>{
+      const k=(j+1)%4,b=row[k],next=rings[i+1];
+      beam(a,b,.13);
+      if(!i)beam(a,new V(a.x,-5,a.z),.56,0x99978e);
+      if(!next)return;
+      beam(a,next[j],.19,0x929c9f);
+      beam(a,next[k]);beam(b,next[j]);
+    }));
+    for(const [h,r] of arms)for(const sign of [-1,1]){
+      const tip=new V(sign*r,h,0);
+      for(const z of [-.72,.72]){
+        const base=new V(sign*.74,h,z),top=new V(base.x,h+1.55,z);
+        beam(base,tip,.15);beam(top,tip,.14);
+        beam(base,top.clone().lerp(tip,.5));beam(top.clone().lerp(tip,.5),base.clone().lerp(tip,.7));
+      }
+      beam(tip,new V(tip.x,h-1.5,0),.095,0x344044);
+      for(let i=1;i<=9;i++)parts.push([disc,0x447674,new T.Matrix4().makeTranslation(tip.x,h-i*.15,0)]);
+    }
+    const merged=mergeGeo(parts);
+    cube.dispose();disc.dispose();
+    return merged;
+  });
+  const steel=asset('mat:wellington:grid',()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.18}));
+  const points=route.map(([u,v])=>{
+    const {x,z}=toWorld(u,v);
+    return new V(x,terrain(x,z),z);
+  });
+  const wires=[];
+  let previous;
+  points.forEach((p,i)=>{
+    const direction=points[Math.min(i+1,points.length-1)].clone().sub(points[Math.max(0,i-1)]);
+    const tower=new T.Mesh(geometry,steel);
+    tower.name='CPK-WIL-A '+(i+1);
+    tower.position.copy(p);
+    tower.rotation.y=Math.atan2(direction.x,direction.z);
+    tower.castShadow=tower.receiveShadow=true;
+    root.add(tower);
+    const ends=arms.flatMap(([h,r])=>[-r,r].map(x=>new V(x,h-1.5,0))).concat(new V(0,29,0));
+    ends.forEach(v=>v.applyQuaternion(tower.quaternion).add(p));
+    if(previous){
+      const a=points[i-1],span=Math.hypot(a.x-p.x,a.z-p.z);
+      const steps=Math.max(4,Math.ceil(span/14));
+      let sag=Math.min(10,span*span/11000);
+      // Lift the shared span over ridges in the active terrain window.
+      for(let j=1;j<steps;j++){
+        const t=j/steps,b=a.clone().lerp(p,t);
+        sag=Math.min(sag,(b.y+16.5-terrain(b.x,b.z)-6)/(4*t*(1-t)));
+      }
+      ends.forEach((end,k)=>{
+        let last=previous[k];
+        for(let j=1;j<=steps;j++){
+          const t=j/steps,b=previous[k].clone().lerp(end,t);
+          b.y-=4*t*(1-t)*Math.max(0,sag);
+          wires.push(last.x,last.y,last.z,b.x,b.y,b.z);
+          last=b;
+        }
+      });
+    }
+    previous=ends;
+  });
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(wires,3));
+  const lines=new T.LineSegments(g,asset('mat:wellington:grid-wire',()=>new T.LineBasicMaterial({
+    color:0x343e43,transparent:true,opacity:.72,depthWrite:false
+  })));
+  lines.name='CPK-WIL-A 110 kV';
+  root.add(lines);
+}
+
 function buildWellingtonLandmarks(options){
+  if(options?.campus&&options.toWorld&&options.terrain)wellingtonGrid(options);
   if(options?.campus&&options.yardSurface&&options.lotBeds)buildKaroriGarden(options);
   if(options?.campus)buildWellingtonCampus(options);
   for(const landmark of WELLINGTON_LANDMARKS.concat(options?.shops||[],options?.campus?WELLINGTON_MARAE.concat(WELLINGTON_KELBURN):[])){
