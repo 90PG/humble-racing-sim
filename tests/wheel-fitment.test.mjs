@@ -215,7 +215,7 @@ test('original B to D selections stay with their own cars across a lesson and sa
   const restored=resolveSettings(JSON.parse(JSON.stringify(saved)),{stageCount:1});
   for(const [i,id] of ids.entries()){
     const key=sim.wheelFace(sim.CAR_SPECS[id],restored.setup[id].rimStyle);
-    assert.equal(key,'oem-'+id+'-'+(id.startsWith('ek9')?'A':'BCD'[i%3]));
+    assert.equal(key,'oem-'+id+'-'+(sim.CAR_SPECS[id].wheels.faces['BCD'[i%3]]?'BCD'[i%3]:'A'));
     assert.equal(restored.carColor[id]?.rim,settings.carColor[id]?.rim);
   }
 });
@@ -343,6 +343,12 @@ test('Swift Sport factory alloys align the five studs with ZC32S centre spokes a
   const {CAR_SPECS,rimDesigns,wheelFace}=new GameContext().simulation;
   for(const id of ['zc32s','zc33s']){
     const spec=CAR_SPECS[id],face=rimDesigns[wheelFace(spec,0)];
+    for(const rimStyle of [25,26,27,7,24]){
+      const saved={setup:{[id]:{rimStyle}}};
+      const restored=resolveSettings(saved,{stageCount:1}).setup[id];
+      assert.equal(restored.rimStyle,rimStyle>=25?0:rimStyle,id);
+      assert.equal(wheelFace(spec,rimStyle),wheelFace(spec,restored.rimStyle));
+    }
     assert.deepEqual([face.count,face.paired,face.lugs,face.pcd,face.emblem],[5,true,5,.1143,'S']);
     assert.equal(face.lugPhase??0,id==='zc32s'?0:.5);
     assert.equal(!!face.machined,id==='zc33s');
