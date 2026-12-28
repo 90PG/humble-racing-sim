@@ -15105,6 +15105,176 @@ function wellingtonGrid({root,toWorld,terrain}){
   root.add(lines);
 }
 
+// Esri World Imagery, 174.7419,-41.3121 .. 174.7463,-41.3102.
+// Metres east/south of OSM 172485632. WellingtonNZ's Brooklyn Wind Turbine
+// accessibility guide identifies the summit kiosk, signs and portable toilets.
+// Small fittings are illustrative. Keep the open ridge free of invented decks.
+function brooklynLookout({root,toWorld,yardSurface,lotBeds,displayModels,park}){
+  const p=toWorld(-2520.72,2773.68),site=new T.Group();
+  site.name='Brooklyn · Hawkins Hill lookout';
+  site.position.set(p.x,yardSurface(p.x,p.z),p.z);
+  site.rotation.y=-.0225; // true north to national AEQD at the summit
+  site.material=asset('mat:brooklyn-site',()=>new T.MeshStandardMaterial({
+    vertexColors:true,roughness:.93,side:T.DoubleSide
+  }));
+  // Eastward cross sections [east, north edge, south edge]. The main parking
+  // apron is on the south side of the road, separate from the hairpin pull-off.
+  const lot=[[-154,15,22],[-153,13,28],[-150,12,36],[-146,13,41],
+    [-142,14,42],[-135,16,41],[-129,18,40],[-128,18.3,35],
+    [-118,22,32],[-112,25,31],[-108,28,31]];
+  const bend=[[-92,36,39],[-84,41,45],[-73,44,53],[-64,45,57],
+    [-60,45,57],[-54,43,54],[-47,40,48],[-40,35,42],[-33,32,35]];
+  const concrete=0xc6bfaa,seal=0x727376;
+  const lawn=[[-47,21,36],[-37,14,34],[-20,2,28],[-4,-4,21],[5,-10,7]];
+  function inside(rows,x,z){
+    for(let i=1;i<rows.length;i++){
+      const [a,b,c]=rows[i-1],[d,e,f]=rows[i];
+      if(x<a||x>d)continue;
+      const t=(x-a)/(d-a);
+      return z>=b+(e-b)*t-1&&z<=c+(f-c)*t+1;
+    }
+    return false;
+  }
+  const clear=(x,z)=>inside(lot,x,z)||inside(bend,x,z)||inside(lawn,x,z)||
+    Math.hypot(x,z)<6||(x>-48&&x<-34&&z>17&&z<42);
+  function paint(strip){
+    function ribbon(rows,color){
+      for(let i=1;i<rows.length;i++){
+        const [a,b,c]=rows[i-1],[d,e,f]=rows[i];
+        strip(-1,1,0,1,color,0,(u,t)=>{
+          const north=b+(e-b)*t,south=c+(f-c)*t;
+          return [a+(d-a)*t,north+(south-north)*(.5-.5*u)];
+        });
+      }
+    }
+    ribbon(lot,seal);ribbon(bend,seal);
+    // The summit walk widens into two round pads. Use a single continuous
+    // outline to keep joints coplanar without overlapping concrete faces.
+    ribbon([[-46,20,22],[-45,18,25],[-42,16.6,26],[-40,16.5,25],
+      [-38,17.3,23.7],[-36.5,17.8,21],[-20,8.5,11.7],
+      [-4,0,3],[-3,-2.5,3.4],[-1,-4.4,4.4],[1,-4.4,4.4],
+      [3,-3.3,3.3],[4.4,-1,1]],concrete);
+    ribbon([[-49,38,42],[-46,34,41],[-44,30,39],[-43,25.67,38],[-42,26,37],
+      [-40,25,32],[-39.5,24.675,28]],concrete);
+    ribbon([[-42,37,39],[-38,29,38],[-36,24,33],[-33,25,26]],0x93918a);
+    ribbon([[-22,-1,1],[-20,2,8.5],[-19,3,7.94],[-17,6,6.8]],concrete);
+    // Pale painted separator at the vehicle entrance.
+    strip(0,1,0,1,0xe7e3cf,.018,(u,v)=>[-132+14*u,19.5+6*u+.22*v]);
+  }
+  // The shared Sanctuary Fenceline trail already owns tyre contact here.
+  // Pin its neighbours to the same profile instead of paving the raw ridge.
+  function sample(x,z,vertex){
+    const h=yardSurface(x,z,vertex);
+    if(!park||vertex.fixed||x<p.x-54||x>p.x-12)return h;
+    let y=park.height(x,z,null,h);
+    if(y==null){
+      // Continue the last riding surface across the verge for one grid cell.
+      // A raw DEM sample here can be well below the trail's vertical skirt.
+      const edge=park.nearest(x,z,4,h,'1217.0');
+      if(!edge)return h;
+      const t=Math.min(1,Math.max(0,(edge.distance-edge.trail.width*.5-.85)/1.45));
+      y=edge.y+(h-edge.y)*t*t*(3-2*t);
+    }
+    if(Math.abs(y-h)>1.25)return h;
+    vertex.fixed=true;
+    return y;
+  }
+  const yard=wellingtonGradedLot(site,sample,{name:'Hawkins Hill · parking and summit walk',paint,clear},lotBeds,true);
+  const bed=lotBeds[lotBeds.length-1];
+  bed.clearLamp=bed.clearTree;
+  // Tint only the overlapping section. Keep the original trail triangles,
+  // including their buried skirts, so crossing a streaming seam stays smooth.
+  bed.finishTrail=(tile)=>{
+    if(tile.x0>p.x||tile.x0+160<p.x-56||tile.z0>p.z+45||tile.z0+160<p.z-6)return;
+    const {pos,color,index,routes}=tile.soil;
+    for(const {id,start,count} of routes){
+      if(id!=='1217.0')continue;
+      for(let i=start;i<start+count;i++){
+        const k=3*index[i],dx=tile.x0+pos[k]-p.x,dz=tile.z0+pos[k+2]-p.z;
+        if(dx< -51||dx> -14||dz< -3||dz>42)continue;
+        color[k]=.62;color[k+1]=.57;color[k+2]=.44;
+      }
+    }
+  };
+  // Fine aggregate breaks up the large unmarked parking surface.
+  if(typeof gravelSurfaceTexture==='function'){
+    const pos=yard.geometry.attributes.position,uv=[];
+    for(let i=0;i<pos.count;i++)uv.push(pos.getX(i)/4,pos.getZ(i)/4);
+    yard.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    yard.material[0]=asset('mat:brooklyn-gravel',()=>{
+      const mat=yard.material[0].clone();
+      mat.map=asset('tex:gravel',gravelSurfaceTexture);
+      mat.color.setScalar(1.15);
+      return mat;
+    });
+  }
+  const grade=site.yardGrade,parts=[],unit=new T.BoxGeometry();
+  const wood=0x87694a,post=0x584b3b,green=0x174c45,cream=0xeee8cf;
+  const box=(x,y,z,w,h,d,color,yaw=0,pitch=0)=>parts.push([unit,color,xform(x,y,z,pitch,yaw,0,w,h,d)]);
+  function label(text,x,y,z,w,h,paint=green,yaw=0){
+    if(typeof document!=='undefined')wellingtonShopSign(site,{text,x,y,z,w,h,paint,yaw,ink:cream});
+  }
+  // Individually sunk posts follow the outside curve. Leave the throat clear.
+  function posts(points,spacing){
+    for(let i=1;i<points.length;i++){
+      const [a,b]=points[i-1],[c,d]=points[i],n=Math.ceil(Math.hypot(c-a,d-b)/spacing);
+      for(let j=0;j<n;j++){
+        const x=a+(c-a)*j/n,z=b+(d-b)*j/n,y=grade(x,z);
+        box(x,y+.25,z,.17,1.03,.17,post);
+        box(x,y+.65,z,.18,.085,.18,cream);
+      }
+    }
+  }
+  posts([[-153,23],[-150,35],[-145,40],[-141,41],[-130,39.5]],2.65);
+  posts([[-73,52],[-64,56],[-60,56],[-53,52]],3);
+  // Low timber seating faces the harbour, leaving the centre of the pad open.
+  function bench(x,z,yaw){
+    const y=grade(x,z),c=Math.cos(yaw),s=Math.sin(yaw);
+    const at=(u,v,h,w,d,t,col)=>box(x+c*u+s*v,y+h,z-s*u+c*v,w,t,d,col,yaw);
+    for(const u of [-.76,.76]){
+      at(u,0,.1,.115,.42,.65,post);
+      at(u,-.22,.56,.105,.09,.7,post);
+    }
+    for(let i=-1;i<=1;i++)at(0,.15*i,.47,2.04,.136,.075,wood);
+    for(const h of [.68,.85])at(0,-.22,h,2.04,.075,.14,wood);
+  }
+  bench(-44,21,1.48);bench(-39,22.5,2.6);
+  // Roofed interpretation panel with a relief map and a separate trail sign.
+  const x=-41.5,z=17.8,y=grade(x,z);
+  for(const u of [-1.26,1.26])box(x+u,y+.94,z,.16,2.65,.18,post);
+  box(x,y+1.31,z,2.56,1.53,.14,wood);
+  box(x,y+1.23,z+.08,2.31,1.05,.04,cream);
+  box(x,y+1.22,z+.109,1.36,.93,.025,0x80a696);
+  for(let i=0;i<6;i++)box(x+.89,y+1.58-.12*i,z+.11,.38,.042,.02,green);
+  for(let i=0;i<9;i++)box(x-.55+i*.13,y+1.2+.23*Math.sin(i*.82),z+.13,.15,.055,.016,cream);
+  box(x,y+2.23,z,3.15,.14,1.23,green,0,-.13);
+  label('BROOKLYN WIND TURBINE',x,y+1.92,z+.09,2.28,.25);
+  for(const [a,b,text,w,angle] of [[-51,43,'Wind turbine  →',1.8,0],[-120,30,'P',.64,Math.PI],[-21,3,'Windmill  →',1.42,0]]){
+    const h=grade(a,b);
+    box(a,h+.75,b,.115,2.26,.115,post);
+    const size=text==='P'?.64:.32;
+    box(a,h+1.62,b,w+.06,size+.06,.13,green);
+    label(text,a,h+1.62,b+.07*Math.cos(angle),w,size,text==='P'?0x225585:green,angle);
+  }
+  for(const a of [-150,-148.55]){
+    const b=18,h=grade(a,b);
+    box(a,h+.02,b,1.35,.38,1.39,post);
+    box(a,h+1.18,b,1.22,2.14,1.28,0x286761);
+    box(a,h+1.14,b+.65,.99,1.9,.055,0x40877f);
+    box(a,h+2.3,b,1.33,.16,1.38,cream);
+    box(a+.35,h+1.1,b+.71,.09,.25,.07,post);
+    label('WC',a,h+1.75,b+.69,.4,.21);
+  }
+  const fittings=new T.Mesh(mergeGeo(parts),site.material);
+  unit.dispose();
+  fittings.name='Brooklyn · visitor facilities';
+  fittings.castShadow=fittings.receiveShadow=true;
+  site.add(fittings);
+  if(displayModels)wellingtonDisplayCars(site,displayModels,RallyRuntime.bakeTrafficModel,
+    [['fit14',.2,-149,27,88],['crv',.71,-133,37,-8],['gti7',.39,-60,53,64]],[-119,31]);
+  root.add(site);
+}
+
 // Brooklyn Wind Turbine, OSM node 172485632 in Wellington local UTM.
 // Meridian Energy: 44 m hub, 20.8 m blades. Local +Z faces the prevailing NW wind.
 function brooklynWindTurbine({root,toWorld,terrain}){
@@ -15195,6 +15365,7 @@ function buildWellingtonLandmarks(options){
   if(options?.campus&&options.toWorld&&options.terrain){
     wellingtonGrid(options);
     brooklynWindTurbine(options);
+    if(options.yardSurface&&options.lotBeds)brooklynLookout({...options,park:game.track.park});
   }
   if(options?.campus&&options.yardSurface&&options.lotBeds)buildKaroriGarden(options);
   if(options?.campus){

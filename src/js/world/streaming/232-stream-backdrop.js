@@ -339,10 +339,11 @@ function buildNzSummitTower(S){
 }
 
 // © OpenStreetMap contributors (ODbL), generator:source=wind, Wellington.
-// Projected east, south, hub height (West Wind 68, Mill Creek 80, Brooklyn 44).
+// Projected east, south, hub height (West Wind 68, Mill Creek 80).
+// Brooklyn is built separately by brooklynWindTurbine in the city overlay.
 const wellingtonWindSites=[
   [156085,-17218,68],[155751,-17331,68],[155918,-17505,68],[155967,-17829,68],[156424,-17875,68],
-  [156128,-18017,68],[156229,-18449,68],[156391,-18738,68],[156511,-19078,68],[162642,-19226,44],
+  [156128,-18017,68],[156229,-18449,68],[156391,-18738,68],[156511,-19078,68],
   [156455,-19488,68],[156446,-19818,68],[156603,-20174,68],[156781,-20418,68],[156762,-20761,68],
   [156392,-21369,68],[155923,-21582,68],[156142,-21794,68],[156199,-22142,68],[156481,-22680,68],
   [156683,-22912,68],[156925,-22968,68],[157090,-23310,68],[157249,-23641,68],[157180,-24066,68],
@@ -411,12 +412,12 @@ function makeWellingtonWind(S){
   const towers=batch('wind:towers',windTowerGeometry),rotors=batch('wind:rotors',windRotorGeometry);
   rotors.instanceMatrix.setUsage(T.DynamicDrawUsage);
   const hubs=wellingtonWindSites.map(([x,z,h],i)=>{
-    const scale=h===44?22/41.2:1,yaw=-2.46+.09*Math.sin(i*13);
+    const yaw=-2.46+.09*Math.sin(i*13);
     const y=cityApi.terrain(x,z)+h;
-    towers.setMatrixAt(i,xform(x,y,z,0,yaw,0,scale,h/68,scale));
-    const mount=xform(x,y,z,0,yaw,0,scale,scale,scale);
+    towers.setMatrixAt(i,xform(x,y,z,0,yaw,0,1,h/68,1));
+    const mount=xform(x,y,z,0,yaw);
     mount.multiply(new T.Matrix4().makeTranslation(0,0,4.65));
-    return {mount,phase:i*2.39996,speed:(1.12+.14*Math.sin(i*7.3))*(h===44?1.48:1)};
+    return {mount,phase:i*2.39996,speed:1.12+.14*Math.sin(i*7.3)};
   });
   return {towers,rotors,hubs,spin:new T.Matrix4()};
 }

@@ -1,5 +1,5 @@
-// A single shared gravel texture and a sign atlas for the whole park.
-function makaraDirtMaterial(){
+// The trail network and Capital BMX share one repeating gravel texture.
+function gravelSurfaceTexture(){
   const n=256,rgba=new Uint8Array(n*n*4);
   for(let i=0;i<n*n;i++){
     const x=i%n,y=Math.floor(i/n),grain=vhash(x,y,531),pebble=vhash(x>>1,y>>1,453);
@@ -10,6 +10,10 @@ function makaraDirtMaterial(){
   map.wrapS=map.wrapT=T.RepeatWrapping;
   map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
   map.anisotropy=4;map.generateMipmaps=true;map.needsUpdate=true;
+  return map;
+}
+function makaraDirtMaterial(){
+  const map=asset('tex:gravel',gravelSurfaceTexture);
   return new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 }
@@ -56,6 +60,7 @@ function* buildMakaraTile(t){
     mesh.userData.roadDeck=1;mesh.visible=!roadsHidden;
     t.geos.push(geo);t.meshes.push(mesh);stream.tileRoot.add(mesh);
   };
+  for(const bed of game.track.lotBeds||[])bed.finishTrail?.(tile);
   append(tile.soil,'trails',makaraDirtMaterial);
   if(performance.now()>stream.deadline)yield;
   append(tile.structures,'bridges',()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
