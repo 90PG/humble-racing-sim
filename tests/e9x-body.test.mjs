@@ -25,12 +25,11 @@ test('pre-LCI E91 retains the E90 Sport bonnet, bumper, lamps and openings',()=>
       for(const face of donor)assert.ok(touring.has(face),id+' '+group+' '+face);
     }
   }
-  // The LCI keeps the lower apron but has its own brow and kidneys.
-  for(const group of ['paint','grille','metal']){
-    const apron=frontFaces('e90',group,0,500);
-    assert.ok(apron.length>0);
-    assert.deepEqual(frontFaces('e91330i',group,0,500),apron);
-  }
+});
+
+test('facelift E91 has its own M Sport apron below the lamps',()=>{
+  for(const group of ['paint','grille','metal'])
+    assert.notDeepEqual(frontFaces('e91330i',group,0,500),frontFaces('e90',group,0,500),group);
   assert.notDeepEqual(frontFaces('e91330i','head',0),frontFaces('e90','head',0));
 });
 
@@ -49,13 +48,13 @@ test('matched E92 and E93 trims share the complete nose up to the cowl',()=>{
   assert.notDeepEqual(frontFaces('e91335i','head',0),frontFaces('e92335i','head',0));
 });
 
-test('E92 and E93 M3 use the E90 M3 headlamp carriers on both wings',()=>{
-  const donor=frontFaces('e90m3','head',0);
+test('E9x M3s use pre-LCI E92 headlamp carriers on both wings',()=>{
+  const donor=frontFaces('e92335i','head',0);
   assert.ok(donor.length>0);
-  for(const id of ['e92m3','e93m3']){
+  for(const id of ['e90m3','e92m3','e93m3']){
     assert.deepEqual(frontFaces(id,'head',0),donor);
-    assert.deepEqual(CAR_SHAPES[id].headCenter,CAR_SHAPES.e90m3.headCenter);
-    assert.deepEqual(CAR_SHAPES[id].frontIndicator,CAR_SHAPES.e90m3.frontIndicator);
+    assert.deepEqual(CAR_SHAPES[id].headCenter,CAR_SHAPES.e92335i.headCenter);
+    assert.deepEqual(CAR_SHAPES[id].frontIndicator,CAR_SHAPES.e92335i.frontIndicator);
   }
 });
 
@@ -64,6 +63,73 @@ function lens(id,group,side){
   return [...new Set(mesh[group])].map(i=>mesh.xyz.slice(3*i,3*i+3))
     .map(([x,y,z])=>[side*x,y,z]).filter(([x])=>x>0);
 }
+
+test('M Sport ducts have painted returns and inset fog lamps at the correct height',()=>{
+  // Half widths of the centre grilles, inboard corners of the side vents,
+  // and fog lamp centres in mm. The Touring uses the 2009 NL M Sport plate.
+  for(const [id,width,corner,cx,cy] of [
+    ['e91330i',326,397,695,314],
+    ['e92335i',382,473,696,311],['e92330i',397,509,711,337],
+    ['e93335i',382,473,696,311],['e93330i',397,509,711,337],
+  ]){
+    const {mesh}=CAR_SHAPES[id],paint=new Set(mesh.paint),grille=new Set(mesh.grille);
+    for(const side of [-1,1]){
+      const fog=lens(id,'fog',side);
+      assert.equal(fog.length,8,id);
+      for(const [axis,target] of [[0,cx],[1,cy]]){
+        const centre=fog.reduce((sum,p)=>sum+p[axis],0)/fog.length;
+        assert.ok(Math.abs(centre-target)<2,id+' fog centre');
+      }
+      const rim=[...grille].filter(i=>paint.has(i)).map(i=>mesh.xyz.slice(3*i,3*i+3))
+        .filter(([x,y,z])=>side*x>0&&y<400&&z>1750).map(([x])=>side*x);
+      const gap=(width+corner)/2;
+      assert.ok(Math.abs(Math.max(...rim.filter(x=>x<gap))-width)<3,id+' centre grille');
+      assert.ok(Math.abs(Math.min(...rim.filter(x=>x>gap))-corner)<3,id+' outer vent');
+    }
+    assert.ok(mesh.fog.every(i=>grille.has(i)),id+' fog lenses share edges with the ducts');
+  }
+});
+
+test('LCI coupe and cabrio have a raised lamp brow that returns to the wing',()=>{
+  for(const id of ['e92330i','e93330i'])for(const side of [-1,1]){
+    const head=lens(id,'head',side);
+    const crest=head.reduce((a,b)=>a[1]>b[1]?a:b);
+    const tip=head.reduce((a,b)=>a[0]>b[0]?a:b);
+    assert.ok(crest[0]>675&&crest[0]<735&&crest[1]>720,id+' brow');
+    assert.ok(tip[0]>815&&tip[1]<crest[1]-12&&tip[2]<1705,id+' wing return');
+  }
+});
+
+test('M Sport rear insert has a recessed centre above the stock exhausts',()=>{
+  for(const id of ['e90','e90323','e91325i','e91335i','e91330i','e92325i','e92335i',
+                   'e92335d','e92330i','e93325i','e93335i','e93330i']){
+    const {mesh}=CAR_SHAPES[id];
+    const strip=[...new Set(mesh.grille)].filter(k=>{
+      const [x,y,z]=mesh.xyz.slice(k*3,k*3+3);
+      return z<-2100&&Math.abs(x)<430&&y>360&&y<435;
+    });
+    const points=strip.map(k=>mesh.xyz.slice(k*3,k*3+3));
+    for(const side of [-1,1]){
+      const edge=points.filter(([x])=>side*x>300).sort((a,b)=>a[1]-b[1]);
+      assert.ok(edge.length>=2&&side*(edge.at(-1)[0]-edge[0][0])>=20,id+' tapered slot');
+    }
+    if(id.startsWith('e90'))continue; // The saloon uses an applied trim face.
+    const middle=points.filter(([x])=>x===0).sort((a,b)=>a[1]-b[1]);
+    assert.equal(middle.length,2,id);
+    assert.ok(middle[0][2]-middle[1][2]>25,id+' return depth');
+    assert.ok(strip.every(i=>mesh.trim.includes(i)||mesh.paint.includes(i)),id+' shared rim');
+    const lower=lens(id,'trim',1).filter(([x,,z])=>x>=400&&x<=620&&z<-2200);
+    const min=Math.min(...lower.map(([,y])=>y));
+    assert.ok(min>=230&&min<250,id+' bottom of diffuser');
+  }
+});
+
+test('E90 M3 keeps the installed E90 sedan tail lamp outline on both sides',()=>{
+  for(const side of [-1,1]){
+    const outline=(id,lift)=>lens(id,'tail',side).map(([x,y])=>[x,y+lift]).sort((a,b)=>a[0]-b[0]);
+    assert.deepEqual(outline('e90m3',0),outline('e90',15));
+  }
+});
 
 test('E91 hatch lenses end at the shoulder and E92/E93 keep the step under the boot lid',()=>{
   // BMW wagon, coupe and convertible elevations. All stations in mm.
@@ -190,7 +256,8 @@ test('E92 and E93 have the uninterrupted kidney openings and an upward headlamp 
       assert.equal(frontFaces(id,'surround',1900).length,0,id+' plain grille');
       for(const group of ['grille','metal']){
         const rim=lens(id,group,side).filter(([x,y,z])=>x<365&&y>525&&z>1900);
-        assert.equal(rim.length,late?17:16,id+' kidney '+group);
+        assert.equal(rim.length,10,id+' kidney '+group);
+        assert.ok(Math.max(...rim.map(p=>p[0]))===(group==='metal'?(late?359:348):(late?345:326)),id+' kidney width');
       }
       if(trim==='m3')continue;
       const head=lens(id,'head',side);
@@ -198,5 +265,17 @@ test('E92 and E93 have the uninterrupted kidney openings and an upward headlamp 
       assert.ok(Math.abs(x-(late?435:422))<6&&y>605&&y<626,id+' inside headlight corner');
       assert.ok(y-Math.min(...head.map(p=>p[1]))>25,id+' return above the washer');
     }
+  }
+});
+
+test('pre-LCI E90 lid rises at the lamp and sits behind the bumper shelf',()=>{
+  for(const id of ['e90','e90323'])for(const side of [-1,1]){
+    const points=lens(id,'paint',side);
+    const station=(x,y)=>points.find(([u,v,z])=>u===x&&v===y-15&&z<-2200);
+    const bumper=station(369,575),lip=station(342,652),seat=station(342,642);
+    assert.ok(bumper&&lip&&seat,id+' loading edge');
+    assert.ok(bumper[2]+40<lip[2]&&lip[2]<seat[2],id+' recessed shut line');
+    assert.ok(points.some(([x,y,z])=>x>390&&x<420&&y===665&&z<-2250),id+' lid corner');
+    assert.ok(station(284,696)[2]>lip[2]+25,id+' plate recess');
   }
 });

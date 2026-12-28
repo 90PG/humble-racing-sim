@@ -167,10 +167,10 @@
   "exhaust": {
     "native": true,
     "tips": [
-      {"x": 237, "y": 297, "depth": 2390.5, "rx": 40, "ry": 40, "style": "round"},
-      {"x": 335, "y": 297, "depth": 2390.5, "rx": 40, "ry": 40, "style": "round"},
-      {"x": -237, "y": 297, "depth": 2390.5, "rx": 40, "ry": 40, "style": "round"},
-      {"x": -335, "y": 297, "depth": 2390.5, "rx": 40, "ry": 40, "style": "round"}
+      {"x": 237, "y": 297, "depth": 2365.18, "rx": 40, "ry": 40, "style": "round"},
+      {"x": 335, "y": 297, "depth": 2365.18, "rx": 40, "ry": 40, "style": "round"},
+      {"x": -237, "y": 297, "depth": 2365.18, "rx": 40, "ry": 40, "style": "round"},
+      {"x": -335, "y": 297, "depth": 2365.18, "rx": 40, "ry": 40, "style": "round"}
     ]
   },
   "traffic": {"value": 61},

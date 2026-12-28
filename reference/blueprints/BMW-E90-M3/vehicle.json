@@ -167,14 +167,14 @@
     }
   },
   "engineLab": {"litres": 3.999, "dimensions": [92, 75.2, 12, 0.31]},
-  "wing": {"seat": 0.99, "span": 0.775, "styles": ["factory", "none", "street", "gt"], "universal": true},
+  "wing": {"seat": 1.025, "span": 0.775, "styles": ["factory", "none", "street", "gt"], "universal": true},
   "exhaust": {
     "native": true,
     "tips": [
-      {"x": 237, "y": 297, "depth": 2355.5, "rx": 40, "ry": 40, "style": "round"},
-      {"x": 335, "y": 297, "depth": 2355.5, "rx": 40, "ry": 40, "style": "round"},
-      {"x": -237, "y": 297, "depth": 2355.5, "rx": 40, "ry": 40, "style": "round"},
-      {"x": -335, "y": 297, "depth": 2355.5, "rx": 40, "ry": 40, "style": "round"}
+      {"x": 237, "y": 297, "depth": 2330.18, "rx": 40, "ry": 40, "style": "round"},
+      {"x": 335, "y": 297, "depth": 2330.18, "rx": 40, "ry": 40, "style": "round"},
+      {"x": -237, "y": 297, "depth": 2330.18, "rx": 40, "ry": 40, "style": "round"},
+      {"x": -335, "y": 297, "depth": 2330.18, "rx": 40, "ry": 40, "style": "round"}
     ]
   },
   "traffic": {"value": 84},

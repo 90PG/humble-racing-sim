@@ -282,8 +282,29 @@ tail_low = transition(tail,bumper,621)
 # Trace the two lights as cutouts on the flat lamp carriers. A colour
 # change is the only edge along a lens outline, even at grazing angles.
 def carrier(label,low,high,brow,bottom,top,side_cut=()):
-    paint(low[0],low[1],high[1],high[0])
-    paint(low[1],high[1],top[0][0],bottom[0][0])
+    if label=='tail':
+        # The bumper shelf continues under the lamps. The lid turns up
+        # inboard of each lens, with a recessed number-plate pressing.
+        sill = [tail.point(0,0,652),tail.point(0,342,652),tail.joint(1,680)]
+        seat = [(x,y-10,z+13) for x,y,z in sill]
+        fan('paint',seat[1],seat[0],low[0],low[1],seat[2])
+        band('paint',seat,sill)
+        lamp = bottom[0][0]
+        paint(low[1],seat[2],lamp)
+        paint(seat[2],sill[2],lamp)
+        base = [(0,696,-2267),(284,696,-2267)]
+        head = [(0,890,-2250),(310,890,-2250)]
+        lip = [tail.point(0,0,909),tail.point(0,328,909)]
+        band('paint',sill[:2],base)
+        band('paint',base,head)
+        band('paint',head,lip)
+        band('paint',lip,high[:2])
+        fan('paint',sill[1],base[1],head[1],lip[1])
+        fan('paint',sill[2],lamp,top[0][0],lip[1],sill[1])
+        paint(lip[1],top[0][0],high[1])
+    else:
+        paint(low[0],low[1],high[1],high[0])
+        paint(low[1],high[1],top[0][0],bottom[0][0])
     for i,(lo,hi) in enumerate(zip(bottom,top),1):
         face(label,*lo,*hi[::-1])
         paint(low[i],*lo,low[i+1])
@@ -487,11 +508,14 @@ inset('metal',air,[(q.x,q.y) for q in rim],7)
 
 # Plain rear plate. The Japanese car has the narrower mount.
 plate = 172 if jp else 256
-inset('accent',lambda x,h: tail.point(0,x,h)[2],
+inset('accent',lambda x,h: -2267+17*(h-696)/194,
       [(0,733),(plate,733),(plate,864),(0,864)],-4)
 inset('accent',diffuser,[(0,256),(369,256),(369,425),(0,425)],-4)
 inset('accent',diffuser,[(369,256),(634,256),(634,406),(585,425),(369,425)],-4)
 inset('accent',diffuser,[(634,256),(710,256),(677,373),(634,406)],-4)
+# Shallow horizontal recess above the outlets, inside the middle facet.
+# The Japanese 335i detail photo shows both ends taper into the surround.
+inset('grille',diffuser,[(0,389),(320,389),(345,398),(368,425),(0,425)],-7)
 # In the game +X is the car's left. The N52 has two adjacent outlets
 # there. The N54 has a larger tip on either side of the diffuser.
 if jp:

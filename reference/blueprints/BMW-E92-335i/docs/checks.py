@@ -41,7 +41,7 @@ POSES = {
 # Independent photographs for the facelift wagon, closed coupe and open cabin.
 # Same pinhole convention as POSES. Keep these optional for local-only PDFs.
 EXTRA = {
-    'e91330i': ('front-LCI-2009-NL.jpg',480,(-1,1,-2,108,183,133,12)),
+    'e91330i': ('front-M-Sport-2009-NL.png',660,(28.75,2.155,-.862,167.15,380.84,180.72,11.18)),
     'e92335i': ('side-E92-2010-USA.jpg',565,(-89,2,-.3,71,354,206,14)),
     'e93335i': ('open-overhead-Cabrio-2007-USA.jpg',480,(-102,43,-2,83,257,119,8)),
 }

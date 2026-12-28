@@ -28,32 +28,49 @@
 
 ## 灯罩和运动包围
 
-[M Sport 实车、修前、修后](../checks/model-msport.png) · [灯罩投影摘要](../checks/model-lamp-trace.png) · [三款 M3 同角度](../checks/model-m3.png) · [游戏车库截图](../checks/model-garage.png)
+[前期与 LCI 的 M Sport 前杠](../checks/model-msport-generations.png) · [离线三维对照](../checks/model-inspect.html) · [M Sport 实车、修前、修后](../checks/model-msport.png) · [灯罩投影摘要](../checks/model-lamp-trace.png) · [三款 M3 同角度](../checks/model-m3.png) · [游戏车库截图](../checks/model-garage.png)
 
-E90 保留原车。三款 E91 只修后部，修前和修后各有 273 个完全在前半部的车身三角面，材质和坐标逐一相同。旅行版尾灯顶端沿尾门接缝起折，下沿接入装载台阶，后杠的深色下饰板绕过排气口。后期 330i 的灯罩在接缝上方多一道折角。
+前期 E90 和 E91 保留同一套 M Sport 车头。[前杠 51118041132 的适用车型](https://www.realoem.com/bmw/enUS/partxref?q=51118041132)包括这两款。前期旅行版用 E90 335i M Sport 的正面照片核对共用部件，后部用旅行版实车。后期 E91 按[改款后的 M 保险杠零件图](https://www.realoem.com/bmw/enUS/showparts?diagId=51_7022&id=UT91-EUR---E91N-BMW-325i)和荷兰手册第 18 页重建前杠。中央进气口下沉，两侧风道向下展开，沿灯下折线和底板接回车身。
 
-E92 和 E93 按相同年款配对。前灯下沿避开清洗喷嘴盖，外角向前轮拱延伸。M Sport 下包围保留中央进气口和两侧独立雾灯口。尾灯的短内段位于厢盖上，外段下移约 40 mm 后绕到后翼子板。牌照位向内压入钣金。前灯白、尾灯红，沿用[游戏的单色灯罩规范](../../../车辆设计规范.md#普通乘用车的细节粒度)，省略灯芯、倒车灯分色和描边。照片只用于核对外形，游戏版本的轮组、动力和排气按各自资料设置。
+E92 与 E93 同年款共用前围。对照 [E92 前期 M 前杠](https://www.realoem.com/bmw/enUS/showparts?diagId=51_6244&id=WB72-EUR---E92-BMW-335i)和[后期 M 前杠](https://www.realoem.com/bmw/enUS/showparts?diagId=51_7716&id=KG72-EUR---E92N-BMW-335i)，分别按实车照片估算开口。后期中央格栅加宽，雾灯中心在模型中向外移 15 mm、抬高 26 mm。前灯下沿避开清洗喷嘴盖，后期灯眉的最高点落在外侧灯芯上方，末端向翼子板回落。
 
-[E92 前期尾灯实车对照](../checks/model-tail-corner.png)按同机位照片调整后翼子板、外灯和厢盖接缝。保留加宽的外灯，厢盖缝止于尾灯上沿。内灯、厢盖和后翼子板按各自的平面重新布点，每车减少 12 个三角面。简化前后正后方灯罩和线稿的交并比从 86.6% 升至 86.7%，侧面从 91.8% 降至 90.2%。
+### M Sport 后杠
 
-三款 M3 的两侧头灯共 22 个三角面，顶点、光束中心和前转向灯坐标与现有 E90 M3 完全相同。M3 的包围和四出尾管独立于 M Sport。按 [BMW M3 手册第 31 页](../../BMW-E92-M3/source-M3_2009.pdf#page=31)校准，Z = 2160 mm 处 E92 和 E93 M3 的半宽约 321 和 325 mm，模型均为 319 mm。Z = 2110 mm 处线稿约 444 和 456 mm，模型均为 539 mm。这里受现有 E90 M3 灯座宽度限制，保留共用灯罩。[E92 M3 叠图](../../BMW-E92-M3/checks/model-overlay.png) · [E93 M3 叠图](../../BMW-E93-M3/checks/model-overlay.png)
+[前期和后期 335i 实车](../checks/model-msport-rear-generations.png) · [同机位实车、修改前与本版](../checks/model-msport-rear-fit.png) · [三维后视](../checks/model-inspect.html#e92335i/rear)
+
+实车图按车身配对，两列都选 335i M Sport，便于比较双边单出的下饰板。各车的尾嘴、轮圈和附加件可能不同。只核对原厂式深色下饰板的轮廓、横槽、两端收口和开孔布局。照片透视经估算，不用于测量零件尺寸。
+
+| 车身 | 前期 335i M Sport | 后期 335i M Sport | 游戏装车对照 |
+|---|---|---|---|
+| E90 三厢 | [2008 年日规 335i](../../BMW-E90-335i/README.md) · [低机位](../../BMW-E90-335i/photos/rear-low-2008-jp.jpg) | [2011 年 335i](https://carsandbids.com/auctions/3zlZzMaj/2011-bmw-335i-sedan) · [正后方](../../BMW-E90-335i/photos/rear-M-Sport-LCI-2011-CarsBids-direct.jpg) | 只有前期 323i 和 335i。两车在原有饰板中间加上收窄的深色槽面，共六个三角面。 |
+| E91 Touring | [nakhon100 的 335i Touring](https://commons.wikimedia.org/wiki/File:BMW_335i_Touring_M_Sport_E91_%286158586940%29.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [2010 年 335i](https://www.seymourpope.com/vehicle-details/used-bmw-3-series-e91-335i-m-sport-n55-touring-automatic-for-sale-in-hertfordshire-u757/) | 后期游戏车为 330i，另按同为左侧双出的 [330d](https://www.zedlinecarsltd.co.uk/used-cars/bmw-3-series-3-0-330d-m-sport-touring-steptronic-euro-5-5dr-202601229339624) 比较开口。[335d 正后方实拍](../../BMW-E91-330i/photos/rear-M-Sport-335d-Webbs.jpg)来自 [Webb’s](https://auctions.webbs.co.nz/lot-details/index/catalog/502/lot/122741/2011-BMW-E91-335d-Touring-M-Sport)。 |
+| E92 Coupé | [335i M Pack](https://www.olx.ro/d/oferta/dezmembrez-bmw-335i-e92-m-pack-recaro-piele-incalzit-volan-m-padele-IDi8dGv.html) · [实车](../photos/E92-335i-M-Pack-deck-return.jpg) | [2012 年 335i](https://carsandbids.com/auctions/3yAz7AeR/2012-bmw-335i-coupe) | 后期模型保留 330i 的左侧双出，另按下方 2011 年 BMW 手册核对饰板。 |
+| E93 Cabrio | [2009 年 335i](https://www.grays.com/lot/0001-21008504/motor-vehiclesmotor-cycles/2009-bmw-335i-e93-m-sport-dct-convertible) · [2007 年局部特写](../../BMW-E93-335i/photos/rear-M-Sport-2007-CollectingCars.jpg)来自 [Collecting Cars](https://collectingcars.com/for-sale/2007-bmw-e93-335i-m-sport-convertible) | [2012 年 335i](https://carsandbids.com/auctions/3gA4kdv8/2012-bmw-335i-convertible) | 游戏以开篷状态装配，后期 330i 保留左侧双出。 |
+
+E91、E92、E93 的下饰板在排气口之间向内折出横槽，槽底与侧壁共边。下沿在中央向上收，两侧折入后杠。前后期采用同一套槽面构造，开口跟随车型排气布局。M3 的专用后杠和四出尾管单独保留。
+
+后杠按车身和排气布局核对。[E91 前期](https://www.realoem.com/bmw/enUS/showparts?diagId=51_5976&id=VS31-EUR---E91-BMW-330i)与[后期](https://www.realoem.com/bmw/enUS/showparts?diagId=51_5976&id=UX11-EUR-02_2008_E91N_BMW_318d)的 M 后杠目录均列有 51128041140。[双门 M 后杠 51128044934](https://www.realoem.com/bmw/enUS/partxref?q=51128044934)也覆盖 E92 和 E93 前后期。保留共用外壳的基本轮廓，车长、尾门和排气口按车型处理。旅行版尾灯沿尾门接缝起折，下沿接入装载台阶。双门车的短内灯位于厢盖上，外段下移约 40 mm 后绕到后翼子板。[前期 E92 尾灯与厢盖](../checks/model-boot-photo.png)沿肩线重排接缝，灯角上方的外侧钣金延伸至 C 柱。
+
+前灯白、尾灯红，沿用[游戏的单色灯罩规范](../../../车辆设计规范.md#普通乘用车的细节粒度)，省略灯芯、倒车灯分色和描边。轮组、动力和排气按各自资料设置。侧玻璃保持连续，未增加 B 柱、贴片或分隔线。
+
+三款 M3 的两侧头灯共 22 个三角面，顶点、光束中心和前转向灯坐标与改款前 E92 335i Coupé 完全相同。M3 的包围和四出尾管独立于 M Sport。按 [BMW M3 手册第 31 页](../../BMW-E92-M3/source-M3_2009.pdf#page=31)校准，Z = 2160 mm 处 E92 和 E93 M3 的半宽约 321 和 325 mm，模型均为 319 mm。Z = 2110 mm 处线稿约 444 和 456 mm，模型均为 539 mm。此处保留与前期 E92 共用的前灯轮廓。[E92 M3 叠图](../../BMW-E92-M3/checks/model-overlay.png) · [E93 M3 叠图](../../BMW-E93-M3/checks/model-overlay.png)
 
 ### 取点与误差
 
-[灯罩核对脚本](lamp_checks.py)按下表所用版本的原厂尺寸图读取 PDF 线段与三次贝塞尔曲线。先选取灯罩与车漆的边界，在厢盖分缝等缺口处用短直线闭合。按正后方车宽、侧方轴距分别定标，模型使用游戏实际装配并计算遮挡。按 1 mm/像素栅格化，再用重合面积除以两者的并集面积。表内数字只对应所选视角的一侧灯罩。照片机位由轮心、灯角、牌照和风挡等位置估算，不参与计算。前灯正面另见各车的灯角放大图。
+[灯罩核对脚本](lamp_checks.py)按下表所用版本的原厂尺寸图读取 PDF 线段与三次贝塞尔曲线。先选取灯罩与车漆的边界，在厢盖分缝等缺口处用短直线闭合。按正前方和正后方车宽、侧方轴距分别定标，模型使用游戏实际装配并计算遮挡。按 1 mm/像素栅格化，再用重合面积除以两者的并集面积。表内数字只对应所选视角的一侧灯罩。照片机位由轮心、灯角、牌照和风挡等位置估算，不参与计算。数字列出本次 M Sport 修订前后的值，单个数字表示未变。横线表示此处没有单列该投影。
 
-| 游戏版本 | 头灯侧面 | 尾灯正后方 | 尾灯侧面 |
-|---|---:|---:|---:|
-| E91 335i | 保留 | 95.2% → 95.7% | 87.0% → 93.0% |
-| E91 330i 后期 | 保留 | 95.4% → 96.2% | 87.8% → 90.4% |
-| E92 335i | 87.9% → 91.1% | 92.0% → 86.7% | 90.2% → 90.2% |
-| E92 330i 后期 | 84.9% → 86.5% | 89.3% → 91.0% | 87.1% → 88.4% |
-| E93 335i | 86.7% → 91.5% | 90.2% → 94.3% | 84.8% → 89.8% |
-| E93 330i 后期 | 83.3% → 84.0% | 89.5% → 91.8% | 86.9% → 87.3% |
-| E92 M3 | 共用 E90 M3 | 93.4% → 96.4% | 91.7% → 93.1% |
-| E93 M3 | 共用 E90 M3 | 91.4% → 95.6% | 87.8% → 95.2% |
+| 游戏版本 | 头灯正前方 | 头灯侧面 | 尾灯正后方 | 尾灯侧面 |
+|---|---:|---:|---:|---:|
+| E91 335i | — | — | 95.7% | 93.0% |
+| E91 330i 后期 | — | — | 96.2% | 90.4% |
+| E92 335i | 93.9% | 91.1% | 87.1% → 94.2% | 90.5% → 91.2% |
+| E92 330i 后期 | 83.4% → 90.2% | 86.5% → 87.2% | 90.6% → 91.9% | 88.6% → 88.8% |
+| E93 335i | 88.8% | 91.5% | 93.2% → 93.8% | 89.4% → 89.5% |
+| E93 330i 后期 | 85.2% → 92.1% | 84.0% → 84.8% | 91.1% → 91.9% | 87.1% → 88.4% |
+| E92 M3 | — | — | 93.8% | 93.4% |
+| E93 M3 | — | — | 93.3% | 94.9% |
 
-[E91 和 E92 投影明细](../checks/model-lamp-trace-coupe.png) · [E93 和两款双门 M3 投影明细](../checks/model-lamp-trace-cabrio.png)
+[前灯正面投影](../checks/model-lamp-trace-front.png) · [E90、E92 M3 灯罩](../checks/model-m3-lamp-projection.png) · [E91 和 E92 投影明细](../checks/model-lamp-trace-coupe.png) · [E93 和两款双门 M3 投影明细](../checks/model-lamp-trace-cabrio.png)
 
 俯视图按整车长度对齐前后轴中点，量取车漆和灯罩外缘，不含后视镜。E91 335i 后杠 Z = −2350 mm 处的半宽从 620 mm 收至 408 mm，线稿约 413 mm。E92 335i 前杠 Z = 2110 mm 处从 530 mm 收至 310 mm，线稿约 307 mm。其余站位和灯角见[网格回归测试](../../../../tests/e9x-body.test.mjs)。
 
@@ -61,8 +78,8 @@ E92 和 E93 按相同年款配对。前灯下沿避开清洗喷嘴盖，外角�
 
 | 参考车 | 来源 | 核对范围 |
 |---|---|---|
-| E91 前期 | nakhon100 的 [335i Touring M Sport](https://commons.wikimedia.org/wiki/File:BMW_335i_Touring_M_Sport_E91_%286158586940%29.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [尾门、外灯角、后杠](../../BMW-E91-335i/checks/model-msport-rear.png) |
-| E91 后期 | [BMW 荷兰旅行版手册第 18 页](https://autocatalogarchive.com/wp-content/uploads/2022/06/BMW-Serie-3-Touring-2009-NL.pdf#page=18) | [后期尾灯和后杠](../../BMW-E91-330i/checks/model-msport-rear.png) |
+| E91 前期 | [E90 335i M Sport 前脸](../../BMW-E90-335i/README.md) · nakhon100 的 [335i Touring M Sport](https://commons.wikimedia.org/wiki/File:BMW_335i_Touring_M_Sport_E91_%286158586940%29.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [共用前杠](../../BMW-E91-335i/checks/model-msport-front.png) · [尾门、外灯角、后杠](../../BMW-E91-335i/checks/model-msport-rear.png) |
+| E91 后期 | [BMW 荷兰旅行版手册第 18 页](https://autocatalogarchive.com/wp-content/uploads/2022/06/BMW-Serie-3-Touring-2009-NL.pdf#page=18) | [中央进气口和雾灯](../../BMW-E91-330i/checks/model-msport-front.png) · [后期尾灯和后杠](../../BMW-E91-330i/checks/model-msport-rear.png) |
 | E92 前期 | Thomas doerfer 的 [E92 M-Sportpaket](https://commons.wikimedia.org/wiki/File:BMW_E92_M-Sportpaket.JPG) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [BMW 美规双门手册第 28 页](https://autocatalogarchive.com/wp-content/uploads/2016/05/BMW-Serie-3-Coupe-2010-USA.pdf#page=28) | [前灯和雾灯口](../checks/model-msport-front.png) · [后灯和下包围](../checks/model-msport-rear.png) |
 | E92 后期 | [BMW 美规双门手册第 21 页](https://www.auto-brochures.com/makes/BMW/3%20Series/BMW_US%203SeriesCoupe_2011.pdf#page=21) | [前灯和双肾](../../BMW-E92-330i/checks/model-msport-front.png) · [尾灯和厢盖](../../BMW-E92-330i/checks/model-msport-rear.png) |
 | E93 前期 | nakhon100 的 [335i Cabriolet M Sport](https://commons.wikimedia.org/wiki/File:BMW_335i_Cabriolet_M_Sport_%285021745006%29.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [合篷实车前灯和前包围](../../BMW-E93-335i/checks/model-msport-front.png) |
@@ -76,11 +93,11 @@ E92 和 E93 按相同年款配对。前灯下沿避开清洗喷嘴盖，外角�
 
 | 车身 | 补充 BMW 图册及 PDF 页序 | 四视线稿 | 实车与装配 |
 |---|---|---|---|
-| E91 后期 | [2009 荷兰旅行版](https://autocatalogarchive.com/wp-content/uploads/2022/06/BMW-Serie-3-Touring-2009-NL.pdf) · [原件](../../BMW-E91-330i/source-Touring-2009-NL.pdf) | [第 26 页](../../BMW-E91-330i/docs/dimensions-Touring-2009-NL.png) | [第 2 页，正面](../../BMW-E91-330i/checks/model-supplement.png) |
+| E91 后期 | [2009 荷兰旅行版](https://autocatalogarchive.com/wp-content/uploads/2022/06/BMW-Serie-3-Touring-2009-NL.pdf) · [原件](../../BMW-E91-330i/source-Touring-2009-NL.pdf) | [第 26 页](../../BMW-E91-330i/docs/dimensions-Touring-2009-NL.png) | [第 18 页，M Sport 前斜照](../../BMW-E91-330i/checks/model-supplement.png) |
 | E92 前期 | [2010 美规双门](https://autocatalogarchive.com/wp-content/uploads/2016/05/BMW-Serie-3-Coupe-2010-USA.pdf) · [原件](../source-Coupe-2010-USA.pdf) | [第 33 页](../docs/dimensions-Coupe-2010-USA.png) | [第 8 页，侧面](../checks/model-supplement.png) |
 | E93 前期 | [2007 美规敞篷](https://autocatalogarchive.com/wp-content/uploads/2016/07/BMW-Serie-3-Cabrio-2007-USA.pdf) · [原件](../../BMW-E93-335i/source-Cabrio-2007-USA.pdf) | [第 17 页](../../BMW-E93-335i/docs/dimensions-Cabrio-2007-USA.png) | [第 3 页，开篷俯拍](../../BMW-E93-335i/checks/model-supplement.png) |
 
-- E91 的前部来自 [E90 335i 的 Blender 导出数据](../../BMW-E90-335i/docs/e90-mesh.json)。[touring.py](touring.py)读取带 15 mm 装配抬升的坐标，沿前轮罩后缘和风挡下缘接回旅行版。前期 325i、335i 与 E90 的前半部漆面、灯罩、格栅及金属饰件逐三角形相同。后期 330i 在同一前部调整机盖、灯眉和双肾外框。三款都使用 M Sport 下包围，图册里的普通版进气口只用于区分配置。荷兰版图纸标注前后悬 757 / 1010 mm，游戏维持 E90 前悬 755 mm，后悬 1012 mm。
+- E91 的前部来自 [E90 335i 的 Blender 导出数据](../../BMW-E90-335i/docs/e90-mesh.json)。[touring.py](touring.py)读取带 15 mm 装配抬升的坐标，沿前轮罩后缘和风挡下缘接回旅行版。前期 325i、335i 与 E90 的前半部漆面、灯罩、格栅及金属饰件逐三角形相同。后期 330i 调整机盖、灯眉和双肾外框，单独建立后期 M Sport 下包围。荷兰版图纸标注前后悬 757 / 1010 mm，游戏维持 E90 前悬 755 mm，后悬 1012 mm。
 - E92 与 E93 按 325i、330i、335i、M3 配对。风挡前方 Z > 700 mm 的漆面、灯、前杠开口和饰件逐三角形比较。前期 335i 侧视图按 2760 mm 轴距换算，Z = 1780、1340、945 mm 处上轮廓约为 851、941、990 mm，模型中线邻近截面为 842、929、976 mm。美规线稿顶点按轴距推算约 1421 mm，E92 335i 仍按欧规车高 1375 mm 制作。车顶和车窗没有对线稿做局部拉伸。E93 合篷线稿用于校正顶弧和两道分缝，开口和后舱盖另看俯视图与照片。
 - [几何回归测试](../../../../tests/e9x-body.test.mjs)从游戏实际引用的网格比较共享部分。E90 的原车网格不随本次返修重新导出。E92 335d 继续复用 335i；其余版本独立装配。
 
@@ -112,12 +129,15 @@ E92 和 E93 按相同年款配对。前灯下沿避开清洗喷嘴盖，外角�
 3. 这批场景由工作区脚本构建。新车型、脚本和底图按项目的后台审批流程运行。下面的首条命令只写独立目录，最后一个车型参数可省略以导出全部 12 种车身。核对 `*-contacts.json`、投影、轮拱与排气后，将 `.blend` 移到对应车型的 `docs/`，将 `*-mesh.mjs` 同步到 [vehicle-dynamics](../../../../src/js/simulation/vehicle-dynamics/)，场景相对引用上级目录四张分图。已有底图时无需重新提取。
 4. [checks.py](checks.py) 调用项目现有的 [Three.js 装配提取器](../../Toyota-GR86/docs/assembly.mjs)，逐组按顶点顺序对照原网格，误差阈值 0.001 mm。排除轮组和驾驶员后统计原厂车身，计入原厂小翼。斜照机位按轮心、轮胎半径、灯面及风挡拟合，保留原图比例，仅作定性核对。厢盖对照图左侧为原分面，右侧为沿后窗、肩线和灯角重新分面后的结果。
 5. [lamp_checks.py](lamp_checks.py) 输出本次装配的投影重合度，路径编号按 PyMuPDF 1.28.2 和各车型留存的原版 PDF 选取。[msport.py](msport.py) 生成三款 M3 的同机位图。需要修前与修后并排比较时，先在更换网格前用 `checks.py` 另存一套装配，再把旧目录作为这两个脚本的第二个参数。对照图用本机的华文黑体，照片来源见上表。
+6. [rear_checks.py](rear_checks.py) 读取 335i 和 330i 的游戏装配并生成后杠实车图与同机位装车图。为前期 E90 单独执行下方的装配命令。提供旧目录作为第二个参数可加入修改前一栏。
 
 ```sh
 python3 tools/blender-bg.py --python-exit-code 1 -P reference/blueprints/BMW-E92-335i/docs/model.py -- /private/tmp/bmw-e9x-export e92m3
 python3 reference/blueprints/BMW-E92-335i/docs/checks.py /private/tmp/bmw-e9x-assembly
 python3 reference/blueprints/BMW-E92-335i/docs/lamp_checks.py /private/tmp/bmw-e9x-assembly
 python3 reference/blueprints/BMW-E92-335i/docs/msport.py /private/tmp/bmw-e9x-assembly
+node reference/blueprints/Toyota-GR86/docs/assembly.mjs /private/tmp/bmw-e9x-assembly e90
+python3 reference/blueprints/BMW-E92-335i/docs/rear_checks.py /private/tmp/bmw-e9x-assembly
 node tools/car-registration-audit.mjs
 node --test tests/e9x-body.test.mjs tests/car-catalog.test.mjs tests/vehicle-dimensions.test.mjs tests/vehicle-windows.test.mjs
 node verify.js

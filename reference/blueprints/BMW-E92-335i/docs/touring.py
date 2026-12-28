@@ -1,4 +1,4 @@
-"""Join the Touring to the original E90 M Sport front at its open edge."""
+"""Join the Touring to the E90 shell. The LCI gets its own M Sport valance."""
 import json
 from e9x_refs import ROOT
 
@@ -13,7 +13,10 @@ def front(body):
             if min(z for x,y,z in tri)<=0 or (key=='trim' and min(y for x,y,z in tri)>800):
                 continue
             insert = key in ('grille','metal')
-            if body.lci and insert and min(y for x,y,z in tri)>500:
+            # On the facelift keep the arch, floor, bonnet and lamp seats.
+            # Cut the donor at the crease from the kidney to the arch.
+            if body.lci and (insert or (key=='paint' and
+                    min(z for x,y,z in tri)>1785 and min(y for x,y,z in tri)<530)):
                 continue
             if body.lci and not insert:
                 # Lift the bonnet pressing and turn the outside lens tip up.
@@ -25,6 +28,7 @@ def front(body):
                        for _,dy,dz in [shifts.get(abs(x),(0,0,0))]]
             body.face(key,*tri,sides=(1,),outward=(0,0,1) if insert else None)
     if body.lci:
+        sport_bumper(body)
         # 2009 NL book, p.2 and p.26. One continuous curved rim per kidney.
         edge = [(13,701),(37,718),(208,724),(329,710),(346,681),
                 (305,593),(258,561),(55,553),(15,578)]
@@ -35,6 +39,37 @@ def front(body):
     body.bottom = 169
     body.brow = [(0,743,2019.316)]
     body.split((-433,169,994),(433,169,994),(0,169,994))
+
+
+def sport_bumper(body):
+    # BMW Touring NL 2009, p.18, M sportpakket. Reuse the actual seam
+    # vertices of the carrier above, and the original undertray below.
+    cap = [(0,530,2085.772),(371.614,530,2067.935),(694.685,532.163,1983.301),
+           (772.787,541.466,1935.436),(864.565,549,1790)]
+    foot = [(0,169,2135),(207.297,169,2125.05),(698.936,169,1958.876),
+            (795.954,169,1898.724),(844.796,169,1821.327)]
+    def edge(height):
+        x,y,z = foot[-1]
+        u,v,w = cap[-1]
+        t = (height-y)/(v-y)
+        return x+t*(u-x),height,z+t*(w-z)
+    shoulder = [(0,397,2105),(331,397,2089),(408,407,2075),(627,412,2017),
+                (699,409,1974),(783,402,1922),edge(398)]
+    lip = [(0,196,2130),(262,196,2116),(368,204,2086),(614,212,2006.3),
+           (703,217,1963),(784,218,1906),edge(208)]
+    body.split(foot[-1],cap[-1],shoulder[-1])
+    body.split(foot[-1],shoulder[-1],lip[-1])
+    for outer,inner in ((cap,shoulder),(foot,lip)):
+        body.face('paint',outer[0],outer[1],inner[1],inner[0])
+        body.face('paint',outer[1],inner[1],inner[2])
+        body.face('paint',outer[1],inner[2],inner[3],outer[2])
+        body.face('paint',outer[2],inner[3],inner[4])
+        body.strip('paint',outer[2:],inner[4:])
+    body.sport_intakes(lip,shoulder)
+    # Plain plate on the shallow centre pressing above the inlet.
+    body.face('metal',*[(x,h,2111-.048*x-.145*(h-397))
+                        for x,h in ((0,408),(258,408),(258,514),(0,514))],
+              outward=(0,0,1))
 
 
 def join(body,r,floor):

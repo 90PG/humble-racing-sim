@@ -31,7 +31,7 @@
 
 [底图取点](docs/e9x_refs.py) · [车身截面](docs/panels.py) · [Blender 导出](docs/model.py) · [本地场景](docs/e92m3.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/e92m3-mesh.mjs) · [装配核对](docs/checks.py)
 
-通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1412 个三角面**，不含轮组及驾驶员。原厂小尾翼可拆，拆除后为 1400 面，保留完整厢盖。左右侧玻璃分别保持连续反光，窗框保留硬边。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
+通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1278 个三角面**，不含轮组及驾驶员。原厂小尾翼可拆，拆除后为 1210 面，保留完整厢盖。左右侧玻璃分别保持连续反光，窗框保留硬边。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
 
 [四视投影](checks/model-views.png) · [线稿叠图](checks/model-overlay.png) · [灯角放大](checks/model-lamps.png) · [左右前后斜视](checks/model-quarters.png) · [实车机位对照](checks/model-photos.png) · [转光检查](checks/model-light.png) · [后肩修正前后](checks/model-deck-revision.png)
 
@@ -43,6 +43,6 @@
 
 ## 灯罩复核
 
-两侧头灯与 E90 M3 逐三角面相同，光束中心和前转向灯坐标一致。尾灯按双门和敞篷 M3 的线稿定形，在厢盖下缘保留短台阶。[三款 M3 同机位](../BMW-E92-335i/checks/model-m3.png) · [灯罩投影比较](../BMW-E92-335i/checks/model-lamp-trace-cabrio.png) · [照片来源和取点方法](../BMW-E92-335i/docs/E9x.md#灯罩和运动包围)
+两侧头灯与改款前 E92 335i Coupé 逐三角面相同，光束中心和前转向灯坐标一致。尾灯按双门和敞篷 M3 的线稿定形，在厢盖下缘保留短台阶。[三款 M3 同机位](../BMW-E92-335i/checks/model-m3.png) · [灯罩投影比较](../BMW-E92-335i/checks/model-lamp-trace-cabrio.png) · [照片来源和取点方法](../BMW-E92-335i/docs/E9x.md#灯罩和运动包围)
 
 [车身与车顶对照](../BMW-E92-335i/checks/model-inspect.html) · [实车、图纸与机构说明](../BMW-E92-335i/docs/roofs.md)

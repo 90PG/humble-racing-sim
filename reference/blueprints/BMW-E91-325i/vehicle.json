@@ -167,8 +167,8 @@
   "exhaust": {
     "native": true,
     "tips": [
-      {"x": 467, "y": 306, "depth": 2339, "rx": 37, "ry": 37, "style": "round"},
-      {"x": 558, "y": 306, "depth": 2339, "rx": 37, "ry": 37, "style": "round"}
+      {"x": 467, "y": 306, "depth": 2293.64, "rx": 37, "ry": 37, "style": "round"},
+      {"x": 558, "y": 306, "depth": 2286.63, "rx": 37, "ry": 37, "style": "round"}
     ]
   },
   "traffic": {"value": 28},

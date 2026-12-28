@@ -215,8 +215,8 @@ def export(body,parts,module):
         assert depths, ('missing signal seat',body.code,name,x,y)
         return [x,y,max(depths,key=abs)]
     emit('headCenter',light('head',615,634))
-    emit('frontIndicator',light('head',766 if body.two_door and not body.m else 789,673))
-    emit('rearIndicator',light('tail',778 if body.sedan else 713,803))
+    emit('frontIndicator',light('head',766 if body.two_door or body.m else 789,673))
+    emit('rearIndicator',light('tail',727 if body.sedan else 713,803))
     emit('indicatorSize',[60,30])
     if body.open:
         # Indices in the expanded material batches, after triangulation.

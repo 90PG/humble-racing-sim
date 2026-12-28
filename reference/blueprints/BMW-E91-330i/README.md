@@ -31,18 +31,20 @@
 
 [底图取点](docs/e9x_refs.py) · [车身截面](docs/panels.py) · [Blender 导出](docs/model.py) · [本地场景](docs/e91330i.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/e91330i-mesh.mjs) · [装配核对](docs/checks.py)
 
-通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1016 个三角面**，不含轮组及驾驶员。行李架、后窗上沿及尾门下沿均计入。左右侧玻璃分别保持连续反光，窗框保留硬边。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
+通过项目后台启动器在独立目录中导出，再从 Three.js 原厂装配提取各部件，按顶点顺序与源网格逐一核对。车身为精细档 **1096 个三角面**，不含轮组及驾驶员。行李架、后窗上沿及尾门下沿均计入。左右侧玻璃分别保持连续反光，窗框保留硬边。灯罩与车漆共边，灯光和转向信号的坐标取自灯面交点。
 
 [四视投影](checks/model-views.png) · [线稿叠图](checks/model-overlay.png) · [灯角放大](checks/model-lamps.png) · [左右前后斜视](checks/model-quarters.png) · [实车机位对照](checks/model-photos.png) · [转光检查](checks/model-light.png) · [前期与后期](checks/model-facelift.png)
 
 ## 车身返修
 
-[前部接合脚本](../BMW-E92-335i/docs/touring.py)读取 [E90 335i M Sport](../BMW-E90-335i/README.md) 的前部网格，沿前轮罩后缘和风挡下缘与旅行版侧围接合。按[荷兰版尺寸线稿](docs/dimensions-Touring-2009-NL.png)和[正面实车](photos/front-LCI-2009-NL.jpg)调整灯眉、机盖折线和双肾外框。[同机位对照](checks/model-supplement.png)中，游戏下包围仍沿用 E90 M Sport，和照片里的标准版不同。
+[前部接合脚本](../BMW-E92-335i/docs/touring.py)读取 [E90 335i M Sport](../BMW-E90-335i/README.md) 的前部网格，沿前轮罩后缘和风挡下缘与旅行版侧围接合。按[荷兰版尺寸线稿](docs/dimensions-Touring-2009-NL.png)调整灯眉、机盖折线和双肾外框。前杠按[荷兰图册第 18 页 M sportpakket](source-Touring-2009-NL.pdf#page=18)重建中央进气口、外侧风道、雾灯座和下唇。[后期 M Sport 实车与模型](checks/model-msport-front.png) · [前后期 M Sport 对照](../BMW-E92-335i/checks/model-msport-generations.png)
 
 [实车、修前、修后](checks/model-revision-photos.png) · [修前与修后线稿叠图](checks/model-revision-overlay.png) · [四款 335i 同角度](../BMW-E92-335i/checks/model-family.png) · [补充图册、取点与核验](../BMW-E92-335i/docs/E9x.md#车身取点与交叉核对)
 
 ## 灯罩复核
 
-车头保留修前的网格。尾灯沿旅行版尾门上缘起折，灯下接装载台阶、内凹牌照位和 M Sport 后杠。后期款在尾门接缝处增加上折角。[旅行版 M Sport 后斜照和模型](../BMW-E91-330i/checks/model-msport-rear.png) · [灯罩投影比较](../BMW-E92-335i/checks/model-lamp-trace-coupe.png) · [照片来源和取点方法](../BMW-E92-335i/docs/E9x.md#灯罩和运动包围)
+[前后期 M Sport 后杠实拍](../BMW-E92-335i/checks/model-msport-rear-generations.png) · [装车对照](../BMW-E92-335i/checks/model-msport-rear-fit.png)
+
+尾灯沿旅行版尾门上缘起折，灯下接装载台阶、内凹牌照位和 M Sport 后杠。后期款在尾门接缝处增加上折角。[旅行版 M Sport 后斜照和模型](../BMW-E91-330i/checks/model-msport-rear.png) · [灯罩投影比较](../BMW-E92-335i/checks/model-lamp-trace-coupe.png) · [照片来源和取点方法](../BMW-E92-335i/docs/E9x.md#灯罩和运动包围)
 
 [车身与车顶对照](../BMW-E92-335i/checks/model-inspect.html) · [实车、图纸与机构说明](../BMW-E92-335i/docs/roofs.md)

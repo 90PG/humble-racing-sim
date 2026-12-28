@@ -1,6 +1,6 @@
 """M Sport close-ups at fixed poses and an orthographic M3 comparison.
 
-Usage: python3 msport.py ASSEMBLY BEFORE_ASSEMBLY
+Usage: python3 msport.py ASSEMBLY [BEFORE_ASSEMBLY]
 All poses apply to both revisions. Crop only after perspective projection.
 """
 import json
@@ -8,12 +8,12 @@ from pathlib import Path
 import sys
 
 from PIL import Image, ImageDraw, ImageOps
-from checks import camera, directory, glazing, palette, photo_pair, render
+from checks import EXTRA, camera, directory, glazing, palette, photo_pair, render
 from lamp_checks import label
 
 # Width at calibration, pose (see checks.py), focus rectangle, photo credit.
 PHOTOS = [
-    ('e91335i','rear-M-Sport-nakhon100.jpg',650,(-129.93,.71,-2.12,129.59,354.8,267.3,40),
+    ('e91335i','rear-M-Sport-nakhon100.jpg',650,(-125.50,2.42,-1.19,122.65,350.16,256.53,11.31),
      (3,167,297,349),'E91 335i  ·  Touring','nakhon100   /   CC BY 2.0'),
     ('e91330i','rear-M-Sport-2009-NL.png',550,(-155.25,.26,-1.64,144,310,174.06,15.92),
      (12,81,341,284),'E91 后期  ·  Touring','BMW NL   /   2009   /   p.18'),
@@ -31,6 +31,11 @@ PHOTOS = [
      (10,61,515,373),'E93 后期  ·  Convertible','BMW USA   /   2011   /   p.21   /   335i'),
     ('e93330i','rear-M-Sport-M93.jpg',750,(146.2,5.39,2.66,177.77,320.37,176.68,10.77),
      (343,100,747,350),'E93 后期  ·  Convertible','M 93   /   CC BY-SA 3.0 DE   /   320d 合篷实车'),
+    ('e91330i',*EXTRA['e91330i'],
+     (65,120,405,316),'E91 后期  ·  Touring','BMW NL   /   2009   /   p.18'),
+    # The early Touring and saloon use the same front M apron (51 11 8 041 132).
+    ('e91335i','front-2008-jp.jpg',660,(.94,.666,-.055,177.06,340.63,243.19,4.739),
+     (69,175,598,444),'E91 前期  ·  Touring','Carsensor   /   2008   /   E90 335i 共用前杠'),
 ]
 
 
@@ -50,29 +55,47 @@ def title(im,headline,width):
         label(im,28+width*j,91,text,26,'#176da0' if j==2 else '#436078')
 
 
-def photos(work,old):
-    overview = [0,2,5,7,8]
+def photos(work,old=None):
+    overview = ['e91330i','e92335i','e92330i','e93335i','e93330i']
     canvas = Image.new('RGB',(1512,145+len(overview)*379+38),'white')
     title(canvas,'BMW  M Sport     /     灯罩与包围',504)
-    for i,(code,filename,width,pose,crop,model,credit) in enumerate(PHOTOS):
-        path = directory(code)/'photos'/filename
+    pairs = Image.new('RGB',(1920,1250),'white')
+    label(pairs,28,24,'BMW  M Sport    /    前杠、雾灯口与灯罩',40)
+    for col,name in enumerate(('前期实车','前期模型','LCI 实车','LCI 模型')):
+        label(pairs,24+col*480,98,name,28,'#176da0' if col%2 else '#436078')
+    for code,filename,width,pose,crop,model,credit in PHOTOS:
+        source = 'e90335i' if filename=='front-2008-jp.jpg' else code
+        path = directory(source)/'photos'/filename
         view = filename.split('-')[0]
         side = '前' if view=='front' else '后'
-        frames = []
-        for folder in [old,work]:
+        if not old and view!='front':
+            continue
+        def at_pose(folder):
             data = load(folder,code)
-            photo,image = photo_pair(data,path,pose,width,'7595b5',glazing(data['glass']),code.startswith('e93'))
-            frames.append(image)
-        frames.insert(0,photo)
+            return photo_pair(data,path,pose,width,'7595b5',glazing(data['glass']),code.startswith('e93'))
+        def focus_on_bumper(im):
+            return im.crop(tuple(p*2 for p in crop))
+        photo,image = at_pose(work)
+        if view=='front':
+            x = 960 if code.endswith('330i') else 0
+            y = 150+346*('e91','e92','e93').index(code[:3])
+            ImageDraw.Draw(pairs).line((x+20,y,x+940,y),fill='#ccdce7',width=2)
+            label(pairs,x+23,y+16,model,25)
+            label(pairs,x+420,y+18,credit,20,'#476178')
+            for j,frame in enumerate((photo,image)):
+                put(pairs,focus_on_bumper(frame),(x+12+480*j,y+53,456,276))
+        if not old:
+            continue
+        frames = (photo,at_pose(old)[1],image)
         height = round(800*photo.height/photo.width)
         page = Image.new('RGB',(2400,height+680),'white')
         title(page,model+'    /    M Sport    /    '+side+'视角',800)
         for j,image in enumerate(frames):
             put(page,image,(j*800+8,138,784,height))
-            focus = image.crop(tuple(p*2 for p in crop))
+            focus = focus_on_bumper(image)
             put(page,focus,(j*800+8,152+height,784,462))
-            if i in overview:
-                y = 137+379*overview.index(i)
+            if view=='front' and code in overview:
+                y = 137+379*overview.index(code)
                 if not j:
                     ImageDraw.Draw(canvas).line((24,y,1488,y),fill='#d4e0e9',width=2)
                     label(canvas,27,y+18,model+'    /    '+side+'视角',25)
@@ -80,8 +103,11 @@ def photos(work,old):
                 put(canvas,focus,(j*504+12,y+56,480,304))
         label(page,26,height+635,credit+'    ·    照片按比例截取，两版模型使用相同机位。',23)
         page.save(directory(code)/'checks'/('model-msport-'+view+'.png'))
-    label(canvas,26,canvas.height-50,'按照片估算机位。两版模型同角度、同光照。灯罩按游戏规范保留单色外轮廓。',23,'#476178')
-    canvas.save(directory('e92335i')/'checks/model-msport.png')
+    if old:
+        label(canvas,26,canvas.height-50,'按照片估算机位。两版模型同角度、同光照。灯罩按游戏规范保留单色外轮廓。',23,'#476178')
+        canvas.save(directory('e92335i')/'checks/model-msport.png')
+    label(pairs,25,1196,'前期 E91 用同款前杠的 E90 335i M Sport 照片核对。每组按实车估算机位，模型使用游戏原厂装配。',23,'#476178')
+    pairs.save(directory('e92335i')/'checks/model-msport-generations.png')
 
 
 def m3(work):
@@ -106,5 +132,4 @@ def m3(work):
 if __name__=='__main__':
     palette.update(surround='a1aab7',seat='c9ab83',rim='c3c8cb')
     m3(Path(sys.argv[1]))
-    if len(sys.argv)>2:
-        photos(Path(sys.argv[1]),Path(sys.argv[2]))
+    photos(Path(sys.argv[1]),Path(sys.argv[2]) if len(sys.argv)>2 else None)

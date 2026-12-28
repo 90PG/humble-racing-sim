@@ -21,9 +21,13 @@ def add(code, folder, views):
             images.append(image)
         plates[code][view] = [images.index(image), x, y, scale]
 
+# The pre-LCI saloons use the four views and overhang in E90-335i/docs/model.py.
+add('e90', root/'BMW-E90-335i', [
+    ('front',423,540,618/1817), ('rear',418,568,608/1817),
+    ('side',907,535,940/2760), ('top',187+2135*1519/4520,389,1519/4520)])
+plates['e90323'] = plates['e90']
 for code in TRIMS:
-    if code != 'e90m3':
-        add(code, directory(code), calibrations(code))
+    add(code, directory(code), calibrations(code))
 for name, (body, late, code) in variants.items():
     if body.endswith('Cabriolet'):
         add(code.lower(), root/name, view_scales(root/name))

@@ -49,6 +49,7 @@ scene.environmentIntensity=.65;
 import {carFacets} from '../../../../../src/js/presentation/three-renderer/car-mesh-kit.mjs';
 import {carSurfaceNormals} from '../../../../../src/js/presentation/three-renderer/car-cabin.mjs';
 const trims={
+ E90:{e90:'335i M Sport',e90323:'323i M Sport',e90m3:'M3'},
  E91:{e91335i:'335i',e91325i:'325i',e91330i:'330i LCI'},
  E92:{e92335i:'335i',e92325i:'325i',e92330i:'330i LCI',e92335d:'335d',e92m3:'M3'},
  E93:{e93m3:'M3',e93335i:'335i',e93325i:'325i',e93330i:'330i LCI'},
@@ -65,6 +66,8 @@ const set=(el,val)=>el.setAttribute('aria-pressed',String(val));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 // The previous shell uses the same wheels, lights and materials as the current car.
+// Older kidney surrounds have no separate material group on today's shells.
+const oldSurround=new T.MeshStandardMaterial({color:0xadb6bc,roughness:.38,metalness:.48});
 function earlier(shell,mesh,source){
  const group=new T.Group();
  group.position.copy(shell.position);
@@ -78,7 +81,8 @@ function earlier(shell,mesh,source){
      Math.abs(a.getY(i)*1000-mesh.xyz[v*3+1])<.01&&
      Math.abs(a.getZ(i)*1000-mesh.xyz[v*3+2])<.01))match=o;
   });
-  const faces=carFacets(group,triangles.flat(2).map(x=>x*.001),match?.material??model.paint);
+  const material=match?.material??(key==='surround'?oldSurround:null);
+  const faces=carFacets(group,triangles.flat(2).map(x=>x*.001),material??model.paint);
   faces.castShadow=match?.castShadow??true;
   if(key==='glass'){
    const index=new Map();
@@ -88,7 +92,7 @@ function earlier(shell,mesh,source){
     return index.get(xyz);
    }));
   }
-  if(!match)console.warn('Check material',id,key);
+  if(!material)console.warn('Check material',id,key);
  }
  shell.parent.add(group);
  group.visible=false;
@@ -157,6 +161,7 @@ function update(){
  $('description').hidden=can;
  $('description').textContent=dht?'DHT 可拆硬顶  ·  铝制外壳、四点固定、独立后窗':
   old?'修改前的车身  ·  机位、轮组和灯光保持不变':
+  family==='E90'?'四门三厢  ·  M Sport 与 M3 的前灯、尾灯及包围':
   family==='E91'?'旅行版  ·  尾灯拐角、内外灯分缝与尾门折面':'双门轿跑  ·  后窗落点、尾厢盖后沿与双肾格栅';
  $('note').textContent=can?'拖动滑块逐帧查看。O 键播放或暂停，单程 '+duration()+' 秒。':
   dht?'先拆下整块硬顶，再操作软篷。':old&&family==='E93'?'旧版只做了开篷状态。':'选择正投影视角并叠加线稿，可放大检查轮廓。';
@@ -173,8 +178,10 @@ function render(){
  const ends=angle==='front'||angle==='rear',detail=angle==='detail',plan=angle==='top',free=angle==='orbit';
  const close=angle==='grille';
  $('real').href=family==='E46'?'model-e46-roof-photo.png':
-  family==='E91'?'../../BMW-E91-'+id.slice(3)+'/checks/model-msport-rear.png'.replace('model-msport-rear',id==='e91325i'?'model-revision-photos':'model-msport-rear'):
-  close||angle==='front'?'model-nose-photo.png':family==='E93'?'model-e93-roof-photo.png':'model-boot-photo.png';
+  id.endsWith('m3')?'../../BMW-'+family+'-M3/checks/model-photos.png':
+  close||angle==='front'?'model-msport-generations.png':
+  family==='E93'&&!detail&&angle!=='rear'?'model-e93-roof-photo.png':
+  'model-msport-rear-fit.png';
  const focus=detail?-1.79:close?1.97:-.12;
  const height=detail?.89:close?.6:free?.85:.75;
  const span=close?[2.15,1.12]:detail?[2.44,1.49]:ends?[2.54,1.89]:plan?[5.18,2.32]:free?[5.25,3.0]:[5.18,2.15];
@@ -316,7 +323,13 @@ function resize(){
  r.setSize(view.clientWidth,view.clientHeight,false);
  render();
 }
-choose('e93m3');
+// Keep the roof demonstration available, and let a review link select a trim.
+const [start,initialAngle]=location.hash.slice(1).split('/');
+if(Object.hasOwn(plates,start)){
+ yaw=26;pitch=8;stroke=0;
+ choose(start);
+ if(Object.hasOwn(angles,initialAngle))reset(initialAngle);
+}else choose('e93m3');
 new ResizeObserver(resize).observe(view);
 resize();
 $('status').hidden=true;
