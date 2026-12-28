@@ -191,6 +191,8 @@ export default {
   '凯库拉巨型岩龙虾':{en:'Kaikōura Giant Crayfish',always:1},
   'Tui 巨型啤酒瓶':{en:'Giant Tui Bottle',always:1},
   '雷因加角灯塔':{en:'Cape Reinga Lighthouse',always:1},
+  '惠灵顿区域医院':{en:'Wellington Regional Hospital',always:1},
+  'Te Wao Nui 儿童医院':{en:"Te Wao Nui Children's Hospital",always:1},
   '新西兰上诉法院':{en:'Court of Appeal of New Zealand',always:1},
   '新西兰国家图书馆':{en:'National Library of New Zealand',always:1},
   '蜂巢大厦':{en:'The Beehive',always:1},

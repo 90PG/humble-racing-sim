@@ -1,3 +1,4 @@
+import {nameAliases,setLang,trName} from '../src/js/infrastructure/i18n/index.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,11 +33,35 @@ test('all 16 regions offer a local destination and each NZ departure occurs exac
   assert.equal(rows.length,16);
   for(const row of rows)assert.ok(row.marks.length,row.region.name);
   const names=rows.flatMap(row=>row.marks.map(m=>m.n));
-  assert.equal(names.length,sites.length);
-  assert.equal(new Set(names).size,sites.length);
+  const facilities=['Wellington Free Ambulance','University of Otago Wellington','惠灵顿区域医院',
+    'Te Wao Nui 儿童医院','新西兰上诉法院'];
+  for(const n of facilities){
+    assert.ok(city.some(m=>m.n===n),n);
+    assert.ok(!names.includes(n),n);
+  }
+  assert.equal(names.length,sites.length-facilities.length);
+  assert.equal(new Set(names).size,names.length);
   for(const [id,n] of [['auckland','伊甸公园体育场'],['otago','但尼丁火车站'],['wellington','旧圣保罗教堂'],['nelson','尼尔森基督教座堂']]){
     assert.ok(rows.find(r=>r.region.id===id).marks.some(m=>m.n===n),n);
   }
+});
+
+test('Wellington destinations keep English names and bilingual search in both locales',()=>{
+  const sites=marks.concat(city.map(m=>({...m,region:'wellington'})));
+  for(const lang of ['zh','en']){
+    setLang(lang);
+    const row=choices(stages.map((s,i)=>i),sites).find(r=>r.region.id==='wellington');
+    for(const {n} of row.marks){
+      assert.doesNotMatch(trName(n),/\p{Script=Han}/u,n);
+      assert.ok(nameAliases(n).includes(trName(n)),n);
+      assert.ok(nameAliases(n).some(a=>/\p{Script=Han}/u.test(a)),n);
+    }
+    assert.ok(row.marks.some(m=>trName(m.n)==='Wellington Airport Terminal'));
+    assert.ok(!row.marks.some(m=>m.n==='Wellington Free Ambulance'));
+    assert.equal(trName('惠灵顿区域医院'),'Wellington Regional Hospital');
+    assert.equal(trName('Te Wao Nui 儿童医院'),"Te Wao Nui Children's Hospital");
+  }
+  setLang('zh');
 });
 
 test('mapped landmark replacements remove their original pack POI without moving the new centre',()=>{

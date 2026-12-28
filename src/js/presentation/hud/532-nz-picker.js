@@ -6,6 +6,7 @@
 function nzRegionChoices(indices,marks){
   const regions=indices.map(i=>({i,region:STAGES[i].nat,marks:[]}));
   for(const m of marks){
+    if(m.hideFromPicker)continue;
     let target=regions.find(r=>r.region.id===m.region);
     if(!target){
       let nearest=Infinity;

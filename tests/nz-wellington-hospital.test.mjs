@@ -5,12 +5,18 @@ import {gunzipSync} from 'node:zlib';
 
 const read=path=>readFileSync(new URL('../src/'+path,import.meta.url));
 const T=new Function('window',read('vendor/three.js')+';return window.THREE')({});
-const {build,marks}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
+const {build,marks,shops}=new Function('T','asset',read('js/world/170-props-kit.js')+'\n'+
   read('js/world/062-wellington-landmarks.js')+
-  ';return {build:buildWellingtonLandmarks,marks:WELLINGTON_SHOPS.concat(WELLINGTON_LANDMARKS)}')(T,(_,make)=>make());
+  ';return {build:buildWellingtonLandmarks,shops:WELLINGTON_SHOPS,marks:WELLINGTON_SHOPS.concat(WELLINGTON_LANDMARKS)}')(T,(_,make)=>make());
 const map=JSON.parse(gunzipSync(read('data/wellington.gz')));
 const root=new T.Group(),names=['惠灵顿区域医院','Te Wao Nui 儿童医院','Grace Neill Block','Wellington Free Ambulance'];
-build({root,shops:marks.filter(s=>s.n===names[2]),terrain:()=>18,toWorld:(x,z)=>({x,z,yaw:0})});
+const scenery=[names[2],'Hospital Road terraces','Ward Support Block'];
+const hospitalShops=shops.filter(s=>scenery.includes(s.n));
+test('Hospital support buildings stay out of the landmark picker',()=>{
+  assert.equal(hospitalShops.length,scenery.length);
+  for(const n of scenery)assert.equal(marks.filter(m=>m.n===n).length,1);
+});
+build({root,shops:hospitalShops,terrain:()=>18,toWorld:(x,z)=>({x,z,yaw:0})});
 root.updateMatrixWorld(true);
 const campus=names.map(n=>root.getObjectByName(n));
 test('Newtown hospital replaces ten surveyed footprints and steps up to the two roof pads',()=>{
