@@ -14474,8 +14474,97 @@ function wellingtonGrid({root,toWorld,terrain}){
   root.add(lines);
 }
 
+// Brooklyn Wind Turbine, OSM node 172485632 in Wellington local UTM.
+// Meridian Energy: 44 m hub, 20.8 m blades. Local +Z faces the prevailing NW wind.
+function brooklynWindTurbine({root,toWorld,terrain}){
+  const p=toWorld(-2520.72,2773.68);
+  const white=0xf3f5f3,trim=0xc1cacc,dark=0x42535b;
+  const material=asset('mat:brooklyn-wind',()=>new T.MeshStandardMaterial({
+    vertexColors:true,roughness:.61,metalness:.09,side:T.DoubleSide
+  }));
+  const fixed=asset('geo:brooklyn-tower',()=>{
+    const parts=[];
+    const put=(g,color,...args)=>parts.push([g,color,xform(...args)]);
+    const tube=(top,bottom,h,y,color)=>put(new T.CylinderGeometry(top,bottom,h,40),color,0,y,0);
+    tube(3.65,4,3,-1.27,0x999994);
+    tube(2.25,2.35,.42,.37,0xc4c3b9);
+    tube(1.02,1.89,43.5,22.25,white);
+    tube(1.94,1.94,.16,.65,trim);
+    tube(1.49,1.49,.075,22,trim);
+    tube(1.13,1.13,.39,42.65,dark);
+    for(let i=0;i<28;i++){
+      const a=i*Math.PI/14;
+      put(new T.CylinderGeometry(.055,.055,.13,6),dark,2.04*Math.sin(a),.64,2.04*Math.cos(a));
+    }
+    // Recessed service door, threshold, louvres and handrail.
+    const box=(x,y,z,w,h,d,c)=>put(new T.BoxGeometry(w,h,d),c,x,y,z);
+    box(0,1.84,-1.83,1.15,2.48,.16,dark);
+    box(0,1.84,-1.92,1.03,2.36,.05,trim);
+    box(.35,1.74,-1.97,.18,.05,.07,dark);
+    for(let i=0;i<6;i++)box(0,1+i*.075,-1.96,.65,.034,.04,dark);
+    for(let i=0;i<3;i++)box(0,.29+i*.12,-3+i*.32,1.44,.12,.33,trim);
+    for(const x of [-.68,.68]){
+      for(const z of [-3.12,-2.24])box(x,1,z,.052,1.36,.052,dark);
+      box(x,1.68,-2.68,.06,.06,.94,dark);
+    }
+    // Rounded direct-drive nacelle with a stepped generator housing.
+    put(new T.SphereGeometry(1,36,20),white,0,44,-.55,0,0,0,1.87,1.95,3.36);
+    for(const [z,r,d,c] of [[1.4,1.81,.86,trim],[1.84,1.77,.25,white],[2,1.49,.15,dark]])
+      put(new T.CylinderGeometry(r,r,d,40),c,0,44,z,Math.PI/2);
+    box(0,46.1,-1.25,.06,1.14,.06,dark);
+    box(0,46.65,-1.25,.8,.05,.05,trim);
+    const geo=mergeGeo(parts);
+    for(const [g] of parts)g.dispose();
+    return geo;
+  });
+  const moving=asset('geo:brooklyn-rotor',()=>{
+    // Radius, chord, thickness, twist (degrees), sweep, upwind deflection.
+    const sections=[[1.2,1.02,1.02,30,0,0],[2.5,1.1,.95,24,0,0],
+      [4.6,1.93,.64,18,.28,.03],[6.2,2.05,.48,13,.32,.06],
+      [10,1.62,.32,8,.21,.14],[15,1.13,.21,4,.07,.28],
+      [19.8,.67,.12,2,-.08,.51],[21.65,.36,.08,1,-.17,.73],[22,.07,.04,0,-.22,1.05]];
+    const vertices=[],indices=[],n=20;
+    sections.forEach(([r,chord,thick,twist,sweep,bend],i)=>{
+      const a=twist*Math.PI/180;
+      for(let j=0;j<n;j++){
+        const t=j*2*Math.PI/n,u=Math.cos(t)*.5*chord,v=Math.sin(t)*.5*thick*(1-.38*Math.cos(t));
+        vertices.push(sweep+u*Math.cos(a)-v*Math.sin(a),r,bend+u*Math.sin(a)+v*Math.cos(a));
+        const k=i*n+j,l=i*n+(j+1)%n;
+        if(i)indices.push(k-n,k,l,l,l-n,k-n);
+      }
+    });
+    const blade=new T.BufferGeometry();
+    blade.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    blade.setIndex(indices);blade.computeVertexNormals();
+    const nose=new T.SphereGeometry(1,36,20);
+    const parts=[[nose,white,xform(0,0,.27,0,0,0,1.46,1.46,1.93)]];
+    for(let i=0;i<3;i++)parts.push([blade,white,xform(0,0,0,0,0,i*2*Math.PI/3)]);
+    const geo=mergeGeo(parts);
+    blade.dispose();nose.dispose();
+    return geo;
+  });
+  const tower=new T.Mesh(fixed,material),rotor=new T.Mesh(moving,material);
+  tower.name='Brooklyn Wind Turbine';
+  tower.position.set(p.x,terrain(p.x,p.z),p.z);
+  tower.rotation.y=-.75*Math.PI+(p.yaw||0);
+  tower.castShadow=tower.receiveShadow=true;
+  rotor.name='Brooklyn · 44 m rotor';
+  rotor.position.set(0,44,2.72);
+  rotor.castShadow=true;
+  rotor.onBeforeRender=()=>{
+    // 12 rpm. The free-roam clock holds the blades still in paused photos.
+    rotor.rotation.z=.32-(game.race?.signalTime||0)*Math.PI*.4;
+    rotor.updateMatrixWorld(true);
+  };
+  tower.add(rotor);
+  root.add(tower);
+}
+
 function buildWellingtonLandmarks(options){
-  if(options?.campus&&options.toWorld&&options.terrain)wellingtonGrid(options);
+  if(options?.campus&&options.toWorld&&options.terrain){
+    wellingtonGrid(options);
+    brooklynWindTurbine(options);
+  }
   if(options?.campus&&options.yardSurface&&options.lotBeds)buildKaroriGarden(options);
   if(options?.campus)buildWellingtonCampus(options);
   for(const landmark of WELLINGTON_LANDMARKS.concat(options?.shops||[],options?.campus?WELLINGTON_MARAE.concat(WELLINGTON_KELBURN):[])){
