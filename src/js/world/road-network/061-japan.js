@@ -2380,6 +2380,12 @@ function makeNationWorld(cfg){
           const sameStream=()=>valid()&&active===stream;
           built.features=windowFeatures(map);
           const api=Object.assign(Object.create(N.api),built.features,{terrain});
+          // Build the overlay against the pending roads and DEM before its
+          // first tile. Publish those same meshes with their terrain cuts.
+          if(map.overlayLandmarks?.length)api.prepareOverlays=()=>{
+            built.overlayRoot=new T.Group();
+            api.buildCityOverlays(built.overlayRoot,map,terrain);
+          };
           try{
             next=await prepareStreamWindow(built.track,api,sameStream,async pending=>{
               const goal=nav.goal,previous=nav.route;
@@ -3057,8 +3063,15 @@ function makeNationWorld(cfg){
         mesh.castShadow=mesh.receiveShadow=true;
         root.add(mesh);
       }
+      const built=N.currentBuilt;
+      if(built.overlayRoot){
+        for(const child of [...built.overlayRoot.children])root.add(child);
+        delete built.overlayRoot;
+      }else N.api.buildCityOverlays(root,built.map,N.terrain);
+    },
+    buildCityOverlays(root,map,terrain){
       const lotBeds=game.track.lotBeds=[];
-      const cityOverlays=new Set((N.currentBuilt?.map.overlayLandmarks||[]).map(item=>item.overlay));
+      const cityOverlays=new Set((map.overlayLandmarks||[]).map(item=>item.overlay));
       for(const overlay of cityOverlays){
         overlay.api.buildLandmarks({
           root,campus:overlay.config.campus,shops:overlay.config.shops,displayModels:game.car?.models,
@@ -3076,7 +3089,7 @@ function makeNationWorld(cfg){
             return height;
           },
           toWorld:(x,z)=>{const p=cityToNation(overlay,x,z);return{x:p.x,z:p.z,yaw:overlayYaw(overlay,x,z,0)}},
-          terrain:(x,z)=>N.terrain(x,z),
+          terrain,
         });
       }
     },

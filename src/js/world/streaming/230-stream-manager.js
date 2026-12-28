@@ -81,7 +81,10 @@ async function prepareStreamWindow(track,api,current,prepareRoute,arriving=false
   try{
     await pause();
     if(!current()||stream!==S)return;
-    withStreamWindow(next,()=>nzRefreshHarbourBridge(next));
+    withStreamWindow(next,()=>{
+      api.prepareOverlays?.();
+      nzRefreshHarbourBridge(next);
+    });
     while(current()&&stream===S){
       const ready=withStreamWindow(next,()=>{
         const {x,z}=(typeof carFocus==="function"?carFocus():game.car).position;

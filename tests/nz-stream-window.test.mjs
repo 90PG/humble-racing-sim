@@ -585,3 +585,27 @@ test('phone low quality retains a 300 metre terrain radius even during load shed
     assert.equal(stream.detailRadius.value,300);
   }
 });
+
+test('replacement tiles see the new landmark beds before sampling terrain',async()=>{
+  const {ctx,stream,old,track,api}=setup();
+  let builds=0,tiles=0;
+  const bed=y=>y-.25;
+  api.prepareOverlays=()=>{
+    assert.equal(ctx.game.track,track);
+    assert.equal(ctx.cityApi,api);
+    track.lotBeds=[bed];
+    builds++;
+  };
+  ctx.buildTile=function*(ix,iz){
+    assert.equal(ctx.game.track.lotBeds[0],bed);
+    tiles++;
+    return {ix,iz,h:[bed(116)]};
+  };
+  const next=await ctx.prepareStreamWindow(track,api,()=>true,null,true);
+  assert.equal(builds,1);
+  assert.ok(tiles>0);
+  assert.equal(next.tiles.get('0,0').h[0],115.75);
+  assert.equal(ctx.stream,stream);
+  assert.equal(ctx.game.track,old);
+  assert.equal(old.lotBeds,undefined);
+});
