@@ -51,6 +51,8 @@ const BLOCKS = [
     'src/data/nz-scenic-dem.js',
     'src/data/nz-landmark-dem.js',
     'src/data/nz-makara.js',
+    // terrain 独立成文件：Mākara 扩展后单文件超 ZCode Sites 25MB 上限（网页版两段 <script> 顺序合并）
+    'src/data/nz-makara-terrain.js',
     'src/data/nation-tracks.js',
     'src/js/world/track/020-stages.js',
     'src/js/world/track/020-default-stages.js',
@@ -322,7 +324,8 @@ function pageShell({nz=false}={}) {
 }
 function assemble(blocks, injects = {}) {
   let html = pageShell(injects).replace('@@trail-script@@', injects.trailSrc
-    ? '<script src="' + injects.trailSrc + '"></script>' : '').replace('@@audio-script@@', injects.audioSrc
+    ? '<script src="' + injects.trailSrc + '"></script>'
+      + (injects.terrainSrc ? '<script src="' + injects.terrainSrc + '"></script>' : '') : '').replace('@@audio-script@@', injects.audioSrc
     ? '<script src="' + injects.audioSrc + '"></script>'
     : '');
   const mapSource = blocks.flatMap(b => b.files).find(f => f.file.endsWith('/511-bigmap.js'));
@@ -431,11 +434,15 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   // single-file offline build self-contained and the HD page under 25 MiB.
   const dataBlock=blocks.find(b=>b.ph==='@@data@@');
   const trailFile=dataBlock.files.find(f=>f.file==='src/data/nz-makara.js');
+  const terrainFile=dataBlock.files.find(f=>f.file==='src/data/nz-makara-terrain.js');
   const trailPath='data/nz-makara.js',trailBytes=Buffer.byteLength(trailFile.text);
-  if(trailBytes>HD_WEB_LIMIT)throw Error('Wellington trail data exceeds the web asset limit');
+  const terrainPath='data/nz-makara-terrain.js',terrainBytes=Buffer.byteLength(terrainFile.text);
+  if(trailBytes>HD_WEB_LIMIT||terrainBytes>HD_WEB_LIMIT)throw Error('Wellington trail data exceeds the web asset limit');
   new vm.Script(trailFile.text,{filename:trailPath});
+  new vm.Script(terrainFile.text,{filename:terrainPath});
   const trailSrc=trailPath+'?v='+require('node:crypto').createHash('sha256').update(trailFile.text).digest('hex').slice(0,12);
-  dataBlock.files=dataBlock.files.filter(f=>f!==trailFile);
+  const terrainSrc=terrainPath+'?v='+require('node:crypto').createHash('sha256').update(terrainFile.text).digest('hex').slice(0,12);
+  dataBlock.files=dataBlock.files.filter(f=>f!==trailFile&&f!==terrainFile);
   const packs = {};
   // 生成页面前登记全国包清单。
   const nzCopied = [];
@@ -574,7 +581,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     + 'window.WELLINGTON_IMAGERY_LIVE=' + JSON.stringify(IMAGERY_LIVE_NZ) + ';\n'
     + 'window.WELLINGTON_HD=true;\n';
   const audio = webAudioAsset(HD_WEB_LIMIT);
-  const html = assemble(blocks, { data: inject, nz: true, trailSrc, audioSrc: audio.url });
+  const html = assemble(blocks, { data: inject, nz: true, trailSrc, terrainSrc, audioSrc: audio.url });
   check(blocks, html);
   if (Buffer.byteLength(html) > HD_WEB_LIMIT) throw new Error(`HD 网页版页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB 超过 25MB`);
   for (const b of blocks) for (const f of b.files) {
@@ -589,10 +596,11 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     corrCopied.push(['data/' + t.url, bytes.length]);
   }
   emit(trailPath,trailFile.text);
+  emit(terrainPath,terrainFile.text);
   emit(audio.path, audio.script);
   emit('index.html', html);
   const all = [
-    [audio.path, audio.bytes], [trailPath,trailBytes],
+    [audio.path, audio.bytes], [trailPath,trailBytes], [terrainPath,terrainBytes],
     ...blocks.flatMap(b => b.files).flatMap(f => [...(f.webGz ? [[f.webPath, f.webGz.length]] : []), ...(f.webParts || []).map(p => [p.name, p.gz.length])]),
     ...nzCopied.map(([src, size]) => [`data/${path.basename(src)}`, size]),
     ...navCopied,
@@ -685,7 +693,7 @@ function buildWeb(outDir) {
       'src/js/world/062-wellington-landmarks.js'],
   };
   const exclude = WEB_SITE_EXCLUDE[WEB_SITE];
-  if(exclude)exclude.push('src/data/nz-map-land.js','src/data/nz-huka.js','src/data/nz-scenic-dem.js','src/data/nz-landmark-dem.js','src/data/nz-makara.js','src/data/nz-hill-profiles.js');
+  if(exclude)exclude.push('src/data/nz-map-land.js','src/data/nz-huka.js','src/data/nz-scenic-dem.js','src/data/nz-landmark-dem.js','src/data/nz-makara.js','src/data/nz-makara-terrain.js','src/data/nz-hill-profiles.js');
   if (exclude) for (const b of blocks) b.files = b.files.filter(f => !exclude.includes(f.file));
   // japan 口径补拼 063-imagery（该文件只在 HD 的 hdSources 里拼接；地面贴图消费下面的 IMAGERY_LIVE 注入）。
   // 文件内只有 window/typeof 守卫的模块级语句，插在 061-japan 之后即安全

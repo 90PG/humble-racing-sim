@@ -125,7 +125,7 @@ test('slow turns lean inward and a held hop clears both tyres once before settli
   assert.ok(!airborne&&Math.abs(car.position.y)<.001);
 });
 
-const park=makaraTrails(vm.runInNewContext(fs.readFileSync('src/data/nz-makara.js','utf8')+';NZ_MAKARA'));
+const park=makaraTrails(vm.runInNewContext(fs.readFileSync('src/data/nz-makara.js','utf8')+fs.readFileSync('src/data/nz-makara-terrain.js','utf8')+';NZ_MAKARA'));
 
 test('manual steering ignores legacy trail guidance and returns to centre',()=>{
   const {car,run}=ride();

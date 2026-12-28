@@ -14,6 +14,7 @@ const file=name=>path.join(out,name);
 fs.mkdirSync(out,{recursive:true});
 const audit=read('coverage.json');
 const data=JSON.parse(fs.readFileSync('src/data/nz-makara.js','utf8').split('const NZ_MAKARA=')[1].trim().slice(0,-1));
+data.terrain=JSON.parse(fs.readFileSync('src/data/nz-makara-terrain.js','utf8').split('Object.assign(NZ_MAKARA,{terrain:')[1].trim().slice(0,-2));
 if(data.version!==2)throw Error('First rebuild src/data/nz-makara.js');
 const hints=makaraTrails(data).segments.flatMap(({a,b})=>[a,b].map(p=>({
   x:Math.round(p.x*100),z:Math.round(p.z*100)

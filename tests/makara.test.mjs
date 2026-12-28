@@ -7,7 +7,7 @@ import {makaraTile} from '../src/js/presentation/three-renderer/makara-mesh.mjs'
 import {layout} from '../tools/makara/layout.mjs';
 import {sources} from '../tools/makara/sources.mjs';
 
-const data=vm.runInNewContext(fs.readFileSync('src/data/nz-makara.js','utf8')+';NZ_MAKARA');
+const data=vm.runInNewContext(fs.readFileSync('src/data/nz-makara.js','utf8')+fs.readFileSync('src/data/nz-makara-terrain.js','utf8')+';NZ_MAKARA');
 const report=JSON.parse(fs.readFileSync('reference/makara-peak/coverage.json'));
 const park=makaraTrails(data);
 const close=(a,b,tolerance=.001)=>assert.ok(Math.abs(a-b)<tolerance,a+' ≠ '+b);
