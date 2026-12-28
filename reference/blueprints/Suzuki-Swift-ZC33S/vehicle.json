@@ -70,37 +70,37 @@
     "boostRate": 8.3
   },
   "paint": {
-    "source": "https://www.suzuki.co.jp/release/a/2017/0913/",
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2021/12/Suzuki-Swift-Sport-2021-JPN.pdf#page=15",
     "options": [
       {
         "id": "champion-yellow-4",
         "name": {"en": "Champion Yellow 4", "zh": "冠军黄 4 号"},
-        "hex": "#ffdc14",
+        "hex": "#eed848",
         "press": true
       },
       {
         "id": "super-black",
         "name": {"en": "Super Black Pearl", "zh": "超黑珍珠"},
-        "hex": "#1e2127",
+        "hex": "#393a3d",
         "press": false
       },
       {
         "id": "burning-red",
         "name": {"en": "Burning Red Pearl Metallic", "zh": "烈焰红珍珠金属漆"},
-        "hex": "#b61b2c",
+        "hex": "#de484f",
         "press": false
       },
       {
         "id": "speedy-blue",
         "name": {"en": "Speedy Blue Metallic", "zh": "疾速蓝金属漆"},
-        "hex": "#1674b8",
+        "hex": "#0476ba",
         "press": false
       },
-      {"id": "pure-white", "name": {"en": "Pure White Pearl", "zh": "纯白珍珠"}, "hex": "#f1f0ea", "press": false},
+      {"id": "pure-white", "name": {"en": "Pure White Pearl", "zh": "纯白珍珠"}, "hex": "#ecf0ef", "press": false},
       {
         "id": "premium-silver",
         "name": {"en": "Premium Silver Metallic", "zh": "尊贵银金属漆"},
-        "hex": "#aeb4b9",
+        "hex": "#adaeb0",
         "press": false
       }
     ]

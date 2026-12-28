@@ -177,6 +177,23 @@ async function review({car,object,faces,images,cad,scale,stats}){
     project(panel,0,110,700,348,{angle:39,pitch:9,distance:7.6,span:4.75,center:[0,.64,.02]},true);
     project(panel,0,458,700,348,{angle:-143,pitch:8,distance:7.6,span:4.75,center:[0,.64,-.06]},true);
     save('column',panel);
+
+    // Render all launch finishes on the same assembled car before varying the lights.
+    const palette=layer(1320,600,'#f3f5f7'),materials=new Set();
+    const original=car.palette.find(option=>option.press).hex;
+    scene.traverse(({material})=>{
+      if(material?.color?.getHexString()===original.slice(1))materials.add(material);
+    });
+    if(!materials.size)throw Error('Missing body paint: '+car.id);
+    for(const [i,option] of car.palette.entries()){
+      for(const m of materials)m.color.set(option.hex);
+      const x=i%3*440,y=Math.floor(i/3)*300;
+      project(palette,x,y,440,248,{angle:52,pitch:9,span:4.8,distance:9},true);
+      label(palette,option.name.en,x+24,y+271,17);
+      label(palette,option.hex,x+330,y+271,16,'#536677');
+    }
+    for(const m of materials)m.color.set(original);
+    save('model-paint',palette);
   }
   const lighting=layer(1536,960,'#e9edf1');
   for(let col=0;col<3;col++){
@@ -232,7 +249,10 @@ try{
     file('photo-rear','photos/'+car.rearPhoto);
     const page=await browser.newPage({offline:true});
     await page.addScriptTag({content:three});
-    const model=dir?panels(code,0xffdc14):stock(car.id);
+    const {paint}=JSON.parse(readFileSync(new URL('vehicle.json',base)));
+    car.palette=paint.options;
+    const launch=paint.options.find(option=>option.press);
+    const model=dir?panels(code,parseInt(launch.hex.slice(1),16)):stock(car.id);
     const files=await page.evaluate(review,{car,...model,images,cad:!!dir,scale});
     if(files.column){
       columns.push(files.column);delete files.column;

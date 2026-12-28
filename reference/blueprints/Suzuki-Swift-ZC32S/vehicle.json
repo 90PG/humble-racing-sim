@@ -72,37 +72,37 @@
     "camR": -1.25
   },
   "paint": {
-    "source": "https://www.suzuki.co.jp/release/a/2011/1128/index.html",
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2017/06/Suzuki-Swift-Sport-2014-NZ.pdf#page=10",
     "options": [
       {
         "id": "champion-yellow-4",
         "name": {"en": "Champion Yellow 4", "zh": "冠军黄 4 号"},
-        "hex": "#ffdc14",
+        "hex": "#eed848",
         "press": true
       },
       {
         "id": "super-black",
         "name": {"en": "Super Black Pearl", "zh": "超黑珍珠"},
-        "hex": "#1e2127",
+        "hex": "#393a3d",
         "press": false
       },
       {
         "id": "ablaze-red-2",
         "name": {"en": "Ablaze Red Pearl 2", "zh": "炽红珍珠 2 号"},
-        "hex": "#c12836",
+        "hex": "#b52329",
         "press": false
       },
       {
         "id": "boost-blue",
         "name": {"en": "Boost Blue Pearl Metallic", "zh": "加速蓝珍珠金属漆"},
-        "hex": "#23639e",
+        "hex": "#045aa1",
         "press": false
       },
-      {"id": "snow-white", "name": {"en": "Snow White Pearl", "zh": "雪白珍珠"}, "hex": "#efefeb", "press": false},
+      {"id": "snow-white", "name": {"en": "Snow White Pearl", "zh": "雪白珍珠"}, "hex": "#e0e3ea", "press": false},
       {
         "id": "premium-silver",
         "name": {"en": "Premium Silver Metallic", "zh": "尊贵银金属漆"},
-        "hex": "#aeb4b9",
+        "hex": "#adaeb0",
         "press": false
       }
     ]
