@@ -124,10 +124,19 @@ test('M Sport rear insert has a recessed centre above the stock exhausts',()=>{
   }
 });
 
-test('E90 M3 keeps the installed E90 sedan tail lamp outline on both sides',()=>{
-  for(const side of [-1,1]){
-    const outline=(id,lift)=>lens(id,'tail',side).map(([x,y])=>[x,y+lift]).sort((a,b)=>a[0]-b[0]);
-    assert.deepEqual(outline('e90m3',0),outline('e90',15));
+test('LCI rear lenses follow the M3 and Touring elevations without internal trim',()=>{
+  // 2009 BMW M3 p.31 and Sports Wagon p.28, mm from the vehicle centre.
+  for(const [id,stations] of [
+    ['e90m3',[[394,887],[574,920],[585,950],[664,958],[730,883],[756,775],[466,759]]],
+    ['e91330i',[[405,874],[633,906],[643,939],[683,941],[719,927],[799,716],[497,735]]],
+  ]){
+    const {mesh}=CAR_SHAPES[id],red=new Set(mesh.tail);
+    for(const group of ['metal','trim'])assert.ok(!mesh[group].some(i=>red.has(i)),id+' uninterrupted lens');
+    for(const side of [-1,1]){
+      const points=lens(id,'tail',side);
+      for(const [x,y] of stations)
+        assert.ok(points.some(([u,v])=>Math.hypot(x-u,y-v)<6),id+' outline '+[x,y]);
+    }
   }
 });
 
@@ -272,10 +281,71 @@ test('pre-LCI E90 lid rises at the lamp and sits behind the bumper shelf',()=>{
   for(const id of ['e90','e90323'])for(const side of [-1,1]){
     const points=lens(id,'paint',side);
     const station=(x,y)=>points.find(([u,v,z])=>u===x&&v===y-15&&z<-2200);
-    const bumper=station(369,575),lip=station(342,652),seat=station(342,642);
-    assert.ok(bumper&&lip&&seat,id+' loading edge');
-    assert.ok(bumper[2]+40<lip[2]&&lip[2]<seat[2],id+' recessed shut line');
-    assert.ok(points.some(([x,y,z])=>x>390&&x<420&&y===665&&z<-2250),id+' lid corner');
-    assert.ok(station(284,696)[2]>lip[2]+25,id+' plate recess');
+    const bumper=station(369,575),lip=station(404,647);
+    const shelf=station(369,605);
+    assert.ok(!points.some(([x,y,z])=>x<=420&&y>605-15&&y<647-15&&z<-2250),
+      id+' uninterrupted shelf below the lid');
+    assert.ok(bumper&&lip&&shelf,id+' loading edge');
+    assert.ok(bumper[2]<shelf[2]&&shelf[2]<lip[2]&&bumper[2]+50<lip[2],id+' projecting bumper shelf');
+    const arc=[lip,station(456,659),station(490,680),station(515,716)];
+    let slope=0;
+    for(let i=1;i<arc.length;i++){
+      const [x,y,z]=arc[i],prev=arc[i-1];
+      const rise=(y-prev[1])/(x-prev[0]);
+      assert.ok(rise>slope&&z>prev[2],id+' lid turns up to the lens');
+      slope=rise;
+    }
+    assert.ok(station(492,645)[2]<arc[2][2]-10,id+' bumper sweeps aft below the lamp');
+    assert.ok(station(256,696)[2]>station(260,681)[2]+30,id+' plate recess');
+  }
+});
+
+test('E90 M3 rear matches the sedan loading shelf, vent and paired cutouts',()=>{
+  // BMW 2009 M3 brochure p.31, rear elevation scaled to 1817 mm.
+  for(const side of [-1,1]){
+    const paint=lens('e90m3','paint',side);
+    const at=(x,y)=>paint.find(([u,v,z])=>Math.abs(u-x)<10&&Math.abs(v-y)<8&&z<-2250);
+    const crown=at(355,625),lid=at(355,660);
+    assert.ok(crown&&lid&&lid[2]-crown[2]>50,'bumper projects behind the lid');
+    const arc=[at(404,666),at(456,677),at(490,697),at(515,725)];
+    let slope=0;
+    for(let i=1;i<arc.length;i++){
+      const [x,y,z]=arc[i],prev=arc[i-1];
+      const rise=(y-prev[1])/(x-prev[0]);
+      assert.ok(rise>slope&&z>prev[2],'M3 lid corner turns up toward lamp');
+      slope=rise;
+    }
+    assert.ok(at(526,661)[2]<arc[3][2]-8,'M3 lower lamp return');
+    assert.ok(!paint.some(([x,y,z])=>x<400&&y>626&&y<666&&z<-2250),'single loading shelf');
+    const vent=lens('e90m3','grille',side).filter(([x,y,z])=>x>310&&x<350&&y>370&&z<-2250);
+    assert.equal(vent.length,2);
+    assert.ok(vent.every(([,y])=>y>=370&&y<=455));
+    assert.ok(at(150,285)&&at(420,285)&&at(178,245)&&at(394,245),'raised exhaust bridge');
+  }
+});
+
+test('pre-LCI E90 tail lenses are solid red with no boot trim below',()=>{
+  for(const id of ['e90','e90323']){
+    const {mesh}=CAR_SHAPES[id],red=new Set(mesh.tail);
+    assert.ok(red.size>0);
+    for(const group of ['metal','trim']){
+      assert.ok(!mesh[group].some(i=>red.has(i)),id+' uninterrupted lens');
+      for(const side of [-1,1])
+        assert.ok(!lens(id,group,side).some(([x,y,z])=>x>390&&x<650&&y>630&&y<970&&z<-2150),id+' clean boot');
+    }
+  }
+});
+
+test('E90 M3 rear quarter stays planar around the outer lamp return',()=>{
+  for(const side of [-1,1]){
+    const points=lens('e90m3','paint',side).filter(([x,y,z])=>
+      x>=660&&x<=835&&y>=605&&y<=990&&z<-1980&&z>-2270);
+    assert.ok(points.length>=10);
+    const plane=points.find(([x,y])=>x===750&&y===741);
+    assert.ok(plane);
+    for(const [x,y,z] of points){
+      if(x<694&&y>900)continue; // The rolled upper brow has its own plane.
+      assert.ok(Math.abs(z-plane[2]-1.32*(x-750)-.08*(y-741))<.01,[x,y,z].join());
+    }
   }
 });

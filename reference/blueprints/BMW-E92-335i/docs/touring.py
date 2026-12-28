@@ -106,17 +106,18 @@ def hatch(body, bumper, floor, apron):
     body.strip('paint',bumper[1:5],lip[1:5])
     body.face('paint',bumper[4],bumper[5],bumper[6],lip[5],lip[4])
     body.strip('paint',lip[:4],root)
-    toe = (799,711,-2005) if late else (791,710,-1999)
+    toe = (799,714,-2004) if late else (791,710,-1999)
     outer = [(590,728,-2228-depth),(714,718,-2127),(775,715,-2044),toe]
+    if late:
+        outer[1:3] = [(714,719,-2127),(775,715,-2044)]
     body.face('paint',root[3],lip[3],lip[4],outer[1])
     body.face('paint',outer[1],lip[4],lip[5],toe,outer[2])
-    # Project both edges of the uninterrupted red lens. The inner edge
-    # on the facelift is steeper and has a shoulder at the hatch joint.
+    # The facelift has a steeper inner edge and a step at the hatch joint.
     if late:
         start = (406,874,-2267)
-        inner = [(453,774,-2268),(482,740,-2259),(531,729,-2244)]
-        crown = [(632,905,-2207),(641,935,-2197),(676,938,-2160),
-                 (731,912,-2110),(789,765,-2009)]
+        inner = [(453,774,-2268),(470,751,-2268),(497,735,-2266),(550,729,-2255)]
+        crown = [(633,906,-2207),(643,939,-2192),(683,939,-2175),
+                 (719,925,-2142),(789,766,-2010)]
     else:
         start = (415,871,-2257)
         inner = [(428,845,-2260),(486,769,-2256),(554,733,-2243)]
@@ -150,3 +151,5 @@ def under_glass(body,back):
     body.face('paint',*edge[:3],back[1],back[0])
     body.face('paint',*edge[2:5],back[2],back[1])
     body.face('paint',*edge[4:],back[2])
+    if body.lci:
+        body.split(edge[5],edge[6],(702,934,-2157))

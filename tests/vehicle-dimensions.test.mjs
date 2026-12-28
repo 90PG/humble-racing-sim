@@ -419,7 +419,7 @@ test('pre-LCI 323i M Sport shares the E90 shell and has a left pair of exhaust t
   for(const part of ['glass','roof','frame','head','tail','housing','mirror']){
     assert.equal(mesh[part],CAR_SHAPES.e90.mesh[part],part);
   }
-  assert.equal(shell.children.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0),806);
+  assert.equal(shell.children.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0),906);
   assert.deepEqual(sp.tyreProfile,[[45,17],[40,17]]);
   assert.deepEqual(sp.tyreW,[225,255]);
   for(const axle of [0,1]){
@@ -3464,7 +3464,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['fd2',890,950,626],['fl5',940,920,null],['ek9',860,700,590],['ek9race',860,700,590],
     ['ek9fl',865,700,594],['ek9flrace',865,700,594],['ek9rx',865,700,594],
     ['ef8',810,690,null],['ef9',794,701,null], // EF9 overhangs from FIA A-5400, p. 2
-    ['eg6',800,700],['dc5',925,890,null],['dc5raunz',925,890,null],['dc5fl',915,900,null],['dc5is',925,890,null],['dc5s',915,900,null],['dc5saunz',915,900,null],['e90',755,1005,818],['e90323',755,1010,806],['f45tourer',850,822,400],
+    ['eg6',800,700],['dc5',925,890,null],['dc5raunz',925,890,null],['dc5fl',915,900,null],['dc5is',925,890,null],['dc5s',915,900,null],['dc5saunz',915,900,null],['e90',755,1005,918],['e90323',755,1010,906],['f45tourer',850,822,400],
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],

@@ -285,9 +285,9 @@ class Body:
     def apron(self,x):
         # The M Sport valance has a level painted edge above a recessed
         # centre strip. The Touring moulding sits slightly higher.
-        if self.m and self.two_door:
+        if self.m:
             return self.socket_plane(x,360) if x<410 else (x,378,-self.back+116)
-        y = 419 if self.m else 425 if self.tour else 416
+        y = 425 if self.tour else 416
         return self.socket_plane(x,y)
 
     def socket_plane(self,x,y):
@@ -295,9 +295,9 @@ class Body:
 
     def valance_foot(self,x):
         # The insert tucks up under the centre and deepens at the outlets.
-        if self.m and self.two_door:
+        if self.m:
             return self.socket_plane(x,246 if x else 284) if x<410 else (x,279,-self.back+164)
-        return self.socket_plane(x,184 if self.m else 258-.037*x)
+        return self.socket_plane(x,258-.037*x)
 
     def outlet(self,left,right,x,r,side):
         # Back bumper centre is one inclined plane. Connect the socket to
@@ -318,12 +318,10 @@ class Body:
             self.face('grille',seat[0],seat[1],d,e,sides=(side,))
             return
         mat = 'trim' if (self.m and x) or not self.m else 'paint'
-        if self.m and self.two_door and x:
+        if self.m and x:
             mat = 'grille'
-        if self.sedan:
-            mat = "paint"
         if x is None:
-            if self.m and self.two_door:
+            if self.m:
                 # Short vertical returns around each pair of pipes,
                 # with a level bridge between the two cutouts.
                 u = 149 if not left else 419
@@ -356,10 +354,8 @@ class Body:
 
     def tail(self):
         b,m,t,s = self.back,self.m,self.tour,self.sedan
-        if m and self.two_door:
+        if m:
             holes = [(0,None),(178,None),(286,237),(394,335),(612,None)]
-        elif m:
-            holes = [(0,0),(286,237),(408,335),(612,None)]
         elif self.code.endswith('335i'):
             holes = [(0,0),(405,None),(612,514)]
         else:
@@ -370,21 +366,21 @@ class Body:
                     x = None
                 self.outlet(left,right,x,40 if m else 46 if self.code.endswith('335i') else 37,side)
         middle = [u for u,_ in holes]
-        xs = [0,392,502,612,742,813,self.rx] if self.lci else [0,350,464,612,742,813,self.rx]
         def row(heights,depths):
             return [(x,h,d-b) for x,h,d in zip(xs,heights,depths)]
-        floor = [(u,184,-b+117.2) for u in middle]+[
-            (728,208,-b+169),(784,247,-b+238),(self.rx-43,256,self.rz+49)]
-        high = [(u,419,-b+42) for u in middle]+[
-            (737,419,-b+99),(807,419,-b+182),(self.rx-9,419,self.rz-7)]
-        if not s:
-            floor = [self.valance_foot(u) for u in middle]+[
-                (683,213 if m else 232,-b+199),(739,238,-b+289),(self.rx-12,248,self.rz+67)]
-            high = [self.apron(u) for u in middle]+[
-                (693,419,-b+144),(753,419,-b+235),(self.rx,419,self.rz+24)]
-        if m and self.two_door:
-            floor[-3:] = [(682,222,-b+192),(730,222,-b+266),(755,245,self.rz+53)]
-            high[-3:] = [(696,387,-b+149),(750,374,-b+246),(777,360,self.rz+16)]
+        floor = [self.valance_foot(u) for u in middle]
+        high = [self.apron(u) for u in middle]
+        if s:
+            # M3 Sedan, BMW 2009 p.31. Shorter overhang, wider return
+            # around the quarter and a level bridge between both pairs.
+            floor += [(681,269,-2218),(731,220,-2182),(789,226,-2060)]
+            high += [(833,369,-2068)]
+        elif m:
+            floor += [(682,222,-b+192),(730,222,-b+266),(755,245,self.rz+53)]
+            high += [(696,387,-b+149),(750,374,-b+246),(777,360,self.rz+16)]
+        else:
+            floor += [(683,232,-b+199),(739,238,-b+289),(self.rx-12,248,self.rz+67)]
+            high += [(693,419,-b+144),(753,419,-b+235),(self.rx,419,self.rz+24)]
         if not m:
             # Wrap the graphite insert onto the corner before it tapers
             # to meet the lower painted return.
@@ -393,13 +389,9 @@ class Body:
             self.face('trim',high[-4],p,q,floor[-4])
             self.face('paint',high[-4],high[-3],floor[-3],q,p)
             self.strip('paint',floor[-3:],high[-3:])
-        else:
+        elif not s:
             self.strip('paint',floor[-4:],high[-4:])
-        bumper = row([511,511,511,511,518,541,570],[0,6,12,32,84,153,b+self.rz])
-        if s:
-            bumper[2:] = [(465,536,-2360),(540,540,-2340),(670,552,-2293),
-                          (771,563,-2198),(self.rx,575,-2085)]
-        if not s:
+        if not m:
             xs = [0,365,510,612,690,748,self.rx]
             corner = [0,28,56,85,125,183,b+self.rz]
             if t:
@@ -408,31 +400,43 @@ class Body:
             if self.two_door:
                 # Keep the crease parallel to the plate sill, then roll
                 # away under the outer lamp instead of twisting the apron.
-                inset = 3.111 if not (self.m or self.lci or self.open) else 11
+                inset = 3.111 if not (self.lci or self.open) else 11
                 bumper[1] = (364,538,-b+inset)
                 bumper[2:6] = [(500,538,-b+46),(610,538,-b+96),
                                (695,544,-b+168),(756,552,-b+255)]
         # Match the socket panel to the bumper without losing any intermediate edges.
-        if m and self.two_door:
+        if m:
             # Rear elevation: a level bumper crown, a narrow centre vent
             # above the paired tips and a rolled shoulder on each side.
-            bumper = [(0,625,-b),(364,625,-b+12),(490,625,-b+41),
-                      (610,625,-b+93),(691,621,-b+162),(757,606,-b+250),
-                      (791,580,self.rz)]
-            lower = [(0,382,-b+48),(323,382,-b+54),(394,382,-b+62)]
-            upper = [(0,455,-b+25),(343,455,-b+33),(394,455,-b+41),
-                     (619,455,-b+104),(705,447,-b+159),(761,425,-b+248),(785,410,self.rz)]
+            if not s:
+                bumper = [(0,625,-b),(364,625,-b+12),(490,625,-b+41),
+                          (610,625,-b+93),(691,621,-b+162),(757,606,-b+250),
+                          (791,580,self.rz)]
+                lower = [(0,382,-b+48),(323,382,-b+54),(394,382,-b+62)]
+                upper = [(0,455,-b+25),(343,455,-b+33),(394,455,-b+41),
+                         (619,455,-b+104),(705,447,-b+159),(761,425,-b+248),(785,410,self.rz)]
+            else:
+                bumper = [(0,626,-b),(355,626,-2384),(502,626,-2368),
+                          (621,626,-2346),(717,622,-2304),(802,595,-2210),(825.41,584,-2085)]
+                lower = [(0,377,-2344),(326,377,-2339),(394,390,-2331)]
+                upper = [(0,450,-2371),(341,450,-2361),(394,450,-2356),
+                         (619,450,-2313),(712,447,-2274),(787,435,-2199),(826.49,412,-2077)]
             self.face('paint',*high[:4],*reversed(lower))
             self.face('grille',*lower[:2],upper[1],upper[0])
             self.face('paint',lower[1],lower[2],upper[2],upper[1])
             self.face('paint',high[3],lower[2],upper[2],upper[3],high[4])
-            self.strip('paint',high[4:],upper[3:])
+            if s:
+                self.face('paint',high[4],floor[4],floor[5],upper[4],upper[3])
+                self.face('paint',floor[5],floor[6],upper[5],upper[4])
+                self.face('paint',floor[6],floor[7],high[-1],upper[-1],upper[5])
+            else:
+                self.strip('paint',high[4:],upper[3:])
             self.strip('paint',upper,bumper)
         else:
             self.face('paint',*high[:-3],*reversed(bumper[:4]))
             self.strip('paint',high[-4:],bumper[3:])
-        self.heel = floor if m else [*floor[:-3],q,*floor[-3:]]
-        if self.m and self.two_door:
+            self.heel = [*floor[:-3],q,*floor[-3:]]
+        if m:
             self.heel = [floor[0],self.socket_plane(149,284),*floor[1:4],
                          self.socket_plane(419,284),*floor[4:]]
         if self.two_door:
@@ -442,58 +446,105 @@ class Body:
         elif t:
             touring.hatch(self,bumper,floor[-1],high[-1])
         else:
-            # E90 335i carrier in installed coordinates (+15 mm). Keep
-            # the sedan outline and wrap it onto the wider M3 shoulder.
-            lower = [(0,621,-2337),(350,621,-2324),(453,779,-2315),
-                     (490,762,-2306),(672.236,749,-2240),(764,744,-2140),(835,729,-2015)]
-            upper = [(0,890,-2337),(350,890,-2324),(458,922,-2300),
-                     (590,954,-2260),(682.836,961,-2210),(696,938,-2190),(753,853,-2146)]
-            tip = (399,890,-2319)
-            deck = row([1038,1036,1029,1016,987,958,910],[67,75,81,97,142,204,332])
-            deck[4:] = [(694,991,-2208),(759,942,-2124),(835,901,-1992)]
-            self.strip('paint',bumper,lower)
-            # Recess the plate face behind the surrounding boot pressing.
-            sill = [(0,680,-2310),(278,680,-2300)]
-            header = [(0,867,-2310),(319,867,-2298.525)]
-            self.strip('paint',lower[:2],sill)
-            self.strip('paint',sill,header)
-            self.strip('paint',header,upper[:2])
-            self.face('paint',lower[1],upper[1],header[1],sill[1])
-            self.face('paint',lower[1],lower[2],tip,upper[1])
-            self.face('tail',tip,lower[2],upper[2])
-            self.strip('tail',lower[2:6],upper[2:6])
-            self.face('tail',lower[5],upper[6],upper[5])
+            # 2009 M3 Sedan p.31. The inner lens follows the lid,
+            # stepping up to the taller outer lens across the shut line.
+            def lid(x,y):
+                return (x,y,-2321+.205*(x-395)-.06*(y-887))
+            # One plane around the outside of the lamp, from the bumper
+            # shelf to the deck. Keep the traced X/Y contour on that plane.
+            def quarter(x,y):
+                return (x,y,-2136+1.32*(x-750)+.08*(y-741))
+            def brow(x,y):
+                return (x,y,-2190.32+.91*(x-694)+.08*(y-986))
+            tip = lid(395,887)
+            step = (574,920,-2296)
+            lower = [(0,666,-2327),lid(355,666),lid(443,776),
+                     lid(466,759),quarter(661,744),quarter(750,741),quarter(832,729)]
+            side_rib = upper[-1]
+            upper = [(0,890,-2334),(350,890,-2324),step,
+                     brow(585,950),brow(661,958),quarter(694,939),quarter(747,842)]
+            deck = [(0,1021,-2330),(350,1019,-2321),(466,1015,-2314),
+                    (590,1006,-2290),quarter(694,986),quarter(759,946.57),quarter(834,901)]
+            # The lid lands on the bumper in the centre. Only the outer
+            # skin turns progressively forward under the taller LCI lamps.
+            corner = [lid(404,666),lid(456,677),lid(490,697),lid(515,725)]
+            turn = (526,661,-2298)
+            outer = quarter(654,661)
+            flank = quarter(830,608)
+            under = quarter(661,725)
+            self.strip('paint',bumper[:2],lower[:2])
+            self.face('paint',bumper[1],bumper[2],corner[0],lower[1])
+            self.face('paint',bumper[2],turn,corner[0])
+            for left,right in zip(corner,corner[1:]):
+                self.face('paint',turn,left,right)
+            self.strip('paint',bumper[2:4],[turn,outer])
+            self.face('paint',bumper[3],bumper[4],outer)
+            self.face('paint',*bumper[4:],flank,outer)
+            self.strip('paint',[turn,outer],[corner[-1],under])
+            self.face('paint',outer,flank,*reversed(lower[4:]),under)
+            self.face('paint',corner[-1],lower[3],lower[4],under)
+
+            # Sloped sides of the pressed plate pocket and overhanging lip.
+            opening = [(0,685,-2327),(260,685,-2319),(299,696,-2318),
+                       (317,719,-2318),upper[1],upper[0]]
+            def pocket(x,h):
+                return x,h,-2267+17*(h-700)/178
+            seat = [pocket(0,700),pocket(256,700),pocket(272,707),
+                    pocket(280,723),pocket(302,878),pocket(0,878)]
+            self.strip('paint',lower[:2],opening[:2])
+            self.strip('paint',opening,seat)
+            self.face('paint',*seat)
+            for left,right in zip(opening[1:4],opening[2:5]):
+                self.face('paint',lower[1],left,right)
+            bend = lid(416,824)
+            self.fan('paint',lower[3],[*reversed(corner),lower[1]])
+            self.fan('paint',lower[1],[lower[3],lower[2],bend,tip,upper[1]])
+            # A single lens. Sample the stepped top and rounded return
+            # on the sheet-metal boundary only (BMW M3 p.31).
+            self.face('tail',tip,step,lower[3],lower[2],bend)
+            self.face('tail',lower[3],step,upper[3],upper[4],lower[4])
+            self.face('tail',lower[4],upper[4],upper[5],lower[5])
+            turn = quarter(730,883)
+            self.face('tail',lower[5],upper[5],turn,upper[6])
             self.face('paint',lower[5],lower[6],upper[6])
-            shoulder = (825,850,-2035)
-            self.strip('paint',upper[:6],deck[:6])
+            self.split(lower[5],upper[6],quarter(756,775))
+            self.split(lower[3],lower[4],lid(510,754))
+            self.split(lower[2],lower[3],lid(454,766))
+            self.strip('paint',upper[:2],deck[:2])
+            self.face('paint',upper[1],step,upper[3],deck[3],deck[2],deck[1])
+            self.strip('paint',upper[3:6],deck[3:6])
             self.face('paint',upper[5],upper[6],deck[5])
-            self.face('paint',upper[6],shoulder,deck[6],deck[5])
-            self.face('paint',upper[6],lower[6],shoulder)
+            self.face('paint',upper[6],lower[6],deck[6],deck[5])
+            self.split(upper[5],upper[6],turn)
+            self.split(upper[4],upper[5],brow(680,953))
+            self.split(upper[3],upper[4],brow(633,957))
             self.split(upper[1],upper[2],tip)
-            self.rear_side = [floor[-1],high[-1],bumper[-1],lower[-1],shoulder,deck[-1]]
+            self.rear_side = [floor[-1],high[-1],side_rib,bumper[-1],flank,lower[-1],deck[-1]]
             self.deck = deck
             # Plain E90 plate on the sloping centre panel.
-            self.face('metal',*[(x,h,-2314+10*x/278) for x,h in
+            self.face('metal',*[(x,h,-2271+17*(h-700)/178) for x,h in
                                 [(0,733),(256,733),(256,864),(0,864)]],outward=(0,0,-1))
-        if m:
-            self.m_rear(self.deck,b)
+        if m and not self.open:
+            self.m_rear(self.deck)
 
-    def m_rear(self,deck,b):
-        # Mesh strip between the quad outlets.
+    def m_rear(self,deck):
+        # Painted low-profile spoiler, separately removable from the
+        # finished lid. Its base sits just inside the crown of the deck.
+        rings = []
         if self.sedan:
-            self.face('grille',*[(x,h,-b+39-.4565*(h-419)+.014*x) for x,h in
-                                [(0,421),(308,421),(332,434),(334,478),(0,478)]],
-                      outward=(0,0,-1))
-        if not self.open:
-            # Painted low-profile spoiler, separately removable from the
-            # finished lid. Its base sits just inside the crown of the deck.
-            rings = []
+            # Straight rear faces on each section. The last section ends
+            # below the deck so no vertical end cap shows at the shoulder.
+            for x,y,z,rise in [(0,1021,-2330,24),(350,1019,-2321,23),
+                               (590,1006,-2290,17),(665,992,-2212,-6)]:
+                rings.append([(x,y-10,z-3),(x,y+rise,z-3),
+                              (x,y+rise-2,z+13),(x,y-8,z+57)])
+        else:
             for (x,y,z),rise,slope in zip(deck[:5],[24,23,20,15,5],[6,5,5,2,-6]):
                 rings.append([(x,y-2,z+4),(x,y+rise,z),(x,y+rise-2,z+16),
                               (x,y+slope-2,z+56)])
-            for a,c in zip(rings,rings[1:]):
-                self.strip('wing',a+a[:1],c+c[:1])
-            self.face('wing',*rings[-1])
+        for a,c in zip(rings,rings[1:]):
+            self.strip('wing',a+a[:1],c+c[:1])
+        self.face('wing',*rings[-1])
 
     def arch(self,front):
         m = self.m
@@ -556,6 +607,11 @@ class Body:
         # This also keeps the slope of the deck from flipping at the arch.
         aft_y = waist+13 if front else waist+(self.deck[-1][1]-waist)*(aft_z-z)/(self.deck[-1][2]-z)
         aft = (fold[-1][0]-1,aft_y,aft_z)
+        if self.sedan and not front:
+            # Match the rear lip tangent through the full height of the
+            # return, and the deck plane above it.
+            aft = (876.0,888.533,aft_z)
+            fold[-1] = (876.0,*fold[-1][1:])
         if not self.sedan and not front:
             aft = (852 if not m else 856,aft_y,aft_z)
         if self.two_door:

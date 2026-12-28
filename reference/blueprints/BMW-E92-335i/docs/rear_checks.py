@@ -17,7 +17,7 @@ from msport import PHOTOS, load, put
 rear = {code:(name,width,pose) for code,name,width,pose,*_ in PHOTOS
         if name.startswith('rear-')}
 ROWS = [
-    ('e90','rear-quarter-2008-jp.jpg',650,(-160.55,9.48,1.68,111.82,417.73,190.27,3.86),
+    ('e90','rear-quarter-2008-jp.jpg',650,(-160.505,9.596,1.458,123.858,411.562,195.371,4.616),
      (42,151,532,421),'335i  ·  2008','Carsensor'),
     (None,'rear-M-Sport-LCI-2011-CarsBids.jpg',542,None,
      (110,102,540,339),'335i  ·  2011','Cars & Bids'),

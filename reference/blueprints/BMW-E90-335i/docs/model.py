@@ -268,16 +268,26 @@ paint(lower[2],lower[3],toe[2],toe[1])
 paint(outer,bend,fog_start,toe[2],toe[3])
 paint(outer,toe[3],toe[4],corner_fold)
 
-def transition(end,corners,height):
-    low = [end.point(0,0,height),end.joint(1,height)]
-    low.append(intersect(corners[1],corners[2],low[1],lambda h:end.joint(2,h)))
-    low.append(intersect(corners[2],corners[3],low[2],lambda h:end.edge(flank,lambda z:h)))
+def transition(end,corners):
+    # Round the M Sport bumper crown into the loading shelf. The outer
+    # end of the crease dies into the existing corner below the lamp.
+    crown = [(x,605,z+13) for x,y,z in corners[:3]]
+    fold = (666,645,-2220)
+    # End the bevel on the diagonal to the side panel. Both upper
+    # bands share the same crease, including on the longer Japanese shell.
+    def crease(x):
+        return (x,605,corners[2][2]+13+(x-corners[2][0])*
+                (corners[3][2]-corners[2][2])/(corners[3][0]-corners[2][0]))
+    wing = end.edge(flank,lambda z:680)
+    low = [*crown[:2],fold,wing]
+    crown.append(intersect(corners[3],corners[4],low[3],crease))
     for i in range(3):
-        paint(low[i],corners[i],corners[i+1],low[i+1])
-    paint(low[3],corners[3],corners[4])
-    return low
+        paint(corners[i],corners[i+1],crown[i+1],crown[i])
+    fan('paint',low[2],crown[2],crown[3],wing)
+    paint(low[3],crown[3],corners[3],corners[4])
+    return low,crown[:3]
 
-tail_low = transition(tail,bumper,621)
+tail_low,shelf = transition(tail,bumper)
 
 # Trace the two lights as cutouts on the flat lamp carriers. A colour
 # change is the only edge along a lens outline, even at grazing angles.
@@ -285,29 +295,61 @@ def carrier(label,low,high,brow,bottom,top,side_cut=()):
     if label=='tail':
         # The bumper shelf continues under the lamps. The lid turns up
         # inboard of each lens, with a recessed number-plate pressing.
-        sill = [tail.point(0,0,652),tail.point(0,342,652),tail.joint(1,680)]
-        seat = [(x,y-10,z+13) for x,y,z in sill]
-        fan('paint',seat[1],seat[0],low[0],low[1],seat[2])
-        band('paint',seat,sill)
+        # The bumper projects aft of the lid. Keep its shelf parallel
+        # to the lower edge of the pressing, then fade it into the wing.
+        sill = [(0,647,-2324),(404,647,-2324+.055*404),
+                (456,659,-2283),(490,680,-2270),tail.point(1,515,716)]
+        # One uninterrupted loading surface, from the bumper to the lid.
+        band('paint',shelf[:2],sill[:2])
+        # The outboard skin sweeps forward to the lamp while the
+        # loading surface meets the lower lid edge directly.
+        under_lamp = tail.joint(2,716)
+        turn = (492,645,low[2][2]-.36*(low[2][0]-492))
+        paint(shelf[1],shelf[2],sill[1])
+        fan('paint',turn,shelf[2],sill[1],sill[2],sill[3],sill[4])
+        paint(turn,low[2],shelf[2])
+        paint(turn,sill[4],under_lamp,low[2])
+        paint(low[2],under_lamp,low[3])
         lamp = bottom[0][0]
-        paint(low[1],seat[2],lamp)
-        paint(seat[2],sill[2],lamp)
-        base = [(0,696,-2267),(284,696,-2267)]
-        head = [(0,890,-2250),(310,890,-2250)]
-        lip = [tail.point(0,0,909),tail.point(0,328,909)]
-        band('paint',sill[:2],base)
-        band('paint',base,head)
-        band('paint',head,lip)
-        band('paint',lip,high[:2])
-        fan('paint',sill[1],base[1],head[1],lip[1])
-        fan('paint',sill[2],lamp,top[0][0],lip[1],sill[1])
-        paint(lip[1],top[0][0],high[1])
+        # A rolled edge around the pressing, a sloping return and a flat
+        # plate seat. The opening widens towards the overhanging brow.
+        lip = [tail.point(0,0,893),tail.joint(1,893)]
+        opening = [(0,681,-2318),(260,681,-2303.7),(296,691,-2301),
+                   (317,716,-2298),lip[1],lip[0]]
+        bevel = [(0,690,-2308),(257,690,-2295),(288,699,-2293),
+                 (306,720,-2291),(326,885,-2296+.055*326),(0,885,-2296)]
+        def seat(x,h):
+            return x,h,-2267+17*(h-696)/194
+        pocket = [seat(0,696),seat(256,696),seat(270,703),
+                  seat(277,723),seat(294,878),seat(0,878)]
+        band('paint',opening,bevel)
+        band('paint',bevel,pocket)
+        fan('paint',pocket[0],*pocket[1:])
+        band('paint',sill[:2],opening[:2])
+        fan('paint',sill[1],*opening[1:4])
+        # Carry the outer cheek of the recess up to the inner lamp tip.
+        cheek = tail.point(1,392,752)
+        fan('paint',cheek,sill[1],opening[3],lip[1],top[0][0],lamp,sill[3],sill[2],sill[1])
+        paint(lamp,sill[3],sill[4])
+        fan('paint',sill[4],*bottom[0][:3])
+        # Taper the brow into the lamp and roll the top edge into the deck.
+        brow_edge = [(0,924,-2302),(332,924,-2302+.055*332)]
+        shoulder = [tail.point(0,0,1009),tail.joint(1,1009)]
+        band('paint',lip,brow_edge)
+        band('paint',brow_edge,shoulder)
+        band('paint',shoulder,high[:2])
+        fan('paint',top[0][0],lip[1],brow_edge[1],shoulder[1])
+        paint(top[0][0],shoulder[1],high[1])
     else:
         paint(low[0],low[1],high[1],high[0])
         paint(low[1],high[1],top[0][0],bottom[0][0])
     for i,(lo,hi) in enumerate(zip(bottom,top),1):
-        face(label,*lo,*hi[::-1])
-        paint(low[i],*lo,low[i+1])
+        if label=='tail' and i==1:
+            face(label,*lo,*hi[::-1])
+            paint(sill[-1],lo[2],lo[-1],under_lamp)
+        else:
+            face(label,*lo,*hi[::-1])
+            paint(under_lamp if label=='tail' else low[i],*lo,low[i+1])
         paint(high[i],*hi,high[i+1],*([brow] if i==2 and brow else []))
     if side_cut:
         paint(low[-1],*side_cut,high[-1],top[-1][-1],bottom[-1][-1])
@@ -330,11 +372,11 @@ carrier('head',nose_low,nose_high,front_ridge,[
 
 a,b = tail.joint(2,749),tail.joint(2,961)
 carrier('tail',tail_low,tail_high,None,[
-    [tail.point(1,453,779),tail.point(1,490,762),a],
+    [tail.point(1,453,779),tail.point(1,488,762),tail.point(1,539,758),a],
     [a,tail.point(2,764,744)]
 ],[
-    [tail.point(1,399,890),tail.point(1,458,922),tail.point(1,590,954),b],
-    [b,tail.point(2,696,938),tail.point(2,753,853)]
+    [tail.point(1,399,890),tail.point(1,458,922),tail.point(1,589,954),b],
+    [b,tail.point(2,698,939),tail.point(2,730,891),tail.point(2,752,854),tail.point(2,766,797),tail.point(2,768,759)]
 ])
 
 # Flat valance panels return to a shallow floor. The end corner is the
@@ -416,8 +458,11 @@ paint(hood[0],hood[1],cowl[1],cowl[0])
 paint(hood[1],front_ridge,cowl[2])
 paint(hood[1],cowl[2],cowl[1])
 paint(front_ridge,A,cowl[2])
-paint(r0,r1,back[1],back[0])
-paint(r1,r2,back[2],back[1])
+# The deck has a shallow crown ahead of its trailing edge.
+deck = [(0,1046,-2256),(320,1044,-2237),(658,1015,-2087)]
+band('paint',[r0,r1,r2],deck)
+band('paint',deck,back)
+paint(r2,deck[2],back[2])
 paint(r2,D,back[2])
 fan('glass',(0,1182,550),*cowl,brow[1],brow[0])
 fan('glass',(0,1225,-1595),*back,lintel[1],lintel[0])
@@ -510,12 +555,12 @@ inset('metal',air,[(q.x,q.y) for q in rim],7)
 plate = 172 if jp else 256
 inset('accent',lambda x,h: -2267+17*(h-696)/194,
       [(0,733),(plate,733),(plate,864),(0,864)],-4)
-inset('accent',diffuser,[(0,256),(369,256),(369,425),(0,425)],-4)
-inset('accent',diffuser,[(369,256),(634,256),(634,406),(585,425),(369,425)],-4)
-inset('accent',diffuser,[(634,256),(710,256),(677,373),(634,406)],-4)
+inset('accent',diffuser,[(0,256),(369,256),(369,408),(0,417)],-4)
+inset('accent',diffuser,[(369,256),(634,256),(634,382),(603,390),(369,408)],-4)
+inset('accent',diffuser,[(634,256),(713,256),(691,333),(672,365),(634,382)],-4)
 # Shallow horizontal recess above the outlets, inside the middle facet.
 # The Japanese 335i detail photo shows both ends taper into the surround.
-inset('grille',diffuser,[(0,389),(320,389),(345,398),(368,425),(0,425)],-7)
+inset('grille',diffuser,[(0,385),(310,385),(338,392),(367,408),(0,417)],-7)
 # In the game +X is the car's left. The N52 has two adjacent outlets
 # there. The N54 has a larger tip on either side of the diffuser.
 if jp:
@@ -551,7 +596,10 @@ bm.from_mesh(mesh)
 def kind(f):
     return mesh.materials[f.material_index].name
 def surface(f):
-    return kind(f) not in ('accent','grille','metal')
+    if kind(f)=='metal':
+        # The reversing lens is welded into the rear carrier.
+        return all(v.co.y>2 and v.co.z>.8 for v in f.verts)
+    return kind(f) not in ('accent','grille')
 def game(v):
     return tuple(round(x*1000,3) for x in (v.co.x,v.co.z,-v.co.y))
 

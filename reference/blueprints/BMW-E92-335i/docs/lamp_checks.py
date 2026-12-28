@@ -109,7 +109,8 @@ def compare(work,code,view,tag,xy):
     ImageDraw.Draw(mask).polygon([(x-x0,y1-y) for x,y in xy],fill=255)
     ref = np.asarray(mask)>0
     cam = camera({'rear':180,'side':90,'front':0}[view])
-    _,parts,_ = render(body(work,code),cam,size,-x0,y1,1,'7899bd')
+    data = body(work,code)
+    _,parts,_ = render(data,cam,size,-x0,y1,1,'7899bd')
     model = parts==list(palette).index(tag)+1
     iou = (ref&model).sum()/(ref|model).sum()
     rgb = np.full((size[1],size[0],3),[245,248,251],dtype=np.uint8)
