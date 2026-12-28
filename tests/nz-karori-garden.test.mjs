@@ -30,3 +30,24 @@ test('Karori garden follows the road grade without a map landmark',()=>{
   assert.ok(visible[1]<at(0,0)-.024);
   assert.equal(raw[1],138);
 });
+
+test('garden edges descend into the hillside without lowering the road or cutting their own toes',()=>{
+  const root=new T.Group(),lotBeds=[];
+  const terrain=(x,z)=>136.7-.01*z-.38*Math.max(0,x-7);
+  build({root,toWorld:()=>({x:0,z:0,yaw:-.066}),lotBeds,yardSurface:terrain});
+  root.updateMatrixWorld(true);
+  const site=root.children[0];
+  const height=(x,z)=>new T.Raycaster(new T.Vector3(x,150,z),new T.Vector3(0,-1,0))
+    .intersectObject(site,true)[0]?.point.y;
+  for(const [x,z] of [[9.88,0],[-6.49,10],[.44,39.15],[-6,-42.15],[1.92,38.5]]){
+    const y=height(x,z);
+    assert.ok(Number.isFinite(y)&&y<terrain(x,z),String([x,z,y]));
+    const raw=new Float32Array([0,140,0,0,140,.05,.05,140,0]);
+    const cut=lotBeds[0](x,z,.05,raw,[0,1,2]);
+    assert.deepEqual(cut??raw,raw);
+  }
+  assert.equal(height(-7,0),undefined);
+  assert.equal(height(-5.7,37),undefined);
+  assert.ok(height(-6.45,-38)<height(-6.1,-38));
+  assert.ok(height(-6.45,0)<height(-6.1,0));
+});

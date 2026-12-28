@@ -14226,36 +14226,82 @@ function buildKaroriGarden({root,toWorld,yardSurface,lotBeds}){
   const edge=[[-6.1,-40],[1,-34.5],[5.25,-28],[7.25,-17],[7.98,18],[.6,37]];
   const stone=0xb7afa0,cap=0xd8cdb4,gravel=0xe1d0ad;
   const ground=[],colours=[],cuts=[];
+  // The perimeter shares the lawn vertices. Only the terrace cuts the DEM:
+  // the outer strip must intersect the original hillside, never its own cut.
+  const turf=new T.Color(0x738850),verge=new T.Color(0x526b3c);
   function quad(a,b,d,e,colour,lift=0){
     const rgb=new T.Color(colour);
-    for(const [x,z] of [a,b,d,d,b,e]){
-      const y=grade(x,z);
-      if(!lift)cuts.push(x,y,z);
+    for(const [x,z,y=grade(x,z),fade=0] of [a,b,d,d,b,e]){
+      if(!lift&&colour!==null)cuts.push(x,y,z);
       ground.push(x,y+lift,z);
+      if(!lift){
+        const variation=.96+.055*Math.sin(x*1.6+z*.58)+.04*Math.cos(z*2.4-x*.38);
+        rgb.copy(turf).lerp(verge,fade).multiplyScalar(variation);
+      }
       colours.push(rgb.r,rgb.g,rgb.b);
     }
+  }
+  function apron(a,b,dx,dz,ex=dx,ez=dz){
+    const row=([x,z],dx,dz)=>{
+      const y=grade(x,z),u=x+dx,v=z+dz;
+      const end=Math.min(y,sample(u,v)-base);
+      return [[x,z,y,.32],[x+dx*.52,z+dz*.52,y+(end-y)*.42-.06,.76],
+        [u,v,end-.36,1],[u,v,end-2.5,1]];
+    };
+    const l=row(a,dx,dz),r=row(b,ex,ez);
+    for(let i=0;i<3;i++)quad(l[i],r[i],l[i+1],r[i+1],null);
   }
   function ribbon(a,b,w,colour,lift){
     const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),n=Math.ceil(l);
     const v=(i,k)=>[a[0]+dx*i/n+k*w*dz/(2*l),a[1]+dz*i/n-k*w*dx/(2*l)];
     for(let i=0;i<n;i++)quad(v(i,-1),v(i+1,-1),v(i,1),v(i+1,1),colour,lift);
   }
+  // The kerb curves east just before the junction at the southern tree.
+  const west=z=>-6.1+1.72*Math.pow(Math.max(0,(z-22)/15),2);
   for(let j=1;j<edge.length;j++){
     const [x,z]=edge[j-1],[u,v]=edge[j],dx=u-x,dz=v-z;
     const len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz),n=Math.ceil(len/1.6);
     for(let i=0;i<n;i++){
       const a=i/n,b=(i+1)/n,t=(a+b)/2,X=x+dx*t,Z=z+dz*t;
-      quad([-6.1,z+dz*a],[-6.1,z+dz*b],[x+dx*a,z+dz*a],[x+dx*b,z+dz*b],
-        i%2?0x748954:0x788c57);
+      const left=f=>[west(z+dz*f),z+dz*f],right=f=>[x+dx*f,z+dz*f];
+      const section=f=>{
+        const [u,v]=right(f);
+        return [0,.12,.36,.64,.88,1].map(k=>[west(v)+k*(u-west(v)),v,undefined,
+          .32*Math.pow(2*k-1,4)]);
+      };
+      const l=section(a),r=section(b);
+      for(let k=1;k<l.length;k++)quad(l[k-1],r[k-1],l[k],r[k],turf);
+      apron(left(b),left(a),-.42,0);
+      apron(right(a),right(b),2.3,0);
       box(X,Z,.22,2.58,len/n+.02,stone,-2,angle);
       box(X,Z,.29,.08,len/n,cap,.58,angle);
       if(i%2===0)box(X,Z,.33,.76,.33,0xa49c8b,-.05,angle);
     }
   }
+  // Sweep the outside bank around the corners, including the narrow tip.
+  function corner(point,start,turn){
+    const offset=t=>[Math.cos(t)*(Math.cos(t)<0?.42:2.3),Math.sin(t)*2.2];
+    for(let i=0;i<8;i++)apron(point,point,...offset(start+turn*i/8),...offset(start+turn*(i+1)/8));
+  }
+  corner(edge[0],Math.PI,Math.PI);
+  corner(edge.at(-1),0,Math.PI/2);
+  corner([west(37),37],Math.PI/2,Math.PI/2);
+  for(let i=0;i<10;i++){
+    const step=(.6-west(37))/10,x=west(37)+i*step;
+    apron([x+step,37],[x,37],0,2.2);
+  }
   // Gravel spine, diagonal entrance, three roundels and the road crossing.
-  ribbon([0,-34.3],[0,36.9],1.82,gravel,.028);
-  ribbon([-6,-39],[.46,-33.6],1.82,gravel,.028);
+  ribbon([0,-34.3],[0,36.05],1.82,gravel,.028);
+  quad([-6.1,-39.52],[-6.1,-37.24],[-4,-37.94],[-4,-35.66],gravel,.028);
+  quad([-4,-37.94],[-4,-35.66],[.91,-34.1],[-.91,-33.3],gravel,.028);
+  quad([-6.5,-39.52,grade(-6.5,-39.52)-.19],[-6.5,-37.24,grade(-6.5,-37.24)-.19],
+    [-6.1,-39.52],[-6.1,-37.24],gravel,.028);
   ribbon([-6.1,0],[0,0],1.7,gravel,.028);
+  // Let the gravel roll down into the pavement rather than end above it.
+  quad([-6.49,-.85,grade(-6.49,-.85)-.18],[-6.49,.85,grade(-6.49,.85)-.18],
+    [-6.1,-.85],[-6.1,.85],gravel,.028);
+  quad([-.91,36.05],[-.83,38.2,grade(-.83,38.2)-.23],
+    [.91,36.05],[.83,38.2,grade(.83,38.2)-.23],gravel,.028);
   for(const [z,r] of [[-22.2,1.94],[0,3.18],[21,1.87]]){
     const at=a=>[Math.cos(a)*r,z+Math.sin(a)*r];
     for(let i=0;i<32;i++){
@@ -14277,7 +14323,7 @@ function buildKaroriGarden({root,toWorld,yardSurface,lotBeds}){
     const dx=x-p.x,dz=z-p.z;
     if(Math.abs(dx)>16||Math.abs(dz)>46)return false;
     const u=c*dx-s*dz,v=s*dx+c*dz;
-    return u>-6.8&&edge.some(([a,b],i)=>i&&v>=edge[i-1][1]&&v<=b&&
+    return u>west(v)-.7&&edge.some(([a,b],i)=>i&&v>=edge[i-1][1]&&v<=b&&
       u<a+.6+(edge[i-1][0]-a)*(b-v)/(b-edge[i-1][1]));
   };
   lotBeds.push(bed);
@@ -14323,7 +14369,7 @@ function buildKaroriGarden({root,toWorld,yardSurface,lotBeds}){
     box(k*2.08,h*2.08,1.65,.32,.08,0x755039,.6,a);
   }
   for(const [x,z,r] of [[-4,-9.8,1.8],[-3.7,12.9,1.95],[-3,39,3.25]]){
-    box(x,z,.29,3.1,.29,0x69513d,-.4);
+    box(x,z,.29,5.1,.29,0x69513d,-2.4);
     bush(x,z,r,1.43*r,0x385633,1.53);
     bush(x+.47*r,z-.2*r,.65*r,r,0x567346,1.85);
   }
