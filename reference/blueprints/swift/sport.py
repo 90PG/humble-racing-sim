@@ -149,13 +149,14 @@ def arch(m, sign):
 def quarter(m, arch, line, post, front):
     """Land the shoulder on the lip at stations on each side of the wheel summit."""
     a = arch[0]
-    door = [a,(a[0]-2,389,a[2]),(a[0]+4,567,a[2]),(a[0]+2,759,a[2]),line[0]]
+    # One continuous lower door panel between the sill and the shoulder.
+    door = [a,(a[0]+4,567,a[2]),(a[0]+2,759,a[2])]
     m.face('paint',door[1],*arch[:2])
-    m.face('paint',door[1],*arch[1:3],door[2])
-    m.face('paint',door[2],*arch[2:4],door[3])
-    m.face('paint',door[3],*arch[3:5],line[1])
+    m.face('paint',door[1],*arch[1:3])
+    m.face('paint',door[1],*arch[2:4],door[2])
+    m.face('paint',door[2],*arch[3:5],line[1])
     if front:
-        m.face('paint',door[3],line[0],line[1])
+        m.face('paint',door[2],line[0],line[1])
     m.face('paint',line[1],*arch[4:6],line[2])
     m.face('paint',line[2],*arch[5:7])
     m.face('paint',line[2],*arch[6:8],line[3])
@@ -181,14 +182,14 @@ def sides(m, s):
     rp.extend([*s.rpost,back[-1]])
     fd = quarter(m,f,face,fp,True)
     rd = quarter(m,r,back,rp,False)
-    m.strip('paint',fd[:4],rd[:4])
-    m.face('paint',fd[3],rd[3],face[0])
-    handle(m,face[0],back[0],glass[2],rd[3],51,-166)
+    m.strip('paint',fd,rd)
+    m.face('paint',fd[-1],rd[-1],face[0])
+    handle(m,face[0],back[0],glass[2],rd[-1],51,-166)
     if m.turbo:
-        m.face('paint',rd[3],back[0],back[1])
+        m.face('paint',rd[-1],back[0],back[1])
         m.face('paint',back[0],back[1],glass[4])
     else:
-        handle(m,back[0],back[1],glass[4],rd[3],-861,-1071)
+        handle(m,back[0],back[1],glass[4],rd[-1],-861,-1071)
     # Seat the inboard ends of the mirror stalks just under the sill.
     u,v,w = face[0],glass[0],glass[1]
     t = .147 if m.turbo else .253
@@ -379,8 +380,7 @@ def rear_bumper(m, post, top):
     else:
         shut = [(0,727,-1774),(366,727,-1769),(477,727,-1757),(608,734,-1730),
                 (716,738,-1690),(777,738,-1648),post[5]]
-        high = [(0,626,-1791),(401,626,-1787),(493,626,-1777),(625,626,-1747),
-                (720,626,-1710),(775,625,-1671),post[4]]
+        inner, outer = (354,626,-1787),(775,625,-1671)
         belt = [(0,510,end),(338,510,end+4),(489,510,-1798),(637,510,-1772),
                 (715,513,-1729),(779,516,-1689),post[3]]
         ledge = [(0,353,-1810),(159,353,-1807),(267,433,-1795),(550,433,-1767),
@@ -388,11 +388,17 @@ def rear_bumper(m, post, top):
         lower = [(0,245,-1764),(155,245,-1761),(266,243,-1755),(565,243,-1731),
                  (615,245,-1724),(728,233,-1688),post[0]]
         m.strip('paint',top,shut)
-        m.rows('paint',shut[1:],high[1:],belt[1:])
+        # Keep the pocket and corner returns, span the broad bumper in one strip.
+        m.face('paint',inner,shut[1],shut[2])
+        m.face('paint',inner,shut[2],belt[2],belt[1])
+        m.strip('paint',shut[2:5],belt[2:5])
+        m.face('paint',shut[4],shut[5],outer,belt[4])
+        m.face('paint',belt[4],outer,belt[5])
+        m.rows('paint',shut[5:],[outer,post[4]],belt[5:])
         pocket = [(0,532,-1741),(214,532,-1741),(188,710,-1724),(0,710,-1724)]
         m.face('paint',belt[0],belt[1],pocket[1],pocket[0])
-        m.face('paint',belt[1],high[1],pocket[1])
-        m.face('paint',high[1],shut[1],pocket[2],pocket[1])
+        m.face('paint',belt[1],inner,pocket[1])
+        m.face('paint',inner,shut[1],pocket[2],pocket[1])
         m.face('paint',shut[1],shut[0],pocket[3],pocket[2])
         m.face('paint',*pocket)
         a,b = (165,538,-1748),(165,703,-1731)

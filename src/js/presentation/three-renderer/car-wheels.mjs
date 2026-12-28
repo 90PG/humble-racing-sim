@@ -196,6 +196,17 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   const capTint=design.capColor!=null?new T.Color(design.capColor):design.capTint??(design.hex?.66:.074);
   band(0,hubY+.003,cap-.035,hubY+.003,capTint,cover);
   band(cap-.035,hubY+.003,cap-.016,hubY,.8,cover);
+  if(design.emblem==='S'){
+    // Two opposed strokes on the rotating centre cap.
+    const size=cap-.035,tint=capTint<.2?1.6:.055;
+    const mark=(x,z)=>vertex(0,0,hubY+.0035,tint,z*size,-x*size,0);
+    for(const sign of [1,-1]){
+      const [a,b,c,d,e]=[[-.89,.33],[.06,.94],[.87,.34],[.45,.12],[-.28,.425]]
+        .map(([x,z])=>mark(sign*x,-sign*z));
+      const f=mark(.89*sign,.33*sign);
+      indices.push(a,e,b,b,e,d,b,d,c,a,f,e);
+    }
+  }
   if(design.emblem==='rings'){
     const size=cap-.035;
     for(const centre of [-.57,-.19,.19,.57]){

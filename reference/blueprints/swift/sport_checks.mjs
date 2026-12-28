@@ -162,6 +162,9 @@ async function review({car,object,faces,images,cad,scale,stats}){
   save('model-details',details);
   // Identical perspective, framing and light for a direct comparison.
   if(!cad){
+    const wheel=layer(512,512);
+    project(wheel,0,0,512,512,{angle:90,pitch:0,span:.65,center:[0,.304,car.size[3]/2000]});
+    save('model-wheel',wheel);
     const panel=layer(700,808,null);
     label(panel,car.id.toUpperCase(),42,50,39,'#142b3a',800);
     panel.textAlign='right';

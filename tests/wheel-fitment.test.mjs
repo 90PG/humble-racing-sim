@@ -338,3 +338,22 @@ test('CR-V RM4 24G keeps official 2620 wheelbase, 1565 track and 225/65R17 6.5J 
     }
   }
 });
+
+test('Swift Sport factory alloys align the five studs with ZC32S centre spokes and between ZC33S windows',()=>{
+  const {CAR_SPECS,rimDesigns,wheelFace}=new GameContext().simulation;
+  for(const id of ['zc32s','zc33s']){
+    const spec=CAR_SPECS[id],face=rimDesigns[wheelFace(spec,0)];
+    assert.deepEqual([face.count,face.paired,face.lugs,face.pcd,face.emblem],[5,true,5,.1143,'S']);
+    assert.equal(face.lugPhase??0,id==='zc32s'?0:.5);
+    assert.equal(!!face.machined,id==='zc33s');
+    const end=face.centreArm.at(-1)[0];
+    if(id==='zc32s'){
+      assert.ok(end>1-face.lip);
+      assert.ok(face.centreArm.at(-1)[2]>face.sections.at(-1)[2]);
+    }else{
+      assert.ok(end<.4);
+      assert.ok(face.sections.at(-2)[1]>face.sections.at(-1)[1]);
+      assert.ok(face.intermediate);
+    }
+  }
+});

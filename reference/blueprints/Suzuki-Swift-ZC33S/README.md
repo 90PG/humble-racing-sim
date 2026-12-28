@@ -8,7 +8,7 @@
 
 - [铃木规格表](https://www.suzuki.co.jp/suzuki_digital_library/pdf/1_auto/swiftsports/162.pdf)（[本地第 1 页](docs/spec-2017.pdf)）给出 3890 × 1735 × 1500 mm，轴距 2450 mm，前后轮距 1510 / 1515 mm，车重 970 kg。K14C 直喷单涡轮直四，1371 cm³，103 kW（140 PS）/ 5500 rpm，230 N·m / 2500–3500 rpm。齿比和终传按日规 6MT 列录入。
 - [首发资料](https://www.suzuki.co.jp/release/a/2017/0913/)用于核对六种车色、发动机和外观。默认冠军黄 4 号。[铃木 2017 年法兰克福车展资料第 3 页](https://www.globalsuzuki.com/iaa2017/pdf/iaa2017.pdf#page=3)用于确认短进气道及缸盖集成排气歧管。游戏使用 `K14C` 的独立声浪和涡轮响应，增压压力、响应时间、进气长度及扭矩平台外的中间点为估值。
-- 四轮 195/45 R17，外径 607.3 mm，17 × 6.5J，ET50，五孔 114.3 mm。参考 [SSR 第 2 页](docs/ssr-suzuki-2024.pdf#page=2)及 [WEDS 匹配表](https://www.aihiro.com/wp-content/uploads/2024/10/WEDS-2024_MATCHING_BOOK.pdf#page=28)。原厂黑底车削五瓣，按日规手册第 10 页和首发照片处理黑色辐身、亮面轮缘及分叉。改装另有偏转十辐、车削双五辐和开槽八辐。
+- 四轮 195/45 R17，外径 607.3 mm，17 × 6.5J，ET50，五孔 114.3 mm。参考 [SSR 第 2 页](docs/ssr-suzuki-2024.pdf#page=2)及 [WEDS 匹配表](https://www.aihiro.com/wp-content/uploads/2024/10/WEDS-2024_MATCHING_BOOK.pdf#page=28)。原厂黑底车削五瓣，对照[日规宣传册第 10 页正视图](source-suzuki-sport-jp-2021.pdf#page=10)及[第 14 页斜视图](source-suzuki-sport-jp-2021.pdf#page=14)，[实装轮面](checks/model-wheel.png)保留五个亮边开口和黑色辐身，五颗螺母分布在相邻开口之间。改装另有偏转十辐、车削双五辐和开槽八辐。
 - 前 285 × 24 mm 通风盘、后 252 × 9 mm 实心盘。盘径和单活塞卡钳的依据见[制动记录](brakes.json)。[HKS 原厂基准](https://www.hks-power.co.jp/product_db/hipermax/db/36603)给出前后轴荷 620 / 350 kg，外倾 −0.2° / −1.0°，整轴内束 1 / 4 mm。测量直径未注明，角度仅列入[转向估算](steering.json)。
 
 ## 四视图与照片
