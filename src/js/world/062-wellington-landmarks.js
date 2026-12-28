@@ -13478,7 +13478,217 @@ const KARORI_RETAIL=[
       {text:'Car Wash',x:-7.68,y:3.07,z:21.24,w:7.1,h:.72,yaw:Math.PI}]}
 ];
 
+// Karori Road, west of the mall. See reference/karori-frontages.md.
+// Extend walls below the surveyed floor so the uphill and downhill sides meet the DEM.
+function karoriWing(box,x,z,w,d,h,wall,roof){
+  box(x,h/2-2,z,w,h+4,d,wall);
+  box(x,h,z,w+.24,.2,d+.24,roof);
+}
+function karoriWindows(box,x,y,z,count,pitch,h=1.55){
+  for(let i=0;i<count;i++){
+    const u=x+(i-(count-1)/2)*pitch;
+    box(u,y,z,pitch*.79,h,.18,0xf1efe6);
+    box(u,y,z,pitch*.79-.18,h-.18,.21,0x41545e);
+    box(u,y,z,.075,h,.24,0xd5d5ce);
+    box(u,y-h/2,z,pitch*.84,.11,.38,0x999b95);
+  }
+}
+function karoriCorfu(add,box){
+  const white=0xe8e5d9,blue=0x174a62,gold=0xe8b634;
+  karoriWing(box,-.4,-11.1,11.8,20,3.85,0xbabbb3,0xd2d3cf);
+  for(const [z,d,h] of [[-21.5,13,3.5],[-1.5,17,3.65]]){
+    karoriWing(box,-15,z,12,d,h,0xc3baaa,white);
+    wellingtonHip(add,-15,h+.1,z,12.4,d+.4,1.65,0x52655b);
+    karoriWindows(box,-15,1.7,z+d/2,4,2.6);
+  }
+  // White upper floor projects over the recessed shop entrances.
+  karoriWing(box,1.75,3.75,16.5,9.5,3.3,white,white);
+  box(1.75,5.66,4.5,16.5,4.68,11,white);
+  box(1.75,8.02,4.5,16.8,.22,11.3,0xb4b7b5);
+  karoriWindows(box,1.75,6.16,10,6,2.55);
+  for(const z of [1,4,7]){
+    box(10,6.14,z,.16,1.65,2.1,white);
+    box(10.1,6.14,z,.06,1.45,1.89,0x41545e);
+    box(10.15,6.14,z,.07,1.45,.08,white);
+  }
+  for(const [x,w,c] of [[-3.6,5.6,0x962e26],[1.5,4.4,0xbd9c8a],[6.85,6,blue]]){
+    karoriFront(add,x,8.5,0,w,3.3,2,0,c);
+    karoriDoors(add,x-w*.24,8.82,0,0,1.55);
+    box(x,3.33,10.25,w+.1,.25,3.7,white);
+    box(x,3.47,12,w,.54,.21,c);
+    box(x,3.18,10.6,.16,.08,1.5,0xfffbe2);
+  }
+  for(const x of [-6.35,-.75,3.75,9.81])box(x,1,9.29,.35,4.55,1.6,white);
+  box(6.87,3.91,12,6.26,1.42,.25,blue);
+  box(10,4.32,10.45,.23,2.24,3.36,blue);
+  box(6.87,3.22,12,6.26,.075,.29,gold);
+  box(10,3.22,10.45,.29,.075,3.36,gold);
+  box(9.89,2.86,11.11,.14,.42,2.05,0x201d25);
+  box(7.95,1.45,8.92,1.4,1,.09,0xf8ebce);
+  for(let i=0;i<5;i++)box(7.95,1.7-i*.13,8.99,1.12,.05,.04,i?blue:0xbe3a26);
+  for(const x of [4.18,8.81]){
+    box(x,1.36,8.94,.43,.68,.09,white);
+    box(x,1.55,9,.37,.12,.04,0xc92923);
+  }
+  box(10.04,2.12,7.88,.14,1.92,1.08,white);
+}
+function karoriArcade(add,box){
+  karoriWing(box,0,2.5,15.6,33,11.25,0xc7c4bb,0x90979b);
+  for(const y of [5.28,8.87]){
+    karoriWindows(box,0,y,19,6,2.4,1.98);
+    box(0,y-1.22,19,15.8,.28,.8,0x6a7479);
+    for(const side of [-1,1])for(let i=0;i<9;i++)
+      box(side*7.81,y,-11+i*3.35,.14,1.85,2.38,0x40535c);
+  }
+  karoriWing(box,17.2,8.25,13,20.5,4.56,0xe1d9c5,0xc3b7a6);
+  karoriWing(box,18.5,-9.6,13.6,6,3.6,0xababa5,0x848983);
+  karoriWing(box,22.7,-16.6,8.7,6,3.15,0xcdc7b5,0x9eabae);
+  for(const [x,w,z,c] of [[0,15.6,19,0x565c61],[17.2,13,18.5,0x973d30]]){
+    karoriFront(add,x,z,0,w,3.6,6,0,c);
+    karoriDoors(add,x-w*.32,z+.36,0,0,1.8);
+    box(x,3.58,z+1.57,w,.22,3.4,0xe1dfd7);
+    box(x,3.73,z+3.2,w,.74,.22,c);
+  }
+  box(-1.9,2.98,20.8,.13,.56,2.64,0x941d17);
+}
+const karoriShopsRow=[
+  [-15,6,6,0x386488,0x21466c],[-8.7,6.6,8,0xe9dfcb,0x005583],
+  [-1.7,7.4,8.1,0xc6bbab,0x454e51],[5.6,7.2,8.65,0xe4e1d3,0xf2ecdb]
+];
+function karoriBakeryRow(add,box){
+  for(const [x,w,h,wall,band] of karoriShopsRow){
+    karoriWing(box,x,-.7,w,17,h,wall,0x919696);
+    karoriWing(box,x,-11.8,w-.45,5.2,3.48,wall,0xb7b7ac);
+    karoriFront(add,x,7.8,0,w-.12,3.33,3,0,band);
+    karoriDoors(add,x+w*.25,8.14,0,0,1.52);
+    karoriWindows(box,x,h-1.57,7.8,3,w*.29,1.52);
+    box(x,h-.13,7.87,w,.24,.57,0xe0ded1);
+    box(x,3.41,9.49,w,.22,3.6,0xdcdad0);
+    box(x,3.54,11.2,w,.68,.22,band);
+    box(x,3.26,9.6,1.75,.1,.22,0xfff5d8);
+  }
+  wellingtonFootprint(add,[[9.2,-9],[22,-9],[22,4],[18.2,7.8],[9.2,7.8]],-4,6.68,0xbbb3a2);
+  karoriFront(add,13.65,7.8,0,8.8,3.4,4,0,0x466758);
+  karoriFront(add,22,-2.5,0,12.8,3.4,5,Math.PI/2,0x466758);
+  karoriDoors(add,20.18,6,0,Math.PI/4,2.56);
+  karoriWindows(box,13.6,5.11,7.8,3,2.6);
+  wellingtonFootprint(add,[[9.2,7],[17.6,7],[21,3.6],[21,-9],[24,-9],[24,5],[17.7,11.3],[9.2,11.3]],3.28,3.72,0x466758);
+}
+function karoriCivic(add,box){
+  const white=0xdddeda,steel=0x676b73;
+  karoriWing(box,-25.5,1.5,20,19,4,0xb9ac99,0x974237);
+  wellingtonHip(add,-25.5,4.1,1.5,20.4,19.4,1.74,0x705b52);
+  karoriFront(add,-25.5,-8,.2,19.6,3.7,7,Math.PI,0xc3cd29);
+  karoriDoors(add,-24,-8.4,.2,Math.PI,2.1);
+  box(-25.5,3.48,-8.44,20,1.03,.31,0xc6ce29);
+  // Library reading room and covered entry facing Karori Road.
+  karoriWing(box,.6,-1,30,18,7.62,white,0xf2f1ea);
+  karoriWing(box,6,2,12,9,8.51,0x939a97,white);
+  karoriFront(add,.6,-10,0,29.8,7.5,12,Math.PI,steel);
+  box(.6,3.64,-10.48,30,.27,.85,steel);
+  for(let i=0;i<=30;i++)box(-14.3+i,5.73,-10.66,.18,4.25,1.52,white);
+  karoriFront(add,15.6,-1,.15,17.9,7.47,8,Math.PI/2,steel);
+  karoriDoors(add,16,-2,.2,Math.PI/2,3.65);
+  box(16,3.47,-1,.63,.23,18,steel);
+  box(16.5,3.1,1.6,.42,6.16,2.28,0x00aa99);
+  box(17.2,7.79,-1,3.66,.34,19.4,white);
+  for(const z of [-10.48,8.48])box(17.2,5.74,z,3.67,4.22,.44,white);
+  // Gym hall, clerestory, solar panels and glazed entry tower.
+  karoriWing(box,-5,22.5,59,21,8.55,white,0xb9c1c6);
+  for(const side of [-1,1])
+    add(new T.BoxGeometry(59.6,.24,11.08).rotateX(-side*.19),0xd3d8d8,-5,9.66,22.5+side*5.36);
+  for(let i=0;i<12;i++)
+    add(new T.BoxGeometry(2.2,.14,5.75).rotateX(.19),0x334555,-29+i*2.4,9.94,17.5);
+  for(let i=0;i<10;i++)box(-31+i*4.6,6,11.94,3.54,1.6,.18,0x435764);
+  karoriWing(box,19,11,6,6,10,steel,white);
+  karoriFront(add,19,8,2,5.84,7.8,3,Math.PI,steel);
+  karoriDoors(add,19,7.62,2,Math.PI,2.6);
+  box(19,6.26,7.56,6,1.86,.42,steel);
+  for(const x of [16.1,21.9])box(x,3.4,7.28,.36,6,.6,white);
+}
+const karoriVillas=[
+  [-87,-4,10,17,4.9,0x8d9190],[-72,-5,11,16,5.7,0xbf7957],
+  [-54,-4,14,17,4.7,0x858682],[-37,2,12,19,5.3,0x605e57],
+  [-20,0,9.6,32,4.4,0xb07859],[-6,0,11,33,4.6,0x846659],
+  [9,5,11.6,36,4.8,0x91534b],[24,-3,12,16,5.4,0xb9805e],[24,15,10,13,6,0x585d60]
+];
+function karoriHouses(add,box){
+  for(const [x,z,w,d,h,roof] of karoriVillas){
+    const front=z-d/2;
+    const wall=x<-60?0xefe9db:x<-30?0xb5c2bf:x<0?0xdacdb6:0xd8d3ce;
+    karoriWing(box,x,z,w,d,h-1.6,wall,0xf0eadc);
+    wellingtonHip(add,x,h-1.5,z,w+.64,d+.64,1.5,roof);
+    karoriWindows(box,x-1,1.78,front,3,w*.23);
+    box(x+w*.34,1,front-.17,1.28,2.64,.26,0x514039);
+    box(x+w*.3,2.61,front-.88,w*.32,.18,1.95,roof);
+    for(const u of [.15,.45])box(x+w*u,.89,front-1.7,.13,3.4,.13,0xeee7d5);
+    box(x-w*.27,h-.63,z-2,.79,2,.84,0x875543);
+    for(const side of [-1,1])for(let v=front+3;v<z+d/2-1;v+=4.5){
+      box(x+side*w/2,1.7,v,.17,1.52,1.96,0xe9e5d9);
+      box(x+side*w/2,1.7,v,.21,1.34,1.79,0x44535b);
+    }
+    if(z>=10)continue;
+    if(x<-30||x>0){
+      box(x-w*.22,1,front-.83,w*.45,3.3,1.7,wall);
+      karoriWindows(box,x-w*.22,1.6,front-1.68,2,w*.18,1.32);
+      wellingtonHip(add,x-w*.22,2.65,front-.8,w*.49,2.22,.98,roof);
+    }
+    const hedge=x<-40?0x375436:0x526743;
+    box(x-w*.13,-.65,-22,w*.82,2.2,1.3,hedge);
+    if(x!==-6&&x!==-20){
+      box(x-w*.33,.38,-19,.29,3.5,.29,0x503924);
+      add(new T.IcosahedronGeometry(1.77,0).scale(1,1.35,1),hedge,x-w*.33,2.71,-19);
+    }
+  }
+}
+const KARORI_FRONTAGES=[
+  {n:'Corfu Seafoods',x:-3368.06,z:-84.04,yaw:22.46,datumY:160.45,
+    blocks:[[-3366,-84],[-3374,-97],[-3386,-88]],model:karoriCorfu,
+    pavement:strip=>strip(-6.6,10,8.4,13.5,0xb6b2a9),
+    signs:[
+      {text:'Corfu Seafoods',x:10.13,y:5.01,z:10.45,w:3.32,h:.72,yaw:Math.PI/2},
+      {text:'Eat in or Takeaway',x:10.13,y:4.4,z:10.45,w:3.29,h:.47,yaw:Math.PI/2},
+      {text:'COUNTRY FRIED CHICKEN',x:10.14,y:3.74,z:10.45,w:2.76,h:.59,paint:0xf4ead8,ink:0x73241a,yaw:Math.PI/2},
+      {text:'Corfu Seafoods',x:5.53,y:3.94,z:12.15,w:3.45,h:.74},
+      {text:'FISH & CHIPS',x:8.61,y:4.16,z:12.15,w:2.47,h:.44},
+      {text:'CHICKEN & BURGERS',x:8.61,y:3.71,z:12.15,w:2.47,h:.42},
+      {text:'FISH & CHIPS',x:9.98,y:2.86,z:11.39,w:1.45,h:.39,yaw:Math.PI/2,ink:0xff4433},
+      {text:'OPEN',x:9.98,y:2.86,z:10.38,w:.54,h:.31,yaw:Math.PI/2,ink:0x328cff},
+      {text:'FISH',x:10.13,y:2.43,z:7.88,w:1,h:.55,yaw:Math.PI/2,ink:0x125688},
+      {text:'& CHIPS',x:10.13,y:1.9,z:7.88,w:1,h:.49,yaw:Math.PI/2,ink:0x125688},
+      {text:"PENNY'S",x:-3.6,y:3.46,z:12.13,w:3,h:.5}]},
+  {n:'Karori Road 270–274',x:-3321.59,z:-112.99,yaw:22.46,datumY:160.05,
+    blocks:[[-3322,-113],[-3302,-111],[-3308,-129],[-3307,-137]],model:karoriArcade,
+    pavement:strip=>strip(-8,24,18.5,22.5,0xaaa69f),
+    signs:[{text:'272 – 274   Karori Road',x:0,y:3.72,z:22.34,w:8,h:.66},
+      {text:'Anoush Hair Salon',x:-1.82,y:2.98,z:20.8,w:2.6,h:.49,yaw:Math.PI/2},
+      {text:'Choice DIGITAL',x:1.25,y:1.75,z:19.27,w:2.35,h:.66,paint:0xffffff,ink:0x078794}]},
+  {n:'Karori Road 260–268',x:-3273.4,z:-122.1,yaw:22.46,datumY:159.35,
+    blocks:[[-3286,-119],[-3272,-121],[-3259,-128]],model:karoriBakeryRow,
+    pavement:strip=>strip(-18,18,7.8,12.5,0xb6afa4),
+    signs:[{text:'WING LONG',x:-15,y:3.53,z:11.34,w:5,h:.62},
+      {text:'REAL KEBABS',x:-8.7,y:3.53,z:11.34,w:4.9,h:.65,paint:0xb57119},
+      {text:"Brumby's   B A K E R Y",x:5.6,y:3.53,z:11.34,w:6.8,h:.62,ink:0x324428}]},
+  {n:'Karori Library and Recreation Centre',x:-3243.01,z:-95.7,yaw:22.46,datumY:159.7,
+    blocks:[[-3265,-85],[-3239,-96],[-3238,-73],[-3220,-90]],model:karoriCivic,
+    pavement:strip=>{
+      strip(-35.5,-15.5,-12,-7.9,0xbab6ac);
+      strip(-14.5,15.6,-12,-10,0xbab6ac);
+      strip(15.6,23,-12,8,0xbab6ac);
+    },
+    signs:[{text:'Mary Potter Hospice',x:-21.2,y:3.48,z:-8.62,w:9.4,h:.98,yaw:Math.PI,ink:0x474540,paint:0xfffef3},
+      {text:'Hospice Shop',x:-31,y:3.48,z:-8.62,w:7,h:.91,yaw:Math.PI},
+      {text:'Karori Library',x:16.74,y:4.29,z:1.6,w:3.29,h:.74,yaw:Math.PI/2,roll:-Math.PI/2},
+      {text:'Karori Recreation Centre',x:19,y:6.26,z:7.32,w:5.94,h:.82,yaw:Math.PI}]},
+  {n:'Karori Road villas',x:-3317.15,z:-49.89,yaw:22.46,datumY:161.2,
+    blocks:[[-3399,-20],[-3386,-27],[-3368,-33],[-3351,-34],[-3335,-42],[-3323,-47],[-3307,-49],[-3296,-62],[-3289,-45]],
+    model:karoriHouses,pavement:strip=>{
+      for(const [x,z,w,d] of karoriVillas)if(z<10)strip(x+w*.31,x+w*.31+2.8,-26,z-d/2,0xbcb7aa);
+    }}
+];
+
 const WELLINGTON_SHOPS=[
+  ...KARORI_FRONTAGES,
   ...KARORI_RETAIL,
   ...CUBA_RETAIL_ROWS,
   lowerCuba('Logan Brown National Bank',[[-108,929]],-8.8,586.3,

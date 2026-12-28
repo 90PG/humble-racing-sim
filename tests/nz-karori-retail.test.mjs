@@ -7,8 +7,8 @@ import {nzFuelIndex} from '../src/js/world/nz-fuel.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url));
 const T=new Function('window',read('src/vendor/three.js')+';return window.THREE')({});
-const shops=new Function('T',read('src/js/world/170-props-kit.js')+'\n'+read('src/js/world/062-wellington-landmarks.js')+
-  ';return WELLINGTON_SHOPS.filter(m=>KARORI_RETAIL.includes(m))')(T);
+const {shops,frontages}=new Function('T',read('src/js/world/170-props-kit.js')+'\n'+read('src/js/world/062-wellington-landmarks.js')+
+  ';return {shops:WELLINGTON_SHOPS.filter(m=>KARORI_RETAIL.includes(m)),frontages:WELLINGTON_SHOPS.filter(m=>KARORI_FRONTAGES.includes(m))}')(T);
 const city=JSON.parse(gunzipSync(read('src/data/wellington.gz')));
 const project=proj4('+proj=utm +zone=60 +south +datum=WGS84',
   '+proj=aeqd +lat_0=-41.5 +lon_0=172.8 +R=6378137 +units=m');
@@ -60,4 +60,26 @@ test('each Karori fuel roof serves four pumps clear of storefronts and driveways
       assert.ok(height(-6,24)>3.5);
     }else for(let z=-14;z<22;z++)assert.equal(height(-14,z),undefined);
   }
+});
+
+test('Karori street frontages replace distinct buildings and keep the road open',()=>{
+  const masks=new Set(shops.flatMap(s=>s.blocks.map(String)));
+  const buildings=new Set(city.buildings.map(b=>String(b.slice(0,2))));
+  assert.equal(frontages.length,5);
+  for(const site of frontages){
+    for(const block of site.blocks){
+      assert.ok(buildings.has(String(block))&&!masks.has(String(block)),site.n);
+      masks.add(String(block));
+    }
+    const height=model(site);
+    const roadZ={'Corfu Seafoods':19,'Karori Road 270–274':28,'Karori Road 260–268':18,
+      'Karori Library and Recreation Centre':-18,'Karori Road villas':-32}[site.n];
+    for(let x=-90;x<35;x+=2)for(const offset of [-5,0,5])assert.equal(height(x,roadZ+offset),undefined,site.n);
+  }
+  const corfu=frontages.find(s=>s.n==='Corfu Seafoods');
+  const height=model(corfu);
+  assert.ok(height(7,6)>8&&height(7,6)<8.3);
+  assert.ok(height(7,11)>3&&height(7,11)<3.6);
+  assert.equal(height(11,10),undefined);
+  assert.deepEqual(corfu.signs.filter(s=>s.text===corfu.n).map(s=>s.yaw||0).sort(),[0,Math.PI/2]);
 });
