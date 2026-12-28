@@ -2782,12 +2782,13 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     golf7r:  [[[624,427,790,1782,2084],[674,453,799,1725,2051],[709,520,799,1692,2003]],
               [[839,488,791,1661,1950],[874,361,775,1684,1977],[904,357,757,1703,1966]]],
     city13:swiftLamps,zc31s:swiftLamps,
-    // SE3P. Sections of the early lens envelope in front/rear and side
-    // elevation. The fender repeater and the lower fog light are separate.
-    ...Object.fromEntries(rx8Models.filter(id=>CAR_SPECS[id].bodyLength===4.435).map(id=>[id,
-      [[[607,440,635,1860,2000],[648,475,755,1750,1960],[686,510,775,1700,1920]],
-       [[775,380,650,2035,2150],[822,395,730,1900,2140],[860,405,740,1855,2135]]]
-    ])),
+    // Both shells use the Series II rear and side elevations.
+    ...Object.fromEntries(rx8Models.map(id=>[id,[
+      CAR_SPECS[id].bodyLength===4.435
+        ? [[607,440,635,1860,2000],[648,475,755,1750,1960],[686,510,775,1700,1920]]
+        : [[612,450,610,1890,2045],[650,475,795,1735,1980],[695,520,805,1695,1895]],
+      [[800,380,710,1990,2155],[840,395,745,1900,2155],[880,420,740,1860,2150]]
+    ]])),
     // AP1 exterior lens edges from matched elevations, excluding the bumper seam.
     s2000:   [[[575,410,705,1615,1860],[620,440,735,1570,1820],[650,480,735,1530,1775]],
               [[710,350,735,1840,2025],[765,380,745,1800,2025],[815,425,740,1780,2010]]],

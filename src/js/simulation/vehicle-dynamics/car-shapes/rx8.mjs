@@ -16,7 +16,7 @@ const series1={
   cabin:[[.862,.773,-1.584,.711,.749,.950],[1.340,.590,-.790,-.434,.577,1.278]],
   windscreen:[.884,.692,.987,1.340],
   headCenter:[.645,.659,1.837897],frontIndicator:[.736,.669,1.767923],
-  rearIndicator:[.683,.831,-1.986437],indicatorSize:[.082,.037]
+  rearIndicator:[.683,.831,-2.036947],indicatorSize:[.082,.037]
 };
 const standard={...series1,mesh:withoutFog(rx8Mesh)};
 const series2={
@@ -26,7 +26,7 @@ const series2={
   cabin:[[.871,.773,-1.584,.711,.749,.982],[1.340,.590,-.790,-.434,.577,1.278]],
   windscreen:[.912,.692,1.006,1.340],
   headCenter:[.644,.672,1.841640],frontIndicator:[.760,.691,1.736770],
-  rearIndicator:[.620,.844,-2.099132],indicatorSize:[.079,.039]
+  rearIndicator:[.620,.844,-2.078151],indicatorSize:[.079,.039]
 };
 const standard08={...series2,mesh:withoutFog(rx8s08Mesh)};
 const rs={
@@ -42,7 +42,6 @@ export default {
   rx8ms:{
     ...series1,mesh:rx8msMesh,roofline:rx8msRoofline,sideGlass:rx8msSideGlass,
     headCenter:[.645,.659,1.837139],frontIndicator:[.736,.669,1.755111],
-    rearIndicator:[.683,.831,-1.988617],
     body:[...series1.body.slice(0,3),[2.18,.412,.507]]
   },
   rx8e06:{...standard},

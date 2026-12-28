@@ -550,7 +550,7 @@ def build():
         strip('paint',kick,panel[:3])
     else:
         lower_rear = [(0,231,-2127),(391,239,-2104),rim[5],rim[6],rim[7]]
-        haunch = [(750,254,-1998),(768,357,-2001),(770,483,-2019)]
+        haunch = [(750,254,-1998),(768,357,-2001),(766,483,-2013)]
         if mazdaspeed:
             haunch = [(753,166,-2009),(776,324,-2005),(771,468,-1990)]
         panel = [(0,430,-2224),(268,432,-2204),rim[3],rim[2],rim[1]]
@@ -579,7 +579,7 @@ def build():
     inset = [(x*.94,539+(h-539)*.95,z+45) for x,h,z in opening]
     strip('paint',opening,inset)
     face('grille',*inset)
-    corner = [*plate,(510,623,-2179),(632,623,-2116),(730,623,-2062),(762,623,-1946),r[3]]
+    corner = [*plate,(510,623,-2179),(621,626,-2128),(724,623,-2055),(779,623,-1950),r[3]]
     if facelift:
         corner = [*plate,(510,650,-2206),(621,654,-2163),(723,655,-2096),(785,663,-1956),r[3]]
     if not facelift:
@@ -608,7 +608,7 @@ def build():
     paint(rim[0],rim[1],haunch[2],haunch[1])
     ledge = [(0,667,-2247),(315,667,-2224),(507,667,-2175)]
     seam = [(0,704,-2197),(370,704,-2178),(460,704,-2161),
-            (610,704,-2110),(707,704,-2030),(766,704,-1924)]
+            (610,704,-2110),(693,704,-2041),(758,704,-1911)]
     if facelift:
         ledge = [(0,692,-2272),(339,692,-2248),(508,692,-2197)]
         seam = [(0,716,-2205),(370,716,-2196),(450,716,-2184),
@@ -621,32 +621,23 @@ def build():
     paint(r[3],return_edge,r[4])
 
     # Boot lid and lamp wrap. The outer lamp ends short of the rear arch.
-    low = [(376,760,-2149),(464,761,-2139),(611,765,-2087),
-           (700,786,-1983),(743,835,-1876)]
-    high = [(413,877,-2138),(461,906,-2122),(610,917,-2071),
-            (699,911,-1950),(740,882,-1838)]
-    if facelift:
-        low = [(371,768,-2183),(431,770,-2179),(556,771,-2149),
-               (680,785,-2063),(743,836,-1884)]
-        # Keep the facelift lens tilt at 1:12.
-        edges = [(x,h,z+(h-y)/12) for (x,y,z),h in zip(low[1:4],(904,929,925))]
-        high = [(399,858,-2172), *edges, (741,884,-1846)]
-        # A single red lens spans the entire housing, including its wrap.
-        for i in range(4):
-            face('tail',low[i],low[i+1],high[i])
-            face('tail',high[i],low[i+1],high[i+1])
-    else:
-        strip('tail',low[:4],high[:4])
-        face('tail',low[3],low[4],high[3])
-        face('tail',high[3],low[4],high[4])
+    # Common outer lens. Both projections use the Series II drawing,
+    # measured from the axle midpoint and the ground, in millimetres.
+    low = [(375,779,-2154),(455,779,-2144),(566,779,-2114),
+           (685,777,-2035),(745,839,-1905)]
+    high = [(406,867,-2156),(448,914,-2142),(566,930,-2114),
+            (680,923,-2040),(738,889,-1849)]
+    for i in range(4):
+        face('tail',low[i],low[i+1],high[i])
+        face('tail',high[i],low[i+1],high[i+1])
     strip('paint',seam[1:4],low[:3])
     paint(seam[3],seam[4],low[3],low[2])
     paint(seam[4],seam[5],low[4],low[3])
-    deck = [(0,976,-2143),(354,965,-2126),(537,956,-2078),
-            (666,962,-1942),(727,937,-1829)]
+    deck = [(0,976,-2143),(354,965,-2126),(537,962,-2100),
+            (675,960,-2022),(724,947,-1900)]
     if facelift:
         deck = [(0,999,-2165),(354,987,-2144),(539,974,-2108),
-                (666,966,-2042),(731,945,-1918)]
+                (683,961,-2021),(731,945,-1918)]
     paint(seam[0],seam[1],low[0],(0,740,-2184))
     paint((0,740,-2184),low[0],high[0],(0,840,-2170))
     paint((0,840,-2170),high[0],deck[1],deck[0])
@@ -654,7 +645,7 @@ def build():
     strip('paint',high[1:3],deck[1:3])
     paint(deck[2],deck[3],high[3],high[2])
     paint(deck[3],deck[4],high[4],high[3])
-    waist = (777,873,-1774)
+    waist = (763,869,-1774)
     paint(return_edge,seam[5],low[4])
     paint(low[4],high[4],waist,return_edge)
     paint(waist,high[4],deck[4])
@@ -771,13 +762,11 @@ def build():
                   glass='34495b', trim='212832', head='ffffff', tail='e32032',
                   mirror='667785', grille='0b1016', grilleSide='3c3c42', accent='212832', metal='939ea5')
     mesh = bpy.data.meshes.new(code+' • '+label)
-    anchors = front_door+back_door+rim+handle+[f[6],lower[0],lower[4],low[0],low[4],high[4]]
+    anchors = front_door+back_door+rim+handle+[f[6],lower[0],lower[4],*low,*high,ledge[0]]
     if mazdaspeed:
         anchors += lip[:-1]
-    if facelift:
-        anchors += low[1:4]+high[1:4]
-    elif not mazdaspeed:
-        anchors.append(mouth[3])
+    if not facelift and not mazdaspeed:
+        anchors.extend([mouth[3],corner[5]])
     positions = flatten_panels(vertices,faces,materials,{tuple(round(n,3) for n in v) for v in anchors})
     outline,w = ([positions[p] for p in row] for row in (outline,w))
     vertices = {p:i for i,p in enumerate(positions.values())}

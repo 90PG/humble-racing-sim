@@ -265,3 +265,24 @@ if mode=='game':
             count = sum(len(t) for k,t in mesh.items() if k!='rim' and not k.startswith('wheel'))
             draw.text((x,21),f'RX-8   /   SE3P       {label}     {count} triangles',font=font,fill='#f7fafc')
         result.save(dest/'model-revision.png')
+# Use the same Series II origin and scale for both generations. Only the
+# visible tail material is outlined, so bumper occlusion remains measurable.
+if mode=='game':
+    late_root = version('rx8s08')[0]
+    tail_views = []
+    for view,yaw,u,v,k,x in [('rear',180,458.42,646.88,795.84/1.770,-835),
+                             ('side',90,1017.18,632.82,1207.66/2.700,1740)]:
+        scale = k/1000
+        ref = Image.open(late_root/(view+'.png')).convert('L')
+        box = (round(u+x*scale),round(v-1010*scale),
+               round(u+(x+550)*scale),round(v-690*scale))
+        ref = ref.crop(box)
+        size = tuple(n*3 for n in ref.size)
+        _,ids,_ = render(data,camera(yaw),size,3*(u-box[0]),3*(v-box[1]),
+                         3*scale,color,glass_normals=glass)
+        mask = Image.fromarray((ids==list(palette).index('tail')+1).astype('uint8')*255)
+        border = np.asarray(mask.filter(ImageFilter.MaxFilter(5)))-np.asarray(mask.filter(ImageFilter.MinFilter(5)))
+        canvas = ImageOps.colorize(ref.resize(size,Image.Resampling.LANCZOS),'#cf6b20','white')
+        canvas.paste('#075bb5',(0,0,*size),Image.fromarray(border))
+        tail_views.append(canvas)
+    sheet(tail_views,650,380).save(dest/'model-tail-series2.png')
