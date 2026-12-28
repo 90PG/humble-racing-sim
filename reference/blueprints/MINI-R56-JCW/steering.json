@@ -1,0 +1,33 @@
+{
+  "id": "r56jcw",
+  "sources": [
+    {
+      "scope": "2010 MINI John Cooper Works R56 6MT",
+      "url": "https://www.press.bmwgroup.com/global/article/attachment/T0076947EN/114942#page=1",
+      "diameterM": 10.7,
+      "assist": "EPS",
+      "ratio": 14.1
+    },
+    {
+      "scope": "R56 Cooper S 硬顶",
+      "url": "https://www.jltechno.com/en/alignment_specs.php?ModelID=305187&ModelName=%28R56%29%C2%A0Cooper%C2%A0S%C2%A0Hardtop&brand=MINI%28NA%29",
+      "camberFrontDeg": -0.5,
+      "toeFrontDeg": 0.2,
+      "camberRearDeg": -1.75,
+      "toeRearDeg": 0.4
+    }
+  ],
+  "estimated": {
+    "casterDeg": 5,
+    "turns": 2.47,
+    "lockDeg": 31.532,
+    "mechanicalTrailMm": 22.6,
+    "pneumaticTrailMm": 15.2,
+    "yawKgM2": 1416.3,
+    "frontNPerRad": 99646,
+    "rearNPerRad": 64286,
+    "shaftDampingNms": 0.5782
+  },
+  "control": {"driverRate": 28, "peakSlipRatio": 0.94},
+  "evidence": {"diameterM": "exact", "assist": "exact", "ratio": "exact"}
+}

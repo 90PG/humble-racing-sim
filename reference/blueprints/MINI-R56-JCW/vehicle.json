@@ -1,0 +1,151 @@
+{
+  "id": "r56jcw",
+  "prototype": "MINI John Cooper Works（R56 2010 欧规三门，N14 涡轮增压，JCW 空力套件，6MT，211 PS）",
+  "catalog": {"group": "street", "make": "mini", "body": "hatch", "engine": "turbo"},
+  "family": {
+    "key": "miniR56",
+    "rank": 1,
+    "badge": "John Cooper Works",
+    "year": 2010,
+    "gearbox": "6MT",
+    "market": "eu",
+    "cover": false
+  },
+  "zh": {
+    "name": "MINI John Cooper Works（R56，2010）",
+    "tag": "MINI John Cooper Works（R56，2010）",
+    "aliases": "迷你 约翰 库珀 沃克斯 JCW MINIJCW R56JCW N14 三门"
+  },
+  "en": {
+    "name": "MINI John Cooper Works (R56, 2010)",
+    "tag": "MINI John Cooper Works (R56, 2010)",
+    "aliases": "MINI JCW MINIJCW R56JCW N14 3 door"
+  },
+  "spec": {
+    "name": "MINI John Cooper Works（R56，2010）",
+    "tag": "MINI John Cooper Works（R56，2010）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 13246512,
+    "rideLift": 0,
+    "wheelbase": 2.467,
+    "bodyLength": 3.714,
+    "mass": 1130,
+    "cgHeight": 0.485,
+    "tw": 1.457,
+    "axleTracks": [1.453, 1.461],
+    "wdF": 0.622,
+    "rollF": 0.58,
+    "bal": 0.06,
+    "maxSteer": 0.55034,
+    "brakeForce": 19200,
+    "maxRpm": 6800,
+    "redline": 6500,
+    "shiftUp": 6280,
+    "shiftDn": 2550,
+    "idleRpm": 800,
+    "launchRpm": 3150,
+    "pedalRate": 11,
+    "shiftTime": 0.22,
+    "gears": [3.308, 2.13, 1.483, 1.139, 0.949, 0.816],
+    "final": 3.647,
+    "reverseRatio": 11.783457,
+    "torqueCurve": [
+      [800, 114],
+      [1200, 172],
+      [1600, 233],
+      [1850, 260],
+      [5600, 260],
+      [5800, 254],
+      [6000, 246.69],
+      [6300, 227],
+      [6500, 207],
+      [6800, 172]
+    ],
+    "topSpeed": 66.11111111111111,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000385,
+    "suspK": 45000,
+    "suspD": 3690,
+    "travel": 0.125,
+    "boostRate": 7.5,
+    "diff": {"front": {"preload": 0, "lock": 0.18, "coast": 0}}
+  },
+  "paint": {
+    "source": "https://www.autospies.com/images/users/Agent001/presskit_new_mini_engl_fv.pdf",
+    "options": [
+      {"id": "pepper-white", "name": {"en": "Pepper White", "zh": "胡椒白"}, "hex": "#ecebe3", "press": true},
+      {"id": "laser-blue", "name": {"en": "Laser Blue", "zh": "激光蓝"}, "hex": "#1476b7", "press": false},
+      {"id": "chili-red", "name": {"en": "Chili Red", "zh": "辣椒红"}, "hex": "#bc2028", "press": false},
+      {"id": "midnight-black", "name": {"en": "Midnight Black", "zh": "午夜黑"}, "hex": "#23272d", "press": false},
+      {
+        "id": "british-racing-green",
+        "name": {"en": "British Racing Green", "zh": "英国赛车绿"},
+        "hex": "#15493f",
+        "press": false
+      },
+      {"id": "dark-silver", "name": {"en": "Dark Silver", "zh": "深银"}, "hex": "#737c82", "press": false}
+    ]
+  },
+  "instruments": {"layout": "ivory", "speed": 260, "tach": 8, "accent": "#db2632", "needle": "#ff5c35", "flip": true},
+  "sound": {
+    "bus": 0.46,
+    "drive": 3.08,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 187,
+    "resonance": 438,
+    "mechanical": 0.035,
+    "gas": 1.21,
+    "inertia": 0.245,
+    "diesel": false,
+    "muffleScale": 0.55,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 1.08,
+      "refl": 0.49,
+      "damp": 0.51,
+      "muffler": [0.31, 0.22, 0.13],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [1650, 3100],
+      "time": 0.2,
+      "pitch": [425, 1480],
+      "gain": 0.025,
+      "airGain": 0.042,
+      "release": 0.013
+    },
+    "pop": {"rate": 4.5, "gain": 0.14, "band": [105, 235], "tail": 0.41}
+  },
+  "engineLab": {"litres": 1.598, "dimensions": [77, 85.8, 10, 0.27]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {
+        "x": 55,
+        "y": 254,
+        "depth": 1818,
+        "rx": 44,
+        "ry": 44,
+        "style": "round",
+        "segments": 8,
+        "wallThickness": 6
+      },
+      {
+        "x": -55,
+        "y": 254,
+        "depth": 1818,
+        "rx": 44,
+        "ry": 44,
+        "style": "round",
+        "segments": 8,
+        "wallThickness": 6
+      }
+    ]
+  },
+  "traffic": {"value": 68, "rankBands": [[null, [0.7, 0.7, 1.3]]]},
+  "wing": {"styles": ["factory", "none"]}
+}

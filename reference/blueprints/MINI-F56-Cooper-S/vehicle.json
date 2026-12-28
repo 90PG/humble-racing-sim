@@ -2,6 +2,7 @@
   "id": "f56",
   "prototype": "MINI Cooper S（F56 2014 欧规三门，B48 涡轮增压，6MT，192 PS）",
   "catalog": {"group": "street", "make": "mini", "body": "hatch", "engine": "turbo"},
+  "family": {"key": "miniF56", "rank": 0, "badge": "Cooper S", "year": 2014, "gearbox": "6MT", "market": "eu", "cover": true},
   "zh": {"name": "MINI Cooper S（F56，2014）", "tag": "MINI Cooper S（F56，2014）", "aliases": "迷你 库珀 三门 B48"},
   "en": {
     "name": "MINI Cooper S (F56, 2014)",

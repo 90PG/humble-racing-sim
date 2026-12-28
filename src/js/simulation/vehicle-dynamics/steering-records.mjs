@@ -67,9 +67,12 @@ import dc5is from '../../../../reference/blueprints/Honda-Integra-DC5-iS/steerin
 import s2000 from '../../../../reference/blueprints/Honda-S2000-AP1/steering.json' with {type:'json'};
 import containertruck from '../../../../reference/blueprints/Isuzu-NNR-45-150-Vanpack/steering.json' with {type:'json'};
 import f56 from '../../../../reference/blueprints/MINI-F56-Cooper-S/steering.json' with {type:'json'};
+import f56jcw from '../../../../reference/blueprints/MINI-F56-JCW/steering.json' with {type:'json'};
 import f60jcw from '../../../../reference/blueprints/MINI-F60-JCW/steering.json' with {type:'json'};
 import r53 from '../../../../reference/blueprints/MINI-R53-Cooper-S/steering.json' with {type:'json'};
+import r53jcw from '../../../../reference/blueprints/MINI-R53-JCW/steering.json' with {type:'json'};
 import r56 from '../../../../reference/blueprints/MINI-R56-Cooper-S/steering.json' with {type:'json'};
+import r56jcw from '../../../../reference/blueprints/MINI-R56-JCW/steering.json' with {type:'json'};
 import na6 from '../../../../reference/blueprints/Mazda-MX-5-NA6CE/steering.json' with {type:'json'};
 import na8 from '../../../../reference/blueprints/Mazda-MX-5-NA8C/steering.json' with {type:'json'};
 import nb1 from '../../../../reference/blueprints/Mazda-MX-5-NB1/steering.json' with {type:'json'};
@@ -199,9 +202,12 @@ export const steeringRecords={
   s2000,
   containertruck,
   f56,
+  f56jcw,
   f60jcw,
   r53,
+  r53jcw,
   r56,
+  r56jcw,
   na6,
   na8,
   nb1,

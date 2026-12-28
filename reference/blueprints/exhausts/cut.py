@@ -18,7 +18,8 @@ SKIN = {'paint', 'trim', 'surround'}
 def opening(name, tip, tips):
     # Leave a continuous bridge between closely spaced pairs.
     x, y = tip['x'], tip['y']
-    gap = 7 if name=='fd2' else 8  # Keep clear of the FD2 seam at -461.
+    # Clear the FD2 seam at -461 and leave a 6 mm bridge between R53 outlets.
+    gap = 7 if name in ('fd2','r53','r53jcw') else 8
     for other in tips:
         if other is not tip:
             space = abs(x-other['x']) - tip['rx'] - other['rx']

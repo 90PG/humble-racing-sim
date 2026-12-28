@@ -2,6 +2,7 @@
   "id": "r56",
   "prototype": "MINI Cooper S（R56 2010 欧规三门，N18 涡轮增压，6MT，184 PS）",
   "catalog": {"group": "street", "make": "mini", "body": "hatch", "engine": "turbo"},
+  "family": {"key": "miniR56", "rank": 0, "badge": "Cooper S", "year": 2010, "gearbox": "6MT", "market": "eu", "cover": true},
   "zh": {"name": "MINI Cooper S（R56，2010）", "tag": "MINI Cooper S（R56，2010）", "aliases": "迷你 库珀 三门 N18"},
   "en": {
     "name": "MINI Cooper S (R56, 2010)",

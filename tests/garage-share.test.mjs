@@ -112,3 +112,41 @@ test('refuses unsupported formats, malformed input, impossible brakes and privat
   file.upgrades.b=2;
   assert.throws(()=>receive(file),/brakes/);
 });
+
+test('MINI stripes are optional per trim, survive sharing and never replace paint or wing',()=>{
+  const {settings,sim,send,receive}=garage();
+  for(const id of ['r53','r53jcw','r56','r56jcw','f56','f56jcw']){
+    const file=send(id);
+    assert.equal(file.revision,1);
+    assert.equal(file.appearance.racingStripe,'none');
+    file.paint.roof='#384860';
+    file.appearance.wing='none';
+    for(const style of ['bonnet','full'])for(const color of ['white','black','red']){
+      const stripe=style+'-'+color;
+      file.appearance.racingStripe=stripe;
+      const {candidate,warnings}=receive(file);
+      assert.deepEqual(warnings,[]);
+      const restored=resolveSettings(JSON.parse(JSON.stringify(candidate)),{stageCount:1});
+      assert.deepEqual(restored.appearance[id],{wing:'none',racingStripe:stripe});
+      assert.deepEqual(exportGarage(restored,sim,id),file);
+    }
+    settings.appearance[id]={wing:'none',racingStripe:'full-white'};
+    for(const invalid of ['bonnet-blue','full',true,['full-red']]){
+      file.appearance.racingStripe=invalid;
+      const {candidate,warnings}=receive(file);
+      assert.deepEqual(warnings,['appearance.racingStripe']);
+      assert.deepEqual(candidate.appearance[id],settings.appearance[id]);
+    }
+    delete file.appearance.racingStripe;
+    assert.equal(receive(file).candidate.appearance[id].racingStripe,'full-white');
+    file.appearance.racingStripe='none';
+    assert.deepEqual(receive(file).candidate.appearance[id],{wing:'none'});
+  }
+  const foreign=send('f60jcw');
+  assert.ok(!('racingStripe' in foreign.appearance));
+  foreign.appearance.racingStripe='full-black';
+  assert.deepEqual(receive(foreign).warnings,['appearance.racingStripe']);
+  const restored=resolveSettings({appearance:{f60jcw:foreign.appearance,r56:{racingStripe:'bad'}}},{stageCount:1});
+  assert.equal(restored.appearance.f60jcw?.racingStripe,undefined);
+  assert.equal(restored.appearance.r56?.racingStripe,undefined);
+});

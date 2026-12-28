@@ -1,0 +1,23 @@
+{
+  "id": "r53jcw",
+  "front": {
+    "sources": "DTS",
+    "diameter": 294,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 259,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "2006 年款原厂 JCW 制动套件，前红钳、后标准灰钳。",
+  "references": ["https://www.bremboparts.com/europe/en/catalogue/mini-mini-r50-r53-john-cooper-works/000028363-1", "https://www.press.bmwgroup.com/canada/article/detail/T0025035EN/mini-power-made-in-uk-mini-cooper-s-models-now-also-available-with-the-john-cooper-works-tuning-kit-readily-fitted-at-the-oxford-plant?language=en"]
+}

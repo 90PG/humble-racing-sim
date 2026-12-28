@@ -1,0 +1,166 @@
+{
+  "id": "r53jcw",
+  "prototype": "MINI John Cooper Works（R53 2006 欧规三门，牛津原厂套件，W11 机械增压，6MT，210 PS）",
+  "catalog": {"group": "street", "make": "mini", "body": "hatch", "engine": "supercharged"},
+  "family": {
+    "key": "miniR53",
+    "rank": 1,
+    "badge": "John Cooper Works",
+    "year": 2006,
+    "gearbox": "6MT",
+    "market": "eu",
+    "cover": false
+  },
+  "zh": {
+    "name": "MINI John Cooper Works（R53，2006）",
+    "tag": "MINI John Cooper Works（R53，2006）",
+    "aliases": "迷你 约翰 库珀 沃克斯 JCW MINIJCW R53JCW W11 三门"
+  },
+  "en": {
+    "name": "MINI John Cooper Works (R53, 2006)",
+    "tag": "MINI John Cooper Works (R53, 2006)",
+    "aliases": "MINI JCW MINIJCW R53JCW W11 3 door"
+  },
+  "spec": {
+    "name": "MINI John Cooper Works（R53，2006）",
+    "tag": "MINI John Cooper Works（R53，2006）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 13246512,
+    "rideLift": 0,
+    "wheelbase": 2.467,
+    "bodyLength": 3.655,
+    "mass": 1140,
+    "cgHeight": 0.485,
+    "tw": 1.4565,
+    "axleTracks": [1.453, 1.46],
+    "wdF": 0.627,
+    "rollF": 0.58,
+    "bal": 0.06,
+    "maxSteer": 0.585,
+    "brakeForce": 18400,
+    "maxRpm": 7100,
+    "redline": 7000,
+    "shiftUp": 6960,
+    "shiftDn": 3100,
+    "idleRpm": 850,
+    "launchRpm": 3500,
+    "pedalRate": 11,
+    "shiftTime": 0.22,
+    "gears": [3.308, 2.13, 1.483, 1.139, 0.949, 0.816],
+    "final": 3.65,
+    "reverseRatio": 11.79315,
+    "torqueCurve": [
+      [850, 86],
+      [1600, 145],
+      [2400, 192],
+      [3200, 220],
+      [4000, 240],
+      [4500, 245],
+      [5200, 240],
+      [6000, 232],
+      [6500, 222],
+      [6950, 212.077],
+      [7100, 194]
+    ],
+    "topSpeed": 63.888888888888886,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000301,
+    "suspK": 43000,
+    "suspD": 3560,
+    "travel": 0.125,
+    "rearCaliperColor": 4607320,
+    "diff": {"front": {"preload": 0, "lock": 0.25, "coast": 0.1}}
+  },
+  "paint": {
+    "source": "https://www.auto-brochures.com/makes/MINI/MINI_Cooper_2004.pdf",
+    "options": [
+      {
+        "id": "dark-silver",
+        "name": {"en": "Dark Silver Metallic", "zh": "深银"},
+        "hex": "#737c82",
+        "press": true
+      },
+      {"id": "chili-red", "name": {"en": "Chili Red", "zh": "辣椒红"}, "hex": "#b71c28", "press": false},
+      {"id": "pepper-white", "name": {"en": "Pepper White", "zh": "胡椒白"}, "hex": "#ecebe3", "press": false},
+      {"id": "liquid-yellow", "name": {"en": "Liquid Yellow", "zh": "液态黄"}, "hex": "#e4c42d", "press": false},
+      {
+        "id": "british-racing-green",
+        "name": {"en": "British Racing Green", "zh": "英国赛车绿"},
+        "hex": "#285345",
+        "press": false
+      },
+      {
+        "id": "electric-blue",
+        "name": {"en": "Electric Blue Metallic", "zh": "电光蓝"},
+        "hex": "#326b93",
+        "press": false
+      },
+      {
+        "id": "hyper-blue",
+        "name": {"en": "Hyper Blue Metallic", "zh": "极致蓝"},
+        "hex": "#365a80",
+        "press": false
+      },
+      {"id": "cool-blue", "name": {"en": "Cool Blue Metallic", "zh": "酷蓝"}, "hex": "#53758e", "press": false},
+      {
+        "id": "pure-silver",
+        "name": {"en": "Pure Silver Metallic", "zh": "纯银"},
+        "hex": "#bcc1c4",
+        "press": false
+      },
+      {
+        "id": "astro-black",
+        "name": {"en": "Astro Black Metallic", "zh": "星际黑"},
+        "hex": "#24272b",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {"layout": "ivory", "speed": 250, "tach": 8, "accent": "#db2632", "needle": "#ff5c35", "flip": true},
+  "sound": {
+    "bus": 0.46,
+    "drive": 3.18,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 211,
+    "resonance": 527,
+    "mechanical": 0.042,
+    "gas": 1.21,
+    "inertia": 0.24,
+    "diesel": false,
+    "muffleScale": 0.53,
+    "exhaust": {"bank": 0.99, "collector": 1.03, "refl": 0.49, "damp": 0.46, "muffler": [0.31, 0.22, 0.13]},
+    "blower": true
+  },
+  "engineLab": {"litres": 1.598, "dimensions": [77, 85.8, 8.3, 0.28]},
+  "wing": {"styles": ["factory", "none"]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {
+        "x": 57,
+        "y": 242,
+        "depth": 1801,
+        "rx": 47,
+        "ry": 47,
+        "style": "round",
+        "segments": 8,
+        "wallThickness": 6
+      },
+      {
+        "x": -57,
+        "y": 242,
+        "depth": 1801,
+        "rx": 47,
+        "ry": 47,
+        "style": "round",
+        "segments": 8,
+        "wallThickness": 6
+      }
+    ]
+  },
+  "traffic": {"value": 88, "rankBands": [[null, [0.7, 0.7, 1.3]]]}
+}

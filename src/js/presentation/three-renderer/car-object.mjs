@@ -2,6 +2,7 @@
 // 页面态经 deps 注入：game/settings/着色与规格直传；晚定义或可变的全局（demo、trafficAvailable、
 // cameraMode、cameraSnap）由 320-car-object.js 薄壳以惰性 getter 提供，测试直接传桩。
 // T 经 three-context 注入；壳体/车轮/细节构建来自 car-body 与 mountain-bike-mesh。
+import {miniStripeFinish} from './mini-stripes.mjs';
 import {apply787BPaint} from './mazda787b-paint.mjs';
 import {refitND} from './nd-equipment.mjs';
 import {T} from "./three-context.mjs";
@@ -143,6 +144,11 @@ function makeCar(initialType,lite=false){
     const trailer=spec.rig?buildSemitrailer(root,spec.rig,paint,trim,tail,tire):null;
     models[type]={shell,wheelsGroup,wheels,hoodCamera,paint,roof,rim,trailer,driver,cycle,
       factoryWing,wing:factoryWing,wingStyle:'factory'};
+    if(shape.racingStripes){
+      const model=models[type];
+      model.setRacingStripe=miniStripeFinish(T,model,shape.racingStripes);
+      model.setRacingStripe(deps.settings.appearance?.[type]?.racingStripe);
+    }
     const stripes=[];
     shell.traverse(o=>{if(o.userData.stripe)stripes.push(o)});
     if(stripes.length){models[type].stripes=stripes;applyStripes(models[type],type)} // 装配即按存档落拉花开关
@@ -170,6 +176,7 @@ function makeCar(initialType,lite=false){
     setColor(type){
       const id=deps.CAR_ORDER.includes(type)?type:'c6z06',m=models[id],rp=this.rivalPaint;
       // rivalPaint：比赛对手的强制涂装（互异色，车手识别）；普通车走车库存档口径
+      m.setRacingStripe?.(rp?undefined:deps.settings.appearance?.[id]?.racingStripe);
       m.paint.color.set(rp?.paint||deps.carColorOf(id,'paint'));
       m.roof.color.set(rp?.roof||((id==='majesta04'||id==='grs184'||CAR_SHAPES[id].roofMatchesPaint||CAR_SHAPES[id].ndTop==='rf')&&rp?.paint)||deps.carColorOf(id,'roof'));
       m.shell.hardtopPaint?.color.set(rp?.hardtop??rp?.paint??deps.carColorOf(id,'hardtop'));
@@ -248,7 +255,9 @@ function makeCar(initialType,lite=false){
     // 车身拉花开关（545 changeStripes 同口径：直涂可见性，不碰物理不作废本圈）。
     // 引擎盖视角下车顶条纹属于 exteriorMeshes，随视角一并隐藏
     syncStripes(type){
-      const m=models[type];if(!m?.stripes)return;
+      const m=models[type];
+      if(m?.setRacingStripe)m.setRacingStripe(this.rivalPaint?undefined:deps.settings.appearance?.[type]?.racingStripe);
+      if(!m?.stripes)return;
       applyStripes(m,type);
       for(const part of m.stripes)if(part.userData.hideInHoodView)part.visible=m.stripesOn&&!hoodView;
     },

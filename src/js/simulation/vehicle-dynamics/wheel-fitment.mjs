@@ -34,7 +34,7 @@ function carBrakeSpec(sp,i,big,original){
     sliding:!big&&(model===1||!!original.sliding),
     sources:big?'':sources,brand:big?null:brand,bores:big?null:bores,
     pistons,angle,span:Math.max(span,.26+.042*pistons)+(big?.035:0),
-    color:big?0xd53924:sp.caliperColor??0x36444f
+    color:big?0xd53924:(i===1?sp.rearCaliperColor:null)??sp.caliperColor??0x36444f
   };
 }
 const barrel=.010,caliper=.023,clearance=.003;

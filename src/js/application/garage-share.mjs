@@ -22,8 +22,9 @@ export function exportGarage(settings,sim,car){
   if(shape.softTop||shape.fabricTop)appearance.dht=!!a?.dht;
   if(shape.wingFit)appearance.wing=a?.wing??'factory';
   if(shape.mesh?.white||shape.mesh?.blue||shape.mesh?.vinyl||shape.trimChart?.decal)appearance.stripes=a?.stripes!==false;
+  if(shape.racingStripes)appearance.racingStripe=a?.racingStripe??'none';
   if(car==='bus')appearance.livery=a?.livery??'auto';
-  const data={format,version:1,revision:0,car,paint,appearance};
+  const data={format,version:1,revision:shape.racingStripes?1:0,car,paint,appearance};
   if(shape.ndSlots)data.parts=pick(a?.ndParts,Object.keys(shape.ndSlots));
   if(!sp.bicycle){
     const sets=sim.wheelSets(sp);
@@ -71,6 +72,10 @@ export function previewGarage(text,settings,sim){
       if(k==='wing'){
         if(v==='factory')delete appearance.wing;
         else if(shape.wingFit.styles.includes(v))appearance.wing=v;
+        else return false;
+      }else if(k==='racingStripe'){
+        if(v==='none')delete appearance.racingStripe;
+        else if(shape.racingStripes.choices.includes(v))appearance.racingStripe=v;
         else return false;
       }else if(k==='livery'){
         if(v==='auto')delete appearance.livery;

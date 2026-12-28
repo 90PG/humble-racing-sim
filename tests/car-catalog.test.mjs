@@ -61,13 +61,28 @@ test('each selectable model is classified and every control has a localized labe
   assert.deepEqual(ids(browse({body:'suv'})), ['sq7', 'x6mf96', 'prado14', 'broncoraptor', 'x7g07', 'f60jcw', 'utility16', 'crv']);
 });
 
-test('the three short-wheelbase MINI Cooper S generations have distinct showroom outputs', async () => {
+test('the short-wheelbase MINI Cooper S and JCW generations have distinct showroom outputs', async () => {
   const {game,browse,peaks}=await garage();
-  assert.deepEqual(ids(browse({query:'Cooper S'})),['r53','r56','f56']);
+  for(const lang of ['en','zh']){
+    setLang(lang);
+    assert.deepEqual(ids(browse({query:'Cooper S'})),['r53','r56','f56']);
+    for(const id of ['r53','r56','f56']){
+      const cards=carModelCards(browse({query:id}).results);
+      assert.equal(cards.length,1,id);
+      assert.equal(cards[0].id,id);
+      assert.deepEqual(cards[0].versions.map(row=>row.id),[id,id+'jcw']);
+      for(const query of [id+' JCW',id+' John Cooper Works',id+'jcw']){
+        assert.deepEqual(ids(browse({query})),[id+'jcw'],query);
+      }
+    }
+  }
   for(const [id,ps,pKw,tQ,tR,lo,hi=lo] of [
     ['r53',170,125,220,4000,6000],
     ['r56',184,135,240,1600,5500],
     ['f56',192,141,280,1250,4700,6000],
+    ['r53jcw',210,154,245,4500,6950],
+    ['r56jcw',211,155,260,1850,6000],
+    ['f56jcw',231,170,320,1250,5200,6000],
   ]){
     const spec=game.simulation.CAR_SPECS[id];
     const {pR,...output}=peaks(spec);
@@ -131,7 +146,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['宝马 335i', 'e90'], ['BMW323i','e90323'], ['E90 323i M-Sport','e90323'], ['N52B25A','e90323'],
       ['G80 m3', 'm3g80'], ['NA6CE','na6'], ['NA 1.6','na6'], ['NA8', 'na8'], ['NA Spec V','na8'], ['NB1 MX5','nb1'], ['NB2 MX5','nb8'], ['NC1 RHT','nc1rht'], ['NC2 RHT','nc2rht'], ['NC3 RHT','nc3rht'], ['ND1 1.5','nd115'], ['ND1 2.0 NZ','nd120'], ['ND2 1.5','nd215'], ['ND2 2.0L NZ','nd220'], ['ND3 1.5','nd315'], ['ND 12R','nd12r'], ['MSR 12R','nd12r'], ['ND5RE','nd315'],
       ['X7 30d G07','x7g07'], ['B57','x7g07'],
-      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['R56','r56'], ['F56','f56'], ['E46 330cd','e46330cd'],
+      ['E60 535D','e60535d'], ['CL7 Euro-R','cl7'], ['mini cooper S R53','r53'], ['R56 Cooper S','r56'], ['F56 Cooper S','f56'], ['E46 330cd','e46330cd'],
       ['E82 135i','e82135i'], ['Mk7 Golf 1.4 TSI','golf7tsi'], ['高尔夫 1.4T','golf7tsi'], ['Golf GTI mk7','gti7'], ['高尔夫GTI','gti7'],
       ['福克斯RS','focusrs'], ['Ford Focus RS','focusrs'], ['Focus Mk3','focusrs'], ['C346','focusrs'],
       ['Golf R','golf7r'], ['Mk7 Golf R','golf7r'], ['高尔夫R','golf7r'], ['Golf7R','golf7r'], ['CJXC','golf7r'],

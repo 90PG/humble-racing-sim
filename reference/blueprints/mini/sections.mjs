@@ -124,4 +124,8 @@ function prepare(id,p){
   lens(lamps,tail);
   return {profile:p,parts:{paint:xyz,trim,roof,glass,head:Array.from(new Float32Array(head)),tail}};
 }
-process.stdout.write(JSON.stringify(Object.fromEntries(Object.entries(profiles).map(([id,p])=>[id,prepare(id,p)]))));
+const sections=Object.fromEntries(Object.entries(profiles).map(([id,p])=>[id,prepare(id,p)]));
+// The 210 PS R53 kit keeps the same sheet metal, bumpers and spoiler.
+// The R56 aero kit and F56 Works use the S arch jig and distinct bodywork.
+for(const id of ['r56','f56'])sections[id+'jcw']=sections[id];
+process.stdout.write(JSON.stringify(sections));

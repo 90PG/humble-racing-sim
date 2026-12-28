@@ -274,6 +274,7 @@ function startCarSpin(type){
   cam.zoom=zoom;
   cam.updateProjectionMatrix();
   spinRenderer=ren;spinCanvas=canvas;spinScene=scene;spinCam=cam;spinCenter=c;spinInner=inner;spinType=type;spinDirty=false;
+  cam.userData.carSize=size;
   spinHalf=half;spinZoom=zoom;spinPanX=panX;spinPanY=panY;
   canvas.hidden=false;
   canvas.style.touchAction='none';
@@ -400,12 +401,53 @@ function changeWing(type,style){
   refreshGaragePortraits(type);
 }
 
+// Optional MINI stripes share the paint materials. Keep the driver's
+// chosen angle when swapping colours or previewing the other layout.
+function racingStripeControls(type){
+  const {styles,colors}=CAR_SHAPES[type].racingStripes;
+  const row=(key,items,field)=>`<div class="row" data-stripe-row="${field}">
+    <label>${t('stripes.'+key)}</label><div class="seg" role="group" aria-label="${t('stripes.'+key)}">
+      ${items.map(value=>`<button type="button" data-stripe-${field}="${value}">${t('stripes.'+value)}</button>`).join('')}
+    </div></div>`;
+  return `<div id="car-stripes" class="racing-stripes">
+    ${row('racing',['none',...styles],'style')}${row('color',Object.keys(colors),'color')}
+  </div>`;
+}
+function changeRacingStripe(type,{stripeStyle,stripeColor}){
+  const options=CAR_SHAPES[type].racingStripes;
+  if(!options)return;
+  const entry=settings.appearance[type]??{};
+  const [style,color]=(entry.racingStripe??'none').split('-');
+  const {r,g,b}=game.car.models[type].paint.color;
+  const ink=stripeColor??color??(.2126*r+.7152*g+.0722*b>.36?'black':'white');
+  const choice=(stripeStyle??style)+'-'+ink;
+  if(stripeStyle==='none')delete entry.racingStripe;
+  else if(options.choices.includes(choice))entry.racingStripe=choice;
+  else return;
+  if(Object.keys(entry).length)settings.appearance[type]=entry;
+  else delete settings.appearance[type];
+  if(spinType===type&&spinCam&&!spinCam.userData.stripeView){
+    const size=spinCam.userData.carSize;
+    spinYaw=.47;
+    spinPitch=clamp((spinCam.top-size.y*.5)/(size.z*.45),.14,.585);
+    spinZoom=Math.max(1,Math.min(spinHalf,spinCam.top)/(size.z*.43));
+    spinPanX=spinPanY=0;
+    spinCam.userData.stripeView=true;
+  }
+  for(const car of [game.car,game.ghost])car?.syncStripes?.(type);
+  syncStripesPanel(type);
+  saveSettings();
+  updateWheelPreview(type);
+  refreshGaragePortraits(type);
+}
+
 // —— 车身拉花开关（458 Speciale 蓝白条纹 / Viper 双白条纹 / A3 电影涂装贴花）：外观改装块同款碎片组。
 // 存档只记"关闭"态（settings.appearance[type].stripes=false），开回原厂拉花即删键 ——
 function hasStripes(type){
   return !!(CAR_SHAPES[type].mesh?.white||CAR_SHAPES[type].mesh?.blue||CAR_SHAPES[type].mesh?.vinyl||CAR_SHAPES[type].trimChart?.decal);
 }
 function stripesControls(type){
+  if(CAR_SHAPES[type].racingStripes)return racingStripeControls(type);
   if(!hasStripes(type))return '';
   const off=settings.appearance[type]?.stripes===false;
   const chip=(v,key)=>`<button type="button" data-stripes="${v}" aria-pressed="${(v==='0')===off}" class="${(v==='0')===off?'on':''}">${t(key)}</button>`;
@@ -419,6 +461,16 @@ function stripesControls(type){
 function syncStripesPanel(type){
   const group=$('car-stripes');
   if(!group)return;
+  if(CAR_SHAPES[type].racingStripes){
+    const [style,color]=(settings.appearance[type]?.racingStripe??'none').split('-');
+    group.querySelector('[data-stripe-row="color"]').hidden=style==='none';
+    for(const b of group.querySelectorAll('button')){
+      const on=b.dataset.stripeStyle===style||!!color&&b.dataset.stripeColor===color;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on);
+    }
+    return;
+  }
   const off=settings.appearance[type]?.stripes===false;
   for(const b of group.querySelectorAll('[data-stripes]')){
     const on=(b.dataset.stripes==='0')===off;

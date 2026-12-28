@@ -24,14 +24,23 @@ import cl7_vehicle from '../../../../reference/blueprints/Honda-Accord-CL7-Euro-
 import cl7_brakes from '../../../../reference/blueprints/Honda-Accord-CL7-Euro-R/brakes.json' with {type:'json'};
 import cl7_wheels from '../../../../reference/blueprints/Honda-Accord-CL7-Euro-R/wheels.json' with {type:'json'};
 import r53_vehicle from '../../../../reference/blueprints/MINI-R53-Cooper-S/vehicle.json' with {type:'json'};
+import r53jcw_vehicle from '../../../../reference/blueprints/MINI-R53-JCW/vehicle.json' with {type:'json'};
 import r53_brakes from '../../../../reference/blueprints/MINI-R53-Cooper-S/brakes.json' with {type:'json'};
+import r53jcw_brakes from '../../../../reference/blueprints/MINI-R53-JCW/brakes.json' with {type:'json'};
 import r53_wheels from '../../../../reference/blueprints/MINI-R53-Cooper-S/wheels.json' with {type:'json'};
+import r53jcw_wheels from '../../../../reference/blueprints/MINI-R53-JCW/wheels.json' with {type:'json'};
 import r56_vehicle from '../../../../reference/blueprints/MINI-R56-Cooper-S/vehicle.json' with {type:'json'};
+import r56jcw_vehicle from '../../../../reference/blueprints/MINI-R56-JCW/vehicle.json' with {type:'json'};
 import r56_brakes from '../../../../reference/blueprints/MINI-R56-Cooper-S/brakes.json' with {type:'json'};
+import r56jcw_brakes from '../../../../reference/blueprints/MINI-R56-JCW/brakes.json' with {type:'json'};
 import r56_wheels from '../../../../reference/blueprints/MINI-R56-Cooper-S/wheels.json' with {type:'json'};
+import r56jcw_wheels from '../../../../reference/blueprints/MINI-R56-JCW/wheels.json' with {type:'json'};
 import f56_vehicle from '../../../../reference/blueprints/MINI-F56-Cooper-S/vehicle.json' with {type:'json'};
+import f56jcw_vehicle from '../../../../reference/blueprints/MINI-F56-JCW/vehicle.json' with {type:'json'};
 import f56_brakes from '../../../../reference/blueprints/MINI-F56-Cooper-S/brakes.json' with {type:'json'};
+import f56jcw_brakes from '../../../../reference/blueprints/MINI-F56-JCW/brakes.json' with {type:'json'};
 import f56_wheels from '../../../../reference/blueprints/MINI-F56-Cooper-S/wheels.json' with {type:'json'};
+import f56jcw_wheels from '../../../../reference/blueprints/MINI-F56-JCW/wheels.json' with {type:'json'};
 import e46330ci_vehicle from '../../../../reference/blueprints/BMW-E46-330Ci/vehicle.json' with {type:'json'};
 import e46330ci_brakes from '../../../../reference/blueprints/BMW-E46-330Ci/brakes.json' with {type:'json'};
 import e46330ci_wheels from '../../../../reference/blueprints/BMW-E46-330Ci/wheels.json' with {type:'json'};
@@ -434,8 +443,11 @@ for(const [record,brakes,wheels] of [
   [e60535d_vehicle,e60535d_brakes,e60535d_wheels],
   [cl7_vehicle,cl7_brakes,cl7_wheels],
   [r53_vehicle,r53_brakes,r53_wheels],
+  [r53jcw_vehicle,r53jcw_brakes,r53jcw_wheels],
   [r56_vehicle,r56_brakes,r56_wheels],
+  [r56jcw_vehicle,r56jcw_brakes,r56jcw_wheels],
   [f56_vehicle,f56_brakes,f56_wheels],
+  [f56jcw_vehicle,f56jcw_brakes,f56jcw_wheels],
   [e46330ci_vehicle,e46330ci_brakes,e46330ci_wheels],
   [e46330cd_vehicle,e46330cd_brakes,e46330cd_wheels],
   [e46325i_vehicle,e46325i_brakes,e46325i_wheels],

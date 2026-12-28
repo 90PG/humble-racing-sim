@@ -30,7 +30,10 @@ import wrxsti from '../../../../reference/blueprints/Subaru-WRX-STI-VA/exhaust-c
 import wrx from '../../../../reference/blueprints/Subaru-WRX-VA/exhaust-cuts.json' with {type:'json'};
 import cl7 from '../../../../reference/blueprints/Honda-Accord-CL7-Euro-R/exhaust-cuts.json' with {type:'json'};
 import r53 from '../../../../reference/blueprints/MINI-R53-Cooper-S/exhaust-cuts.json' with {type:'json'};
+import r53jcw from '../../../../reference/blueprints/MINI-R53-JCW/exhaust-cuts.json' with {type:'json'};
 import r56 from '../../../../reference/blueprints/MINI-R56-Cooper-S/exhaust-cuts.json' with {type:'json'};
+import r56jcw from '../../../../reference/blueprints/MINI-R56-JCW/exhaust-cuts.json' with {type:'json'};
 import f56 from '../../../../reference/blueprints/MINI-F56-Cooper-S/exhaust-cuts.json' with {type:'json'};
+import f56jcw from '../../../../reference/blueprints/MINI-F56-JCW/exhaust-cuts.json' with {type:'json'};
 import x6mf96 from '../../../../reference/blueprints/BMW-F96-X6-M/exhaust-cuts.json' with {type:'json'};
-export default {rx8,grs184,majesta04,gryaris,fd2,e46m3,e46m3cab,e87120i,e90,e90323,m3g80,x7g07,r32,evo3,vipervx,f458italia,f458speciale,cayman987,cayman98727,focusrs,f60jcw,c6z06,sq7,a3rally,golf7tsi,gti7,golf7r,wrxsti,wrx,cl7,r53,r56,f56,x6mf96};
+export default {rx8,grs184,majesta04,gryaris,fd2,e46m3,e46m3cab,e87120i,e90,e90323,m3g80,x7g07,r32,evo3,vipervx,f458italia,f458speciale,cayman987,cayman98727,focusrs,f60jcw,c6z06,sq7,a3rally,golf7tsi,gti7,golf7r,wrxsti,wrx,cl7,r53,r53jcw,r56,r56jcw,f56,f56jcw,x6mf96};

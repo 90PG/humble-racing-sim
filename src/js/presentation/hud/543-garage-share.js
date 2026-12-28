@@ -39,7 +39,7 @@ function applyGarageShare({id,candidate}){
 }
 function shareRow({group,key,from,to},id){
   const labels={wheels:'wheel.tyres',rimStyle:'wheel.face',tire:'garage.tyreSection',wing:'wing.title',
-    stripes:'stripes.title',livery:'livery.title',driver:'paint.driver',dht:'paint.part.hardtop'};
+    racingStripe:'stripes.racing',stripes:'stripes.title',livery:'livery.title',driver:'paint.driver',dht:'paint.part.hardtop'};
   const cat=group==='upgrades'&&Object.values(UPGRADE_CATALOG).find(c=>c.key===key);
   const label=cat?upgCatLabel(cat):group==='paint'?t(PAINT_LABEL[key]):group==='parts'?t('ndPart.'+key):
     key==='rimF'||key==='rimR'?t('wheel.axle'+key.at(-1))+' · '+t('wheel.rimWidth'):
@@ -48,6 +48,7 @@ function shareRow({group,key,from,to},id){
     if(value===null)return t('wheel.factory');
     if(typeof value==='boolean')return t(value?'common.on':'common.off');
     if(cat)return value?upgTierName(cat,value,id):t('garage.stock');
+    if(key==='racingStripe')return value.split('-').map(v=>t('stripes.'+v)).join(' · ');
     if(key==='wing')return tOr('wing.'+value,value);
     if(key==='rimStyle'){
       const {rimDesigns,rimStyles,wheelFace}=game.simulation;

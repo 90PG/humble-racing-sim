@@ -1,4 +1,4 @@
-"""Build the three short-wheelbase MINI bodies in Blender. See mini/README.md."""
+"""Build the three generations of short-wheelbase MINI in Blender. See mini/README.md."""
 import json
 import math
 import sys
@@ -10,6 +10,7 @@ import bpy
 from mathutils import Vector, geometry
 
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root / 'mini'))
 out = Path(sys.argv[sys.argv.index('--') + 1]).resolve()
 data = json.loads((out / 'sections.json').read_text())
 calibration = json.loads((root / 'mini/calibration.json').read_text())
@@ -19,6 +20,7 @@ colors = dict(paint='b71c28', trim='212832', roof='fff5ed', hardtop='fff5ed', fr
 
 
 def planes(code):
+    folder = f'MINI-{code[:3].upper()}-' + ('JCW' if code.endswith('jcw') else 'Cooper-S')
     q = math.pi/2
     for (name, rot, pos), (file,u,v,pixels,mm) in zip([
         ('front',(q,0,0),(0,2.6,0)), ('rear',(q,0,2*q),(0,-2.6,0)),
@@ -26,7 +28,7 @@ def planes(code):
     ], calibration[code]["views"]):
         scale = pixels*1000/mm
         drawing = file+'.png'
-        pic = bpy.data.images.load(str(root / f'MINI-{code.upper()}-Cooper-S' / drawing))
+        pic = bpy.data.images.load(str(root / folder / drawing))
         pic.pack()
         w,h = pic.size
         obj = bpy.data.objects.new(name, None)
@@ -51,7 +53,8 @@ def flip(p):
 
 def export_module(code, record):
     # The simulation consumes generated modules, never the reference drawings.
-    lines = [f'// MINI Cooper S {code.upper()} · reference/blueprints/mini/model.py',
+    trim = 'JCW' if code.endswith('jcw') else 'Cooper S'
+    lines = [f'// MINI {trim} {code[:3].upper()} · reference/blueprints/mini/model.py',
              '// Vertex positions in mm, profiles in m. Front +Z, up +Y.',
              'export default {']
     for key,values in record.items():
@@ -75,7 +78,8 @@ def build(code, profile, parts):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = 'METRIC'
     planes(code)
-    first, last = code == 'r53', code == 'f56'
+    base,works = code[:3],code.endswith('jcw')
+    first, last = base=='r53', base=='f56'
     def choose(a,b,c):
         return a if first else c if last else b
 
@@ -86,6 +90,28 @@ def build(code, profile, parts):
             faces.append((tag,tri))
             if both:
                 faces.append((tag,tuple(flip(p) for p in reversed(tri))))
+
+    # The insert on the wing and the handle follow the door at their
+    # respective heights, even as the stamped panel turns into the arch.
+    def flank(y,z):
+        depth = []
+        for group,t in faces:
+            if group!='paint' or max(p[0] for p in t)<.70:
+                continue
+            hit = geometry.intersect_ray_tri(*(Vector(p) for p in t),Vector((-1,0,0)),Vector((2,y,z)),True)
+            if hit is not None:
+                depth.append(hit.x)
+        return max(depth)+.006,y,z
+    def side_trim():
+        for tag,z,y,w,h in [('metal',choose(-.38,-.370,-.394),choose(.821,.829,.837),.098,.017),
+                            ('grille',choose(.756,.843,.777),choose(.781,.801,.804),.092,.027)]:
+            face(tag,flank(y-h,z+w),flank(y-h,z-w),flank(y+h,z-w+.018),flank(y+h,z+w),both=True)
+
+    if base in ('r53','r56'):
+        import r_series
+        r_series.build(profile,parts,face,__import__(base),works)
+        side_trim()
+        return export_body(code,profile,faces)
 
     # Remove the hidden deck across the cabin. Sew the lower edges of
     # the side glass and curved backlight into the stamped shoulder.
@@ -647,21 +673,6 @@ def build(code, profile, parts):
                 j,k=k,j
             face('paint',ring[i],ring[j],ring[k])
 
-    # The insert on the wing and the handle follow the door at their
-    # respective heights, even as the stamped panel turns into the arch.
-    def flank(y,z):
-        depth = []
-        for group,t in faces:
-            if group!='paint' or max(p[0] for p in t)<.70:
-                continue
-            hit = geometry.intersect_ray_tri(*(Vector(p) for p in t),Vector((-1,0,0)),Vector((2,y,z)),True)
-            if hit is not None:
-                depth.append(hit.x)
-        return max(depth)+.006,y,z
-    def side_trim():
-        for tag,z,y,w,h in [('metal',choose(-.38,-.395,-.394),choose(.821,.834,.837),.098,.017),
-                            ('grille',choose(.756,.793,.777),choose(.781,.795,.804),.092,.027)]:
-            face(tag,flank(y-h,z+w),flank(y-h,z-w),flank(y+h,z-w+.018),flank(y+h,z+w),both=True)
     if not last:
         side_trim()
 
@@ -781,11 +792,18 @@ def build(code, profile, parts):
     if last:
         # Build the F56 from its own roof, lens and bumper sections.
         f56 = run_path(str(root / 'mini/f56.py'))
-        f56['reshape'](faces,profile,face)
+        f56['reshape'](faces,profile,face,works)
         side_trim()
 
+    export_body(code,profile,faces)
+
+
+def export_body(code,profile,faces):
+    first = code=='r53'
     # Closed housing, glass, scoop, painted shell, arches, roof and wing.
     shell = {'paint','trim','roof','hardtop','glass','head','tail','wing','frame','mirror','housing','surround'}
+    if code=='f56jcw':
+        shell.add('red')  # The grille rail and reflectors share edges with the ducts.
     edges = Counter((p,q) for tag,tri in faces if tag in shell for p,q in zip(tri,tri[1:]+tri[:1]))
     open_edges = [e for e in edges if edges[e]!=1 or edges[e[::-1]]!=1]
     assert not open_edges, (code,len(open_edges),open_edges[:4])
@@ -813,31 +831,102 @@ def build(code, profile, parts):
     for tag,rgb in colors.items():
         mat = bpy.data.materials.new(tag)
         if tag=='paint':
-            rgb=choose('b71c28','1476b7','ed9615')
+            rgb={'r53':'b71c28','r56':'1476b7','f56':'ed9615',
+                 'r56jcw':'ecebe3','f56jcw':'153730'}[code]
         if tag in ('roof','hardtop','wing','housing') and not first:
-            rgb='21242a'
+            rgb='ba1724' if code=='f56jcw' else '21242a'
         mat.diffuse_color = [pow(v/255,2.2) for v in bytes.fromhex(rgb)]+[1]
         mesh.materials.append(mat)
     for poly,tag in zip(mesh.polygons,groups):
         poly.material_index = list(colors).index(tag)
         assert poly.area>1e-10,(code,tag,poly.index,faces[poly.index])
-    triangles = f56['finish'](mesh,shell) if last else zip(groups,polys)
+    triangles = finish(code,mesh,shell)
     result = dict(xyz=[round(t*1000,3) for v in mesh.vertices for t in (v.co.x,v.co.z,-v.co.y)])
     for tag,indices in triangles:
         result.setdefault(tag,[]).extend(indices)
-    if first:
-        profile["sideGlass"][1:3] = [[.314,1.31],[-1.19,1.316]]
-        profile["cabin"][1][1] = .553
-        profile["cabin"][1][4] = .536
-        profile["cabin"][1][5] -= .040
-        for i,drop in ((1,.032),(-2,.040)):
-            profile["roofline"][i][1] = round(profile["roofline"][i][1]-drop,3)
     record = {key:profile[key] for key in ('sill','body','cabin','roofline','sideGlass')}
     record['mesh'] = result
     counts = {tag:len(idx)//3 for tag,idx in result.items() if tag!="xyz"}
     print(code,sum(counts.values()),counts)
     export_module(code,record)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/(code+'.blend')),check_existing=False)
+
+
+def finish(code, mesh, shell):
+    """Keep planar panels editable. Triangulate a copy for the game."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.normal_update()
+    joins = []
+    for e in bm.edges:
+        if not (e.is_manifold and e.is_contiguous):
+            continue
+        a,b = e.link_faces
+        if a.material_index==b.material_index and (a.normal-b.normal).length<1e-4:
+            joins.append(e)
+    bmesh.ops.dissolve_edges(bm,edges=joins,use_verts=False)
+    unused = [v for v in bm.verts if len(v.link_edges)==2 and
+              sum(((e.other_vert(v).co-v.co).normalized() for e in v.link_edges),Vector()).length<1e-5]
+    if unused:
+        bmesh.ops.dissolve_verts(bm,verts=unused)
+    bm.normal_update()
+    assert all(len(f.verts)==len(set(f.verts)) for f in bm.faces)
+    for f in bm.faces:
+        assert max(abs((v.co-f.verts[0].co).dot(f.normal)) for v in f.verts)<1e-5, (f.index,len(f.verts))
+    bm.verts.index_update()
+    bm.to_mesh(mesh)
+    mesh.update()
+    print(code.upper()+' editable hull:',len(mesh.vertices),'vertices,',len(mesh.polygons),'faces')
+    assert not mesh.validate(verbose=True)
+    bmesh.ops.triangulate(bm,faces=list(bm.faces),quad_method='BEAUTY',ngon_method='BEAUTY')
+    bm.normal_update()
+    # Decals have open edges. Every structural edge must still have a
+    # mate with opposite winding, including after the coplanar joins.
+    for e in bm.edges:
+        if any(mesh.materials[f.material_index].name in shell for f in e.link_faces):
+            assert e.is_manifold and e.is_contiguous, ('open seam',e.index)
+    # Consistent winding alone can leave a whole component facing inwards.
+    pending = {f for f in bm.faces if mesh.materials[f.material_index].name in shell}
+    while pending:
+        stack = [pending.pop()]
+        origin = stack[0].verts[0].co
+        volume6 = 0
+        while stack:
+            f = stack.pop()
+            a,b,c = (v.co-origin for v in f.verts)
+            volume6 += a.dot(b.cross(c))
+            for e in f.edges:
+                for other in e.link_faces:
+                    if other in pending:
+                        pending.remove(other)
+                        stack.append(other)
+        assert volume6>0, ('inward-facing component',tuple(origin))
+    assert all(v.link_faces for v in bm.verts)
+    triangles = []
+    for f in bm.faces:
+        assert len(f.verts)==3 and f.calc_area()>1e-4, ('sliver in m²',f.index, f.calc_area())
+        tag = mesh.materials[f.material_index].name
+        triangles.append((tag,tuple(v.index for v in f.verts)))
+
+    # The detachable spoiler and the two mirror stalks enter their mounts.
+    # No other component may cut through an unrelated face, even underneath.
+    bm.faces.index_update()
+    bm.faces.ensure_lookup_table()
+    def mounted_on(i,j):
+        tag,other = triangles[i][0],triangles[j][0]
+        if tag=='wing':
+            return other in ('roof','hardtop','frame')
+        return (tag=='trim' and other in ('paint','frame','housing') and
+                all(.85<v.co.z<.99 and -.55<v.co.y<-.34 for v in bm.faces[i].verts))
+    tree = BVHTree.FromBMesh(bm)
+    for i,j in tree.overlap(tree):
+        if i<j and not mounted_on(i,j) and not mounted_on(j,i):
+            assert not set(bm.faces[i].verts).isdisjoint(bm.faces[j].verts), (
+                'intersecting panels',[(triangles[k][0],[tuple(round(c*1000,1) for c in v.co) for v in bm.faces[k].verts]) for k in (i,j)])
+    bm.free()
+    return triangles
 
 
 for code,model in data.items():

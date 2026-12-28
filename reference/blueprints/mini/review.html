@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MINI Cooper S · 车身复核</title>
+<title>MINI Cooper S 与 JCW · 车身复核</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#192c36;--line:#d5dddf;--accent:#b71c28}
@@ -19,8 +19,9 @@ button{background:transparent;border:1px solid transparent;font-weight:600;line-
 button:hover{background:#e0e7ea}
 button[aria-pressed=true]{color:white;background:var(--ink)}
 .series,.modes{gap:2px}
-.series button{border:1px solid #c5d0d4;padding:11px 19px;font-size:16px}
-.series i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;box-shadow:0 0 0 1px #ffffff60}
+.series{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.series button{border:1px solid #c5d0d4;padding:8px 16px;font-size:15px}
+.series i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;box-shadow:0 0 0 1px #81939c88}
 #controls{padding:9px 15px;border-block:1px solid var(--line);background:#fafbfb}
 .modes{margin-top:24px;padding:9px 10px}
 article{background:white;box-shadow:0 1px 3px #13303d12;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:17px}
@@ -46,7 +47,7 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
 #error{padding:16px;background:#fff3d3}
 @media(max-width:680px){
  main{padding:18px 10px}.modes button{padding:7px 9px}
- .series button{font-size:14px;padding:8px 16px}
+ .series button{font-size:13px;padding:7px 8px}
  .bar{gap:8px}#controls{padding:9px}
  .control{gap:7px}footer{justify-content:flex-start}#meta{font-size:12px}
  .legend{width:100%}#caption{font-size:13px;padding:9px}
@@ -54,24 +55,29 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
 </style>
 <main>
 <header>
-  <div><h1>MINI Cooper S <span id="code"></span></h1><div id="meta"></div></div>
-  <nav class="series" aria-label="车型">
-    <button data-id="r53"><i style="background:#b71c28"></i>R53</button>
-    <button data-id="r56"><i style="background:#1476b7"></i>R56</button>
-    <button data-id="f56"><i style="background:#ed9615"></i>F56</button>
+  <div><h1>MINI <b id="trim">Cooper S</b> <span id="code"></span></h1><div id="meta"></div></div>
+  <nav class="series" aria-label="车型与版本">
+    <button data-id="r53"><i style="background:#b71c28"></i>R53 S</button>
+    <button data-id="r56"><i style="background:#1476b7"></i>R56 S</button>
+    <button data-id="f56"><i style="background:#ed9615"></i>F56 S</button>
+    <button data-id="r53jcw"><i style="background:#555e67"></i>R53 JCW</button>
+    <button data-id="r56jcw"><i style="background:#ecebe3"></i>R56 JCW</button>
+    <button data-id="f56jcw"><i style="background:#153730"></i>F56 JCW</button>
   </nav>
 </header>
 <article>
   <nav class="modes" aria-label="检查视角">
     <button data-view="all">四视叠图</button><button data-view="front">正视</button>
     <button data-view="side">侧视</button><button data-view="rear">后视</button><button data-view="top">俯视</button>
-    <button data-view="contours" data-f56 hidden>轮廓对比</button>
-    <button data-view="bonnet" id="bonnet">机盖修改前后</button>
-    <button data-view="camera-comparison" data-f56 hidden>车尾修改前后</button>
-    <button data-view="garage" data-f56 hidden>拆翼</button>
-    <button data-view="cleanup" data-f56 hidden>减面线框</button>
+    <button data-view="contours">轮廓对比</button>
+    <button data-view="bonnet">车头修改前后</button>
+    <button data-view="camera-comparison">车尾修改前后</button>
+    <button data-view="garage">拆翼</button>
+    <button data-view="cleanup">减面线框</button>
     <button data-view="photos">实车对照</button>
     <button data-view="views">前后斜视</button><button data-view="generations">三代同看</button>
+    <button data-view="stripes">赛车条纹</button><button data-view="all-models">六车原厂</button>
+    <button data-view="all-stripes">六车涂装</button><button data-view="works-stripes">JCW 贯穿款</button>
   </nav>
   <div id="controls" class="bar">
     <div class="control">
@@ -96,34 +102,43 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
   <p id="caption"></p>
 </article>
 <footer>
-  <nav><a id="roofDetail" href="../MINI-R53-Cooper-S/checks/model-roof-light.png">车顶与前灯返修</a><a id="original">初次反馈原图</a><a id="compare">四视返修前后</a><a id="stock">装配图原尺寸</a><a id="blend">Blender 源文件</a></nav>
+  <nav><a id="roofDetail" href="../MINI-R53-Cooper-S/checks/model-roof-light.png">旧版车顶与前灯返修</a><a id="original">初次反馈原图</a><a id="compare">四视返修前后</a><a id="stock">装配图原尺寸</a><a id="blend">Blender 源文件</a></nav>
   <span>车身面数含原厂翼、尾管和内衬，轮组与驾驶员另计。</span>
 </footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
 const info={
- r53:[2004,'3655 × 1688 × 1416',2467,798,'#b71c28','原厂手册三门共用示意图用于核对车顶和灯罩，俯视用 BMW R53 Cooper S 图纸。包围和排气请看原 S 版四视图。','侧视、俯视已切回早期低分辨率线稿，细线约合 13–14 毫米。'],
- r56:[2010,'3714 × 1683 × 1407',2467,800,'#1476b7','采用改款前的三门 Cooper S 原厂四视图，车尾按灯罩与漆面的交界取线。'],
+ r53jcw:[2006,'3655 × 1688 × 1416',2467,1200,'#4b545c','牛津原厂 JCW 套件沿用 Cooper S 三门车身。手册三视图用于核对车顶和灯罩。切换到「原 S 版四视图」可核对机盖、前后包围和中置双出。'],
+ r56jcw:[2010,'3714 × 1683 × 1407',2467,1384,'#6f604b','三门 Cooper S 同期四视图校核车身和灯位。JCW 选装空力套件的风道与下包围另据原厂图册和实车照片建模。'],
+ f56jcw:[2015,'3874 × 1727 × 1414',2495,1332,'#155047','正、侧、后视采用原厂三门 JCW 尺寸图。俯视借同代三门基础图，以前后轴为基准，JCW 的悬长以侧视为准。'],
+ r53:[2004,'3655 × 1688 × 1416',2467,1200,'#b71c28','原厂手册三门共用示意图用于核对车顶和灯罩，俯视用 BMW R53 Cooper S 图纸。包围和排气请看原 S 版四视图。'],
+ r56:[2010,'3714 × 1683 × 1407',2467,1228,'#1476b7','采用改款前的三门 Cooper S 原厂四视图，车尾按灯罩与漆面的交界取线。'],
  f56:[2014,'3850 × 1727 × 1414',2495,1214,'#b56808','正后视用 Cooper S 线稿，侧视和俯视用 BMW 同代三门图。S 版的前后杠伸出量不同。','侧视已切换为 Cooper S。俯视仍用 BMW 三门图，原预览的俯视宽长比有偏差。']
 };
+const worksNotes={
+ bonnet:'左侧 Cooper S，右侧 JCW。统一漆色、光照和机位，比较格栅、制动风道、前唇和轮组。R53 原厂套件沿用 Cooper S 前杠。',
+ 'camera-comparison':'左侧 Cooper S，右侧 JCW。统一漆色、光照和机位，比较后杠、排气和短翼。R53 原厂套件沿用 Cooper S 后杠。',
+ generations:'从上到下为 R53、R56、F56 的 John Cooper Works。前后斜视同机位、同比例，条纹关闭。'
+};
 const notes={
- bonnet:'左为首次反馈时的版本，右为本次返修。对照机盖两侧灯座的高度、中间下沉的折面和进气口。',
+ stripes:'机盖款向风挡两侧略微展开。贯穿款沿车身纵向平行延伸，经过车顶、原厂短翼和尾门。条纹颜色可独立选白、黑或红。',
+ 'all-models':'从上到下为 R53、R56、F56。左列为 Cooper S，右列为 JCW，均使用原厂轮组和尾翼。',
+ 'all-stripes':'左列为 Cooper S 机盖条纹，右列为 JCW 贯穿条纹。六车都可选两种款式与三种颜色，也可以关闭。',
+ 'works-stripes':'从上到下为 R53、R56、F56 的 JCW 版。对照贯穿条纹在机盖、车顶、原厂翼和尾门上的位置。',
  photos:'左为实车，右为游戏装配。按轮心、车顶和灯位估计相机，照片的颜色、轮圈和选装件可能不同。',
  views:'从两侧斜视、正面和车尾检查灯罩与车身的衔接，斜视图使用不同光照方向。',
- generations:'从上到下为 R53、R56、F56。三车使用相同焦距和比例，右列为接近水平的侧视。'
-};
-const f56Notes={
+ generations:'从上到下为 R53、R56、F56。三车使用相同焦距和比例，右列为接近水平的侧视。',
  bonnet:'左为重建前，右为减面后的原厂装配。上排看机盖和前翼子板的转折，下排看格栅、灯座与下进气口。',
- 'camera-comparison':'按最初截图估算后方视角。两版使用相同车漆、光照和机位，留意后窗向上收窄的幅度和尾门下缘的台阶。',
- garage:'车库实装截图。左侧为原厂短翼，右侧拆下短翼，车身减少 28 个三角面。两侧机位相同，可对照车顶与后窗的接缝。',
+ 'camera-comparison':'两版使用相同车漆、光照和机位，留意后窗向上收窄的幅度和尾门下缘的台阶。',
+ garage:'左侧为原厂短翼，右侧拆下短翼。两侧机位相同，可对照车顶与后窗的接缝。',
  contours:'橙线为重建前，青线为减面后。外轮廓取自游戏装配，窗沿、灯罩和主要开口取自网格边界。前后视按车宽、侧视按轴距对齐。',
- cleanup:'左为重建初版，右为减面后的游戏网格。车身三角面从 1,496 个减至 1,214 个。包括双尾管及其开孔，轮组与驾驶员另计。'
+ cleanup:'左为重建初版，右为减面后的游戏网格。包括双尾管及其开孔，轮组与驾驶员另计。'
 };
 const frames={all:[0,0,1220,744],front:[0,0,450,330],rear:[0,372,450,330],side:[450,0,770,330],top:[450,330,770,414]};
 let id='r53',mode='all';
 const pressed=(selector,prop,value)=>document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',b.dataset[prop]===value));
-const root=()=>'../MINI-'+id.toUpperCase()+'-Cooper-S/';
+const root=()=>'../MINI-'+id.slice(0,3).toUpperCase()+(id.endsWith('jcw')?'-JCW/':'-Cooper-S/');
 const file=name=>root()+'checks/model-'+name+'.png';
 for(const img of document.images)img.onerror=()=>el('error').hidden=false;
 function opacity(){
@@ -136,21 +151,23 @@ function opacity(){
 }
 function refresh(){
  const [year,size,wheelbase,faces,color,note,other]=info[id];
- const f56=id==='f56';
- for(const b of document.querySelectorAll('[data-f56]')){
-   b.hidden=!f56;
-   if(b.hidden&&mode===b.dataset.view)mode='all';
- }
- el('bonnet').textContent=f56?'车头修改前后':'机盖修改前后';
  el('error').hidden=true;
  document.documentElement.style.setProperty('--accent',color);
- el('code').textContent=id.toUpperCase();
+ const works=id.endsWith('jcw');
+ el('trim').textContent=works?'John Cooper Works':'Cooper S';
+ el('code').textContent=id.slice(0,3).toUpperCase();
+ const view=name=>document.querySelector('[data-view="'+name+'"]');
+ for(const key of ['contours','cleanup'])view(key).hidden=works;
+ if(view(mode).hidden)mode='all';
+ view('bonnet').textContent=works?'车头对比 S':'车头修改前后';
+ view('camera-comparison').textContent=works?'车尾对比 S':'车尾修改前后';
  el('meta').textContent=year+'  ·  '+size+' mm  ·  轴距 '+wheelbase+' mm  ·  '+faces+' 面';
  pressed('[data-id]','id',id);pressed('[data-view]','view',mode);
- const layer=id==='r53'?el('drawingSet').value:other&&el('alt').checked?'cooper':'drawing';
- el('r53Source').hidden=id!=='r53';
+ const first=id.startsWith('r53');
+ const layer=first?el('drawingSet').value:other&&el('alt').checked?'cooper':'drawing';
+ el('r53Source').hidden=!first;
  const frame=frames[mode];
- el('other').hidden=id==='r53'||!other||['front','rear'].includes(mode);
+ el('other').hidden=!other||['front','rear'].includes(mode);
  el('sheet').hidden=el('controls').hidden=!frame;
  el('open').hidden=!!frame;
  if(frame){
@@ -159,19 +176,29 @@ function refresh(){
    el('sheet').style.maxWidth=mode==='all'?'100%':(w/h*79)+'vh';
    el('stack').style.width=1220/w*100+'%';
    el('stack').style.transform='translate('+(-x/1220*100)+'%,'+(-y/744*100)+'%)';
-   el('drawing').src=file(layer);
+   el('drawing').src=first&&layer!=='drawing'?'../MINI-R53-Cooper-S/checks/model-'+layer+'.png':file(layer);
    el('model').src=file('assembly');
    el('lamps').src=file('lamps');
    opacity();
  }else{
-   const name=f56&&mode==='bonnet'?'front-comparison':f56&&mode==='generations'?'fleet':mode;
-   el('single').src=el('open').href=file(name);
+   const name=mode==='bonnet'?'front-comparison':mode==='generations'?'fleet':mode;
+   const shared=['all-models','all-stripes','works-stripes'].includes(name)||(works&&name==='fleet');
+   el('single').src=el('open').href=shared?'../MINI-R53-JCW/checks/model-'+name+'.png':file(name);
  }
- el('caption').textContent=(f56&&f56Notes[mode])||notes[mode]||(layer==='sport'?'正后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。':layer==='cooper'?other:note);
+ const altNote=first?'2003 年三门 Cooper S 线稿分辨率较低，细线约合 13–14 毫米。':other;
+ const layerNote=layer==='sport'?'正、后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。':layer==='cooper'?altNote:note;
+ el('caption').textContent=(works&&worksNotes[mode])||notes[mode]||layerNote;
  el('roofDetail').hidden=id!=='r53';
- el('original').href=file('first-review');
- el('compare').href=file(layer==='sport'?'sport-overlay':layer==='cooper'?'cooper-s':'comparison');
- el('compare').textContent=layer==='sport'?'原 S 版四视叠图':'四视返修前后';
+ el('original').hidden=works;
+ if(works){
+   el('original').removeAttribute('href');
+   el('compare').href=file(layer==='drawing'?'overlay':layer+'-overlay');
+   el('compare').textContent='四视叠图原尺寸';
+ }else{
+   el('original').href=file('first-review');
+   el('compare').href=file(layer==='sport'?'sport-overlay':layer==='cooper'?'cooper-s':'comparison');
+   el('compare').textContent=layer==='sport'?'原 S 版四视叠图':'四视返修前后';
+ }
  el('stock').href=file('assembly');
  el('blend').href=root()+'docs/'+id.toUpperCase()+'.blend';
 }

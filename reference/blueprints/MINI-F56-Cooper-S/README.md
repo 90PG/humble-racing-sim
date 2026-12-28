@@ -2,7 +2,7 @@
 
 `f56` · 欧规 B48 2.0 涡轮增压 · 三门掀背 · 前驱 6MT
 
-[交互叠图](../mini/review.html#f56) · [Blender 源文件](docs/F56.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/f56-mesh.mjs) · [车型参数](vehicle.json) · [轮组](wheels.json) · [制动](brakes.json)
+[交互叠图](../mini/review.html#f56) · [Blender 源文件](docs/F56.blend) · [游戏网格](../../../src/js/simulation/vehicle-dynamics/f56-mesh.mjs) · [车型参数](vehicle.json) · [轮组](wheels.json) · [制动](brakes.json) · [JCW 版](../MINI-F56-JCW/README.md) · [可选赛车条纹](checks/model-stripes.png)
 
 长 × 宽 × 高 3850 × 1727 × 1414 mm，轴距 2495 mm，前 / 后悬 757 / 598 mm，前 / 后轮距 1485 / 1485 mm。车宽不含外后视镜。两轴原配 195/55 R16、6.5J。
 

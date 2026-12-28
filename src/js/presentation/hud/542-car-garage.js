@@ -516,6 +516,8 @@ function bindCarDetail(){
     if(liveryChip&&carDetailType){setBusLivery(carDetailType,liveryChip.dataset.livery);return}
     const hardtop=e.target.closest('[data-dht]');
     if(hardtop&&carDetailType){changeHardtop(carDetailType,hardtop.dataset.dht==='1');return}
+    const racing=e.target.closest('[data-stripe-style],[data-stripe-color]');
+    if(racing&&carDetailType){changeRacingStripe(carDetailType,racing.dataset);return}
     const stripesChip=e.target.closest('[data-stripes]');
     if(stripesChip&&carDetailType){changeStripes(carDetailType,stripesChip.dataset.stripes==='1');return}
     const ndPart=e.target.closest('[data-nd-part]');

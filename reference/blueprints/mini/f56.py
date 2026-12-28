@@ -18,7 +18,7 @@ def normal(a,b,c):
     return (u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
 
 
-def reshape(faces, profile, face):
+def reshape(faces, profile, face, works=False):
     def retained(tag, tri):
         if tag == 'paint':
             return all(z >= -1.50 for x,y,z in tri)
@@ -79,7 +79,7 @@ def reshape(faces, profile, face):
     faces[:] = [(g,tuple(arch_map.get(v,v) for v in t)) for g,t in faces]
     hip,foot,shoulder,arch = (arch_map[v] for v in (hip,foot,shoulder,arch))
     front_crease = corner
-    nose(faces,face,cowl,front_crease)
+    nose(faces,face,cowl,front_crease,works)
     crease = p(850-.42*(928-762),928,1291)
     pair('paint',waist,crease,front_crease)
     pair('paint',crease,shoulder,front_crease)
@@ -165,6 +165,11 @@ def reshape(faces, profile, face):
     profile['cabin'] = [[.954,.722,-1.470,.722,round(base[0],6),1.002],
                         [1.414,round(front[0],6),-1.210,.337,round(rear[0],6),round(rear[1],6)]]
 
+    if works:
+        from f56_jcw import skirts
+        profile['body'][0][0],profile['body'][-1][0] = -1.8445,2.0295
+        skirts(faces,pair,p)
+
     # Short factory spoiler. It follows the rear crown downwards, turning
     # forward at the ends. Underside and tip are visible in the chase view.
     # Both roots start below the roof skin. Above it the outboard tip
@@ -173,6 +178,13 @@ def reshape(faces, profile, face):
     tip = [p(318,1345,1478),p(521,1324,1380)]
     lip = [p(318,1318,1478),p(521,1304,1380)]
     bottom = [p(318,1349,1130),p(521,1313,1110)]
+    if works:
+        # Raised outboard lobes. Leave a relief at the centre of the lip,
+        # and keep both ends of the root below the crown when installed.
+        root = [p(143,1385,1130),p(354,1388,1130),p(520,1340,1110)]
+        tip = [p(143,1361,1500),p(354,1391,1516),p(533,1371,1458)]
+        lip = [p(143,1324,1500),p(354,1343,1516),p(533,1329,1458)]
+        bottom = [p(143,1349,1130),p(354,1349,1130),p(520,1313,1110)]
     for start,end in ((root,tip),(tip,lip),(lip,bottom),(bottom,root)):
         a,b = start[0],end[0]
         face('wing',(-a[0],*a[1:]),a,b,(-b[0],*b[1:]))
@@ -283,7 +295,7 @@ def reshape(faces, profile, face):
     pair('paint',shut[3],roll_in[0],ledge[2])
     pair('paint',roll_in[1],roll_in[2],ledge[3])
     pair('paint',roll_in[2],ledge[4],ledge[3])
-    crown = [p(0,520,1845.5),p(404,520,1828),p(584,523,1795),
+    crown = [p(0,520,1844.5 if works else 1845.5),p(404,520,1828),p(584,523,1795),
              p(668,531,1766),p(720,537,1734),
              p(776,544,1681),p(808,556,1629)]
     band('paint',ledge[:3]+roll_in[:2]+ledge[3:],crown)
@@ -309,6 +321,10 @@ def reshape(faces, profile, face):
     pair('paint',haunch,crease,arch)
     pair('paint',arch,crease,waist)
     pair('paint',haunch,arch,hip)
+
+    if works:
+        from f56_jcw import valance
+        return valance(face,pair,band,p,crown,heel,foot,liner,floor)
 
     # The painted valance rolls under the grille. Its centre kicks up for
     # the twin pipes; only this short central section drops to floor level.
@@ -366,7 +382,7 @@ def reshape(faces, profile, face):
                 (553,365),(562,348),(541,305),(425,305)]])
 
 
-def nose(faces,face,cowl,door):
+def nose(faces,face,cowl,door,works):
     """Lay out the front from the screen sill to the lower Cooper S lip."""
     def p(x,y,z):
         return x/1000,y/1000,z/1000
@@ -571,13 +587,17 @@ def nose(faces,face,cowl,door):
     pair('trim',opening[1],rail[1],opening[2])
     pair('trim',opening[2],rail[1],opening[3])
     pair('trim',opening[3],rail[1],rail[2])
-    strip(rail,bar,'surround')
+    strip(rail,bar,'red' if works else 'surround')
     strip(bar[:2],opening[9:7:-1],'trim')
     pair('trim',bar[1],opening[8],opening[7])
     pair('trim',bar[1],opening[7],opening[6],bar[2])
     # Separate flat front plate, sitting just proud of the central bar.
     plate = [p(257,555,1997),p(257,452,1997)]
     face('grille',mirror(plate[0]),mirror(plate[1]),plate[1],plate[0])
+
+    if works:
+        from f56_jcw import apron
+        return apron(face,pair,strip,p,edge,rim,turn,ankle,foot,bumper,cheek)
 
     # Cooper S lower air inlet. The deepest part is below the grille,
     # while the inner wall and the lower splitter roll back under the car.
@@ -632,81 +652,3 @@ def nose(faces,face,cowl,door):
     pair('trim',splitter[1],under,splitter[2])
     pair('trim',splitter[2],under,foot,splitter[3])
     face('trim',under,mirror(under),mirror(foot),foot)
-
-
-def finish(mesh, shell):
-    """Keep planar panels editable. Triangulate a copy for the game."""
-    import bmesh
-    from mathutils import Vector
-    from mathutils.bvhtree import BVHTree
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bm.normal_update()
-    joins = []
-    for e in bm.edges:
-        if not (e.is_manifold and e.is_contiguous):
-            continue
-        a,b = e.link_faces
-        if a.material_index==b.material_index and (a.normal-b.normal).length<1e-4:
-            joins.append(e)
-    bmesh.ops.dissolve_edges(bm,edges=joins,use_verts=False)
-    unused = [v for v in bm.verts if len(v.link_edges)==2 and
-              sum(((e.other_vert(v).co-v.co).normalized() for e in v.link_edges),Vector()).length<1e-5]
-    if unused:
-        bmesh.ops.dissolve_verts(bm,verts=unused)
-    bm.normal_update()
-    assert all(len(f.verts)==len(set(f.verts)) for f in bm.faces)
-    for f in bm.faces:
-        assert max(abs((v.co-f.verts[0].co).dot(f.normal)) for v in f.verts)<1e-5, (f.index,len(f.verts))
-    bm.verts.index_update()
-    bm.to_mesh(mesh)
-    mesh.update()
-    print('F56 editable hull:',len(mesh.vertices),'vertices,',len(mesh.polygons),'faces')
-    assert not mesh.validate(verbose=True)
-    bmesh.ops.triangulate(bm,faces=list(bm.faces),quad_method='BEAUTY',ngon_method='BEAUTY')
-    bm.normal_update()
-    # Decals have open edges. Every structural edge must still have a
-    # mate with opposite winding, including after the coplanar joins.
-    for e in bm.edges:
-        if any(mesh.materials[f.material_index].name in shell for f in e.link_faces):
-            assert e.is_manifold and e.is_contiguous, ('open seam',e.index)
-    # Consistent winding alone can leave a whole component facing inwards.
-    pending = {f for f in bm.faces if mesh.materials[f.material_index].name in shell}
-    while pending:
-        stack = [pending.pop()]
-        origin = stack[0].verts[0].co
-        volume6 = 0
-        while stack:
-            f = stack.pop()
-            a,b,c = (v.co-origin for v in f.verts)
-            volume6 += a.dot(b.cross(c))
-            for e in f.edges:
-                for other in e.link_faces:
-                    if other in pending:
-                        pending.remove(other)
-                        stack.append(other)
-        assert volume6>0, ('inward-facing F56 component',tuple(origin))
-    assert all(v.link_faces for v in bm.verts)
-    triangles = []
-    for f in bm.faces:
-        assert len(f.verts)==3 and f.calc_area()>1e-4, ('sliver in m²',f.index, f.calc_area())
-        tag = mesh.materials[f.material_index].name
-        triangles.append((tag,tuple(v.index for v in f.verts)))
-
-    # The detachable spoiler and the two mirror stalks enter their mounts.
-    # No other component may cut through an unrelated face, even underneath.
-    bm.faces.index_update()
-    bm.faces.ensure_lookup_table()
-    def mounted_on(i,j):
-        tag,other = triangles[i][0],triangles[j][0]
-        if tag=='wing':
-            return other in ('roof','hardtop','frame')
-        return (tag=='trim' and other in ('paint','frame','housing') and
-                all(.90<v.co.z<.99 and -.51<v.co.y<-.36 for v in bm.faces[i].verts))
-    tree = BVHTree.FromBMesh(bm)
-    for i,j in tree.overlap(tree):
-        if i<j and not mounted_on(i,j) and not mounted_on(j,i):
-            assert not set(bm.faces[i].verts).isdisjoint(bm.faces[j].verts), (
-                'F56 intersecting panels',triangles[i],triangles[j])
-    bm.free()
-    return triangles

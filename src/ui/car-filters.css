@@ -461,6 +461,17 @@
 #home-cars .hc-pick { flex:1; }
 
 #quick-car #wing-styles { flex-wrap:wrap; }
+#quick-car .racing-stripes [hidden] { display:none; }
+#quick-car .racing-stripes .seg { display:flex; flex:1 1 220px; }
+#quick-car .racing-stripes button { flex:1; min-width:0; padding-inline:4px; white-space:normal; }
+#quick-car [data-stripe-color]::before {
+  content:""; display:inline-block; width:4px; height:13px; margin-right:10px;
+  vertical-align:-1px; transform:skew(-16deg); background:var(--stripe-ink);
+  box-shadow:6px 0 var(--stripe-ink); filter:drop-shadow(0 0 .7px #777);
+}
+#quick-car [data-stripe-color="white"] { --stripe-ink:#f8f6ee; }
+#quick-car [data-stripe-color="black"] { --stripe-ink:#15171b; }
+#quick-car [data-stripe-color="red"] { --stripe-ink:#d51c2d; }
 #wing-styles .wing-heading { flex:0 0 100%; margin:6px 0 2px; font-size:12px; font-weight:700; }
 #quick-car #wing-styles .wing-heading ~ button { flex:1 1 45%; min-width:0; padding:6px 2px; }
 #wing-styles small { display:block; opacity:.8; font-size:11px; }

@@ -2,6 +2,7 @@
   "id": "r53",
   "prototype": "MINI Cooper S（R53 2004，W11 机械增压，170 PS）",
   "catalog": {"group": "street", "make": "mini", "body": "hatch", "engine": "supercharged"},
+  "family": {"key": "miniR53", "rank": 0, "badge": "Cooper S", "year": 2004, "gearbox": "6MT", "market": "eu", "cover": true},
   "zh": {"name": "MINI Cooper S（R53，2004）", "tag": "MINI Cooper S（R53，2004）", "aliases": "迷你 库珀"},
   "en": {"name": "MINI Cooper S (R53, 2004)", "tag": "MINI Cooper S (R53, 2004)", "aliases": "MINI CooperS"},
   "spec": {

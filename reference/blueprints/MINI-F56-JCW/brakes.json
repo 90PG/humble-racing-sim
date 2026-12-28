@@ -1,0 +1,23 @@
+{
+  "id": "f56jcw",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 335,
+    "thickness": 30,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 259,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "2015 年款 JCW 三门版，四活塞前钳。",
+  "references": ["https://www.press.bmwgroup.com/global/article/attachment/T0215663EN/339452#page=14", "https://www.bremboparts.com/europe/en/catalogue/mini-mini-f56-john-cooper-works/000111113-1"]
+}

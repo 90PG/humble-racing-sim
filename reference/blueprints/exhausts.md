@@ -1,6 +1,6 @@
 # 外露尾管与后围开孔
 
-[原 36 个车型版本的 90 个管口](exhausts.png)按当时的游戏装配网格投影。R53 返修及 R56、F56 的中置双出见 [MINI 三代装配对照](MINI-R53-Cooper-S/checks/model-generations.png)。每格左侧隐藏管身和管腔，显示车身开孔，右侧为装配后的斜视。Viper 在两侧门槛开孔，其他车型在车尾开孔。为了方便比较，车漆统一显示为橙色。
+[原 36 个车型版本的 90 个管口](exhausts.png)按当时的游戏装配网格投影。三门 MINI 的中置双出见 [R53](MINI-R53-Cooper-S/checks/model-views.png)、[R56](MINI-R56-Cooper-S/checks/model-views.png) 和 [F56](MINI-F56-Cooper-S/checks/model-views.png)。每格左侧隐藏管身和管腔，显示车身开孔，右侧为装配后的斜视。Viper 在两侧门槛开孔，其他车型在车尾开孔。为了方便比较，车漆统一显示为橙色。
 
 ## 结构与尺寸
 
@@ -70,7 +70,10 @@ MINI Countryman JCW ALL4（F60，2019） | `f60jcw` | 双边双出 | 750
 斯巴鲁 WRX STI Type S（VAB，2014） | `wrxsti` | 双边四出 | 1068
 斯巴鲁 WRX S4 2.0GT-S（VAG，2014） | `wrx` | 双边四出 | 1028
 本田 Accord Euro-R（CL7，2006） | `cl7` | 双边双出 | 740
-MINI Cooper S（R53，2004） | `r53` | 中置双出 | 798
-MINI Cooper S（R56，2010） | `r56` | 中置双出 | 800
+MINI Cooper S（R53，2004） | `r53` | 中置双出 | 1200
+MINI John Cooper Works（R53，2006） | `r53jcw` | 中置双出 | 1200
+MINI Cooper S（R56，2010） | `r56` | 中置双出 | 1228
+MINI John Cooper Works（R56，2010） | `r56jcw` | 中置双出 | 1384
 MINI Cooper S（F56，2014） | `f56` | 中置双出 | 1214
+MINI John Cooper Works（F56，2015） | `f56jcw` | 中置双出 | 1332
 宝马 X6 M Competition（F96 LCI，2023） | `x6mf96` | 双边四出 | 1004

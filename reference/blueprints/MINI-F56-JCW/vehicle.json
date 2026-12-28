@@ -1,0 +1,169 @@
+{
+  "id": "f56jcw",
+  "prototype": "MINI John Cooper Works（F56 2015 欧规三门，B48 涡轮增压，6MT，231 PS）",
+  "catalog": {"group": "street", "make": "mini", "body": "hatch", "engine": "turbo"},
+  "family": {
+    "key": "miniF56",
+    "rank": 1,
+    "badge": "John Cooper Works",
+    "year": 2015,
+    "gearbox": "6MT",
+    "market": "eu",
+    "cover": false
+  },
+  "zh": {
+    "name": "MINI John Cooper Works（F56，2015）",
+    "tag": "MINI John Cooper Works（F56，2015）",
+    "aliases": "迷你 约翰 库珀 沃克斯 JCW MINIJCW F56JCW B48 三门"
+  },
+  "en": {
+    "name": "MINI John Cooper Works (F56, 2015)",
+    "tag": "MINI John Cooper Works (F56, 2015)",
+    "aliases": "MINI JCW MINIJCW F56JCW B48 3 door"
+  },
+  "spec": {
+    "name": "MINI John Cooper Works（F56，2015）",
+    "tag": "MINI John Cooper Works（F56，2015）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 13246512,
+    "rideLift": 0,
+    "wheelbase": 2.495,
+    "bodyLength": 3.874,
+    "mass": 1205,
+    "cgHeight": 0.485,
+    "tw": 1.485,
+    "axleTracks": [1.485, 1.485],
+    "wdF": 0.615,
+    "rollF": 0.58,
+    "bal": 0.06,
+    "maxSteer": 0.55252,
+    "brakeForce": 20500,
+    "maxRpm": 6800,
+    "redline": 6500,
+    "shiftUp": 6110,
+    "shiftDn": 2550,
+    "idleRpm": 800,
+    "launchRpm": 2850,
+    "pedalRate": 11,
+    "shiftTime": 0.22,
+    "gears": [3.923, 2.136, 1.276, 0.921, 0.756, 0.628],
+    "final": 3.824,
+    "reverseRatio": 13.529312,
+    "torqueCurve": [
+      [800, 145],
+      [1050, 248],
+      [1250, 320],
+      [4800, 320],
+      [5000, 318],
+      [5200, 312.189],
+      [5400, 300.449],
+      [5600, 289.719],
+      [5800, 279.729],
+      [6000, 270.563],
+      [6400, 235],
+      [6800, 191]
+    ],
+    "topSpeed": 68.33333333333333,
+    "speedLimiter": false,
+    "aeroDownforce": 0,
+    "speedLimiterFade": 0.25,
+    "aeroDrag": 0.000361,
+    "suspK": 46200,
+    "suspD": 3800,
+    "travel": 0.125,
+    "boostRate": 9,
+    "diff": {"front": {"preload": 0, "lock": 0.18, "coast": 0}}
+  },
+  "paint": {
+    "source": "https://secure.mini.com.ph/downloads/319_F56F57W_PSL_EAL_web.pdf#page=10",
+    "options": [
+      {"id": "rebel-green", "name": {"zh": "叛逆绿", "en": "Rebel Green"}, "hex": "#153730", "press": true},
+      {
+        "id": "volcanic-orange",
+        "name": {"en": "Volcanic Orange", "zh": "火山橙"},
+        "hex": "#ed9615",
+        "press": false
+      },
+      {"id": "chili-red", "name": {"en": "Chili Red", "zh": "辣椒红"}, "hex": "#bc2028", "press": false},
+      {"id": "pepper-white", "name": {"en": "Pepper White", "zh": "胡椒白"}, "hex": "#ecebe3", "press": false},
+      {"id": "midnight-black", "name": {"en": "Midnight Black", "zh": "午夜黑"}, "hex": "#23272d", "press": false},
+      {
+        "id": "british-racing-green",
+        "name": {"en": "British Racing Green", "zh": "英国赛车绿"},
+        "hex": "#15493f",
+        "press": false
+      },
+      {"id": "white-silver", "name": {"en": "White Silver", "zh": "白银色"}, "hex": "#cdd0d1", "press": false}
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 280,
+    "tach": 8,
+    "accent": "#db2632",
+    "needle": "#ff5c35",
+    "ring": "steel",
+    "start": -132
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 3.13,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 166,
+    "resonance": 226,
+    "resonanceGain": 2.5,
+    "mechanical": 0.022,
+    "gas": 1.21,
+    "inertia": 0.275,
+    "previewFallRpmPerSec": 1500,
+    "diesel": false,
+    "muffleScale": 0.54,
+    "exhaust": {
+      "bank": 1.18,
+      "collector": 1.08,
+      "refl": 0.49,
+      "damp": 0.49,
+      "muffler": [0.31, 0.22, 0.13],
+      "turbineCutoff": 1710
+    },
+    "turbo": {
+      "spool": [1220, 2640],
+      "time": 0.17,
+      "pitch": [425, 1480],
+      "gain": 0.008,
+      "airGain": 0.027,
+      "release": 0.021
+    },
+    "pop": {"rate": 6.7, "gain": 0.19, "band": [105, 235], "tail": 0.41}
+  },
+  "engineLab": {"litres": 1.998, "dimensions": [82, 94.6, 10.2, 0.32]},
+  "exhaust": {
+    "native": false,
+    "tips": [
+      {
+        "x": 56,
+        "y": 288,
+        "depth": 1869,
+        "rx": 45,
+        "ry": 45,
+        "style": "round",
+        "segments": 8,
+        "wallThickness": 6
+      },
+      {
+        "x": -56,
+        "y": 288,
+        "depth": 1869,
+        "rx": 45,
+        "ry": 45,
+        "style": "round",
+        "segments": 8,
+        "wallThickness": 6
+      }
+    ]
+  },
+  "traffic": {"value": 56, "rankBands": [[null, [0.7, 0.7, 1.3]]]},
+  "wing": {"styles": ["factory", "none"]}
+}

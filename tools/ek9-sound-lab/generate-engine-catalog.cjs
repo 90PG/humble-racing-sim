@@ -95,8 +95,8 @@ for(const [engine,ids] of Object.entries(groups)){
       cylinders:spec.cyl??null,rotors:spec.rotors??null,litres:profile.displacementCc/1000,bore:profile.boreMm??0,compression:profile.compressionRatio,stroke:profile.boreMm?Math.round(profile.displacementCc*1000/(Math.PI*profile.boreMm**2/4*profile.cylinders)*10)/10:null,rpms,mods:engine==='B16B',engineKey:engine});
   }
 }
-// pack-game-revforge.py derives these banks with audi8y.py.
-const packedSeparately=new Set(['a3','s3','rs3']);
+// pack-game-revforge.py derives these banks with audi8y.py and mini_jcw.py.
+const packedSeparately=new Set(['a3','s3','rs3','r53jcw','r56jcw','f56jcw']);
 const missing=Object.keys(vehicles).filter(id=>vehicles[id].engineLab&&!catalog.vehicles[id]&&!packedSeparately.has(id));
 if(missing.length)throw Error('Missing engines: '+missing.join(', '));
 fs.writeFileSync(path.join(generated,'engine-catalog.json'),JSON.stringify(catalog,null,2)+'\n');

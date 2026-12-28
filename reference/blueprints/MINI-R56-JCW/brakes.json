@@ -1,0 +1,23 @@
+{
+  "id": "r56jcw",
+  "front": {
+    "sources": "DTSP",
+    "diameter": 316,
+    "thickness": 22,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Brembo",
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 280,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "2010 年款原厂 JCW 四活塞前钳，标准 316 mm 前盘。",
+  "references": ["https://www.press.bmwgroup.com/global/article/attachment/T0076947EN/114942#page=1", "https://minigenuineparts.co.uk/info-bm34-10-6-784-366.html"]
+}

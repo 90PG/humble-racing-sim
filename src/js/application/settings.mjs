@@ -16,7 +16,7 @@ export const CAR_ORDER=[
   // 街车：德国 → 英国 → 日本 → 美国
   'e46330ci','e46330cd','e46325i','e46330i','e46325it','e46330it','e46325ti','e46325tilci',
   'e46m3','e46330cicab','e46m3cab',
-  'e82135i','e90323','cayman98727','cayman987','r53','r56','f56','golf7tsi','gti7','golf7r','a3','s3','rs3','grs184','gt86','gryaris','gr86','cl7','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5','s2000','fit08','fit14','na6','na8','nb1','nb8','nc1','nc2','nc','nc1rht','nc2rht','nc3rht','nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf','rx8','zc31s','focusrs',
+  'e82135i','e90323','cayman98727','cayman987','r53','r53jcw','r56','r56jcw','f56','f56jcw','golf7tsi','gti7','golf7r','a3','s3','rs3','grs184','gt86','gryaris','gr86','cl7','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5','s2000','fit08','fit14','na6','na8','nb1','nb8','nc1','nc2','nc','nc1rht','nc2rht','nc3rht','nd115','nd120','nd215','nd220','nd315','nd320','nd','nd12r','nd1rf','nd2rf','nd3rf','rx8','zc31s','focusrs',
   // 拉力：德国 → 日本 → 美国
   'a3rally','prado14','gtir','wrxsti','wrx','evo3','evo5','evo6','broncoraptor',
   // 日常：德国 → 日本
@@ -189,6 +189,8 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
     if(id==='bus'&&(BUS_LIVERY_CHOICES.includes(livery)||livery===BUS_LIVERY_CUSTOM))(d.appearance[id]??={}).livery=livery;
     // 车身拉花开关：仅条纹车（458 Speciale 蓝白 / Viper 双白）与贴花涂装车（A3 电影涂装）
     // 可存"关闭"态；缺省/true 原厂拉花不写键
+    const racing=s.appearance[id]?.racingStripe;
+    if(shape?.racingStripes?.choices.includes(racing))(d.appearance[id]??={}).racingStripe=racing;
     const stripes=s.appearance[id]?.stripes;
     if(stripes===false&&(CAR_SHAPES[id]?.mesh?.white||CAR_SHAPES[id]?.mesh?.blue||CAR_SHAPES[id]?.mesh?.vinyl||
       CAR_SHAPES[id]?.trimChart?.decal))(d.appearance[id]??={}).stripes=false;

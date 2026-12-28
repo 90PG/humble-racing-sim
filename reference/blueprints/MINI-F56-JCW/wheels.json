@@ -1,0 +1,40 @@
+{
+  "id": "f56jcw",
+  "front": {"widthMm": 205, "aspect": 45, "rimIn": 17, "rimWidthIn": 7},
+  "rear": {"widthMm": 205, "aspect": 45, "rimIn": 17, "rimWidthIn": 7},
+  "compound": 5,
+  "rollingRadiusM": 0.3014,
+  "replacements": ["215/45R17", "205/40R18", "215/35R18"],
+  "faces": {
+    "A": {
+      "code": "501",
+      "name": "JCW Track Spoke",
+      "inches": 17,
+      "count": 5,
+      "sections": [[0.29, 0.056, 0.052], [0.45, 0.096, 0.045], [0.74, 0.159, 0.048], [0.94, 0.179, 0.074]],
+      "paired": true,
+      "lugs": 5,
+      "hub": 0.355,
+      "lip": 0.081,
+      "ridge": 0.38
+    },
+    "B": {
+      "count": 5,
+      "sections": [[0.28, 0, 0.171], [0.47, 0.018, 0.142], [0.74, 0.033, 0.144], [0.95, 0.042, 0.179]],
+      "channel": true,
+      "machined": true
+    },
+    "C": {
+      "count": 8,
+      "sections": [[0.3, 0, 0.123], [0.47, 0.018, 0.076], [0.72, 0.061, 0.063], [0.95, 0.109, 0.076]],
+      "ridge": 0.28
+    },
+    "D": {
+      "count": 4,
+      "sections": [[0.27, 0.078, 0.083], [0.42, 0.106, 0.063], [0.72, 0.172, 0.06], [0.94, 0.265, 0.067]],
+      "paired": true,
+      "machined": true,
+      "ridge": 0.35
+    }
+  }
+}

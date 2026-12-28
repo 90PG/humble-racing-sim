@@ -10,7 +10,7 @@ import {createCarObject} from '../../../src/js/presentation/three-renderer/car-o
 import calibration from './calibration.json' with {type:'json'};
 
 const output=process.argv[2];
-if(!output)throw Error('Pass an output directory for the three sets of review images.');
+if(!output)throw Error('Pass an output directory for the review images.');
 const {chromium}=createRequire(import.meta.url)('playwright');
 const read=(file,encoding='utf8')=>readFileSync(new URL(file,import.meta.url),encoding);
 const three=read('../../../src/vendor/three.js');
@@ -37,7 +37,7 @@ function outline(mesh,part){
   return [...edges.values()];
 }
 
-async function render({object,views,sport,cooper,head,tail,offset}){
+async function render({object,views,sport,cooper,head,tail,offset,works}){
   const T=window.THREE;
   // Front, rear and plan crops need not be centred in their files. Check
   // the drawing alone before laying the assembly over it, never move it.
@@ -130,8 +130,24 @@ async function render({object,views,sport,cooper,head,tail,offset}){
   }
   renderer.dispose();
   const layers={assembly:model,drawing,lamps};
-  if(sport.length)layers.sport=sportLayer;
-  if(cooper.length)layers.cooper=alt;
+  // The two R53 trims use the same alternate drawings, but each overlay
+  // needs the actual wheels and exhaust of the selected trim.
+  function overlay(plate){
+    const ctx=layer();
+    ctx.resetTransform();
+    ctx.fillStyle='white';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    ctx.drawImage(plate.canvas,0,0);
+    ctx.save();ctx.globalAlpha=.54;ctx.globalCompositeOperation='multiply';
+    ctx.drawImage(model.canvas,0,0);ctx.restore();
+    ctx.drawImage(lamps.canvas,0,0);
+    return ctx;
+  }
+  if(works)layers.overlay=overlay(drawing);
+  for(const [name,refs,ctx] of [['sport',sport,sportLayer],['cooper',cooper,alt]]){
+    if(!refs.length)continue;
+    if(works)layers[name+'-overlay']=overlay(ctx);
+    else layers[name]=ctx;
+  }
   return Object.fromEntries(Object.entries(layers).map(([name,ctx])=>[name,ctx.canvas.toDataURL().split(',')[1]]));
 }
 
@@ -142,23 +158,28 @@ const browser=await chromium.launch({
 try{
   const page=await browser.newPage();
   await page.addScriptTag({content:three});
-  for(const [id,{views,cooper,sport=[]}] of Object.entries(calibration)){
+  for(const [id,{views}] of Object.entries(calibration)){
     const {mesh,body}=CAR_SHAPES[id];
     const {shell,wheelsGroup,factoryWing}=makeCar(id,true).models[id];
     const count=node=>(node.geometry.index??node.geometry.attributes.position).count/3;
     const total=shell.children.reduce((n,o)=>n+count(o),0);
-    assert.equal(total,{r53:798,r56:800,f56:1214}[id]);
+    assert.equal(total,{r53:1200,r56:1228,f56:1214,r53jcw:1200,r56jcw:1384,f56jcw:1332}[id]);
     const scene=new T.Scene();
     scene.add(shell,wheelsGroup);
     shell.visible=wheelsGroup.visible=true;
     scene.updateMatrixWorld(true);
     const dir=join(output,id);
     mkdirSync(dir,{recursive:true});
-    const source=([name,...args])=>[
-      'data:image/png;base64,'+read('../MINI-'+id.toUpperCase()+'-Cooper-S/'+name+'.png','base64'),...args
+    const works=id.endsWith('jcw'),series='../MINI-'+id.slice(0,3).toUpperCase();
+    const folder=series+(works?'-JCW/':'-Cooper-S/');
+    const source=folder=>([name,...args])=>[
+      'data:image/png;base64,'+read(folder+name+'.png','base64'),...args
     ];
+    const alternate=id==='r53jcw'?'r53':id;
+    const {sport=[],cooper=[]}=calibration[alternate];
+    const secondary=source(alternate===id?folder:series+'-Cooper-S/');
     const layers=await page.evaluate(render,{
-      object:scene.toJSON(),views:views.map(source),sport:sport.map(source),cooper:cooper.map(source),
+      object:scene.toJSON(),works,views:views.map(source(folder)),sport:sport.map(secondary),cooper:cooper.map(secondary),
       offset:(body[0][0]+body.at(-1)[0])/2,head:outline(mesh,'head'),tail:outline(mesh,'tail')
     });
     for(const [key,value] of Object.entries(layers)){
