@@ -1,0 +1,29 @@
+{
+  "id": "ef9",
+  "sources": [
+    {
+      "scope": "1989 日规 EF9 SiR 5MT",
+      "url": "https://gazoo.com/catalog/maker/HONDA/CIVIC/198903/2002024/",
+      "diameterM": 10.2,
+      "assist": "manual"
+    }
+  ],
+  "estimated": {
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "ratio": 18.2,
+    "turns": 3.424,
+    "lockDeg": 33.8656,
+    "mechanicalTrailMm": 5.0,
+    "pneumaticTrailMm": 14.5,
+    "yawKgM2": 1282.4,
+    "frontNPerRad": 87500,
+    "rearNPerRad": 57300,
+    "shaftDampingNms": 0.68,
+    "casterDeg": 1.2,
+    "toeFrontDeg": 0
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.93},
+  "evidence": {"diameterM": "exact", "assist": "exact"}
+}

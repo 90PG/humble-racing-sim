@@ -10,6 +10,8 @@ import {dc5flShape} from '../dc5fl-mesh.mjs';
 import {dc5isShape} from '../dc5is-mesh.mjs';
 import {dc5sShape} from '../dc5s-mesh.mjs';
 import {dc5saunzShape} from '../dc5saunz-mesh.mjs';
+import {ef8Shape} from '../ef8-mesh.mjs';
+import {ef9Shape} from '../ef9-mesh.mjs';
 import {eg6Mesh,eg6Roofline,eg6SideGlass} from '../eg6-mesh.mjs';
 import {civicEk9Shape} from '../ek9-variants.mjs';
 import {ep3Shape,ep3flShape} from '../ep3-mesh.mjs';
@@ -47,6 +49,8 @@ export default {
     windscreen:[1.157,.741,1.146,1.685],roofline:crvRoofline,sideGlass:crvSideGlass,
     headCenter:[.68,.91,1.901521],rearIndicator:[.701,1.116,-2.16532]
   },
+  ef8:ef8Shape,
+  ef9:ef9Shape,
   // 日规三门 SiR。四视图和取点见 reference/blueprints/Honda-Civic-EG6。
   eg6:{
     mesh:eg6Mesh,rimColor:0xbcbeb8,sill:.194,archLiners:true,paintRoughness:.48,

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honda SiR · 1989　实车与蓝图叠合</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f3f3;color:#192632;font:15px/1.5 system-ui,"PingFang SC",sans-serif}
+main{max-width:1330px;margin:auto;padding:18px clamp(12px,3vw,36px)}
+header,.tools,.choices,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}
+h1{margin:0;font-size:21px;letter-spacing:.02em}
+h1 span{color:#a42633}
+p{margin:7px 0;color:#495869;font-size:14px}
+.tools{margin:14px 0}
+select,button{background:white;color:inherit;padding:8px 13px;border:1px solid #c8cfd3;border-radius:7px;font:inherit;font-weight:500;cursor:pointer;min-height:40px}
+button[aria-pressed=true]{background:#243746;border-color:#243746;color:white}
+.cars button[aria-pressed=true]{background:#a42633;border-color:#a42633}
+button:hover,select:hover{border-color:#384d5c}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3387a8;outline-offset:3px}
+input{accent-color:#a42633;cursor:pointer}
+label{white-space:nowrap;display:flex;align-items:center;gap:6px}
+#amount{flex:auto;min-width:150px;max-width:290px}
+#amount input{width:100%;min-width:75px}
+#pct{font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+#view{max-width:100%}
+.stage{background:#d7dde1;border-radius:10px;overflow:hidden;touch-action:none;display:grid;place-items:center;position:relative}
+canvas{display:block;width:100%;height:clamp(300px,calc(100dvh - 270px),860px);cursor:grab}
+canvas:active{cursor:grabbing}
+.tools .choices{gap:5px}
+.line{justify-content:space-between;margin-top:10px}
+.line a{color:#8e2434;text-decoration-thickness:1px;text-underline-offset:3px}
+#zoom{width:98px}
+#source{font-size:14px}
+#readings{align-items:baseline;display:flex;gap:6px 16px;flex-wrap:wrap;margin:8px 0;font-size:14px;font-variant-numeric:tabular-nums}
+#readings b{padding:3px 8px;border-radius:4px;background:#243746;font-weight:600}
+#points{gap:4px}
+#points button{font-size:14px;min-height:32px;padding:5px 9px}
+#readings small{display:block;font-size:inherit}
+#measured{color:#ffe17c}
+#computed{color:#5de9ff}
+[hidden]{display:none!important}
+kbd{font-size:13px;background:#fff;border:1px solid #ced4d8;border-radius:4px;padding:2px 4px}
+@media(max-width:700px){
+ h1{font-size:18px}
+ header,.tools,.choices,.line{gap:7px}
+ .tools{margin:9px 0}
+ select,button{font-size:14px;padding:6px 10px;min-height:36px}
+ #view{width:100%}
+ canvas{height:clamp(240px,48dvh,530px)}
+ p{font-size:13px}
+ .keys{display:none}
+}
+</style>
+<main>
+  <header>
+    <h1>Honda SiR  <span>1989</span>　实车与蓝图叠合</h1>
+    <div class="choices cars">
+      <button data-car="EF9">Civic　EF9</button>
+      <button data-car="EF8">CR-X　EF8</button>
+    </div>
+  </header>
+  <div class="tools">
+    <select id="view" aria-label="实车角度或蓝图"></select>
+    <div class="choices">
+      <button data-year="prior">修前</button>
+      <button data-year="current">修后</button>
+    </div>
+    <div class="choices">
+      <button data-mode="photo">原图</button>
+      <button data-mode="blend">叠合</button>
+      <button data-mode="split">滑动对比</button>
+      <button data-mode="model">模型</button>
+    </div>
+    <label id="amount"><span id="legend">模型占比</span><input id="mix" type="range" min="0" max="100" value="55"><output id="pct"></output></label>
+  </div>
+  <div class="stage"><canvas aria-label="同机位照片、蓝图与游戏装配" id="stage"></canvas></div>
+  <div class="line">
+    <div class="choices">
+      <label>放大 <input id="zoom" type="range" min="1" max="4" step="0.05" value="1"></label>
+      <button id="reset">复位</button>
+      <button id="marks" aria-pressed="false" aria-controls="readings" hidden>显示取点</button>
+      <span id="info"></span>
+    </div>
+    <div class="choices" id="source"><a id="reference" target="_blank">打开底图</a><a id="model" target="_blank">透明模型图</a><a id="docs">车型资料</a></div>
+  </div>
+  <div id="readings" hidden>
+    <div>
+      <div id="points" class="choices" role="group" aria-label="选择取点列"></div>
+      <span id="rows"></span>
+    </div>
+    <b id="measured"></b><b id="computed" aria-live="polite"></b>
+  </div>
+  <p id="note" aria-live="polite"></p>
+  <p class="keys">拖动平移，滚轮缩放。按 <kbd>←</kbd> <kbd>→</kbd> 切换角度，按 <kbd>A</kbd> / <kbd>B</kbd> 看修前和修后，按住空格显示原图。修前、修后共用同一机位、车色和灯光。</p>
+</main>
+<script src="Honda-Civic-EF9/checks/model-samples.js"></script>
+<script src="Honda-CR-X-EF8/checks/model-samples.js"></script>
+<script>
+const samples={EF9:EF9Samples,EF8:EF8Samples};
+const photos={
+  EF9:[
+    ['rear-1989-sir2.jpg','正后 · 1989 SiR II'],
+    ['rear-1991-modified.jpg','正后 · 1991 SiR 改装车'],
+    ['rear-right-fia.png','右后 · FIA A-5400'],
+    ['rear-right-1989-sir2.jpg','右后 · 1989 SiR II'],
+    ['rear-left-1989-sir2.jpg','左后 · 1989 SiR II'],
+    ['rear-right-1990-red.jpg','右后 · 1990 红色 SiR II'],
+    ['rear-left-1990-red.jpg','左后 · 1990 红色 SiR II'],
+    ['detail-1990-red.jpg','黑边近照 · 1990 红色 SiR II'],
+    ['rear-quarter-1989.jpg','左后 · 1989 目录'],
+    ['side-1989-sir2.jpg','右侧 · 1989 SiR II'],
+    ['side-1991-modified.jpg','左侧 · 1991 SiR 改装车'],
+    ['side-1990-red.jpg','左侧 · 1990 红色 SiR II'],
+    ['side-right-1990-red.jpg','右侧 · 1990 红色 SiR II'],
+    ['front-1989-sir2.jpg','正前 · 1989 SiR II'],
+    ['front-left-1989-sir2.jpg','左前 · 1989 SiR II'],
+    ['front-right-1989-sir2.jpg','右前 · 1989 SiR II'],
+    ['front-quarter-1989.jpg','左前 · 1989 目录'],
+    ['front-left-fia.png','左前 · FIA A-5400']
+  ],
+  EF8:[
+    ['rear-1991.jpg','正后 · 1991 SiR'],
+    ['rear-right-1991.jpg','右后 · 1991 SiR'],
+    ['rear-left-1991.jpg','左后 · 1991 SiR'],
+    ['rear-left-1991-glass.jpg','左后 · 1991 深色玻璃顶 SiR'],
+    ['rear-right-1991-glass.jpg','右后 · 1991 深色玻璃顶 SiR'],
+    ['detail-1991-glass.jpg','尾翼近照 · 1991 深色玻璃顶 SiR'],
+    ['rear-quarter-1989.jpg','左后 · 1989 目录'],
+    ['side-1991.jpg','右前侧 · 1991 SiR'],
+    ['front-1991.jpg','正前 · 1991 SiR'],
+    ['front-left-1991.jpg','左前 · 1991 SiR'],
+    ['front-quarter-1989.jpg','左前 · 1989 目录'],
+    ['front-right-1991.jpg','右前 · 1991 SiR']
+  ]
+};
+const drawings=[['rear.png','后视'],['side.png','侧视'],['top.png','俯视'],['front.png','正视']];
+const $=id=>document.getElementById(id), canvas=$('stage'),ctx=canvas.getContext('2d');
+const state={car:location.hash.toLowerCase()==='#ef8'?'EF8':'EF9',year:'current',mode:'blend'};
+let frame,request=0,panX=0,panY=0,drag=null,peek=false,column=0;
+function points(sections){
+  column=Math.floor((sections?.length||0)/2);
+  $('points').replaceChildren('取点 x（px）');
+  sections?.forEach(({x},i)=>{
+    const button=document.createElement('button');
+    button.textContent=x;
+    button.onclick=()=>{column=i;readings();paint()};
+    $('points').append(button);
+  });
+}
+function readings(){
+  const {sections,car,year}=frame;
+  $('marks').hidden=!sections;
+  const visible=$('marks').getAttribute('aria-pressed')==='true';
+  $('marks').textContent=visible?'隐藏取点':'显示取点';
+  $('readings').hidden=!sections||!visible;
+  if($('readings').hidden)return;
+  [...$('points').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===column)));
+  const sample=sections[column],first=car==='EF8'?'辅助窗上沿':sample.ref.length===4?'玻璃下沿、黑边下沿':'黑边下沿';
+  const lines=sample.ref.length===2?'侧窗上沿和下沿':first+'、灯带上沿和下沿';
+  $('rows').textContent=lines+'的 y 坐标（px）';
+  function show(id,title,ys){
+    $(id).textContent=title+'　'+ys.join(' / ');
+    if(ys.length===4){
+      const heights=document.createElement('small');
+      heights.textContent='黑边 '+(ys[1]-ys[0])+' px　同色板 '+(ys[2]-ys[1])+' px';
+      $(id).append(heights);
+    }
+  }
+  show('measured','实车',sample.ref);
+  show('computed',year==='prior'?'修前':'修后',sample[year]);
+}
+function ticks(x,y,scale){
+  if($('readings').hidden||peek)return;
+  // Left and right ticks share a source column. Offsetting their strokes
+  // horizontally keeps both colours visible even for a perfect match.
+  ctx.save();ctx.globalAlpha=1;
+  for(const section of frame.sections){
+    ctx.globalAlpha=section===frame.sections[column]?1:.62;
+    const X=x+scale*(section.x+.5);
+    for(const [key,dir,color] of [['ref',-1,'#ffe17c'],[frame.year,1,'#5de9ff']]){
+      for(const row of section[key]){
+        const Y=y+scale*row;
+        ctx.beginPath();ctx.moveTo(X+dir,Y);ctx.lineTo(X+dir*13,Y);
+        ctx.lineWidth=4.5;ctx.strokeStyle='#18242c';ctx.stroke();
+        ctx.lineWidth=2.5;ctx.strokeStyle=color;ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+function paint(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,k=devicePixelRatio;
+  canvas.width=Math.round(w*k);canvas.height=Math.round(h*k);ctx.scale(k,k);
+  const mix=$('mix').value/100,mode=peek?'photo':state.mode;
+  $('pct').value=Math.round(mix*100)+'%';
+  $('legend').textContent=mode==='split'?'分界位置':'模型占比';
+  $('mix').disabled=mode==='photo'||mode==='model';
+  if(!frame)return;
+  const {ref,model,pad}=frame;
+  const scale=Math.min(w/model.width,h/model.height)*Number($('zoom').value);
+  const W=scale*model.width,H=scale*model.height,offset=pad*scale;
+  panX=Math.max(-W*.43,Math.min(W*.43,panX));panY=Math.max(-H*.43,Math.min(H*.43,panY));
+  const x=(w-W)/2+panX,y=(h-H)/2+panY;
+  ctx.imageSmoothingQuality='high';
+  ctx.fillStyle=pad?'#fff':'#edf0f2';ctx.fillRect(x,y,W,H);
+  const drawRef=()=>ctx.drawImage(ref,x+offset,y+offset,W-2*offset,H-2*offset);
+  if(mode==='photo')drawRef();
+  else if(mode==='split'){
+    const edge=Math.max(0,(w-W)/2)+Math.min(W,w)*mix;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,edge,h);ctx.clip();drawRef();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(edge,0,w-edge,h);ctx.clip();ctx.drawImage(model,x,y,W,H);ctx.restore();
+    ctx.fillStyle='#ba283c';ctx.fillRect(edge-1,Math.max(y,0),2,H);
+  }else{
+    if(mode==='blend')drawRef();
+    ctx.globalAlpha=mode==='blend'?mix:1;ctx.drawImage(model,x,y,W,H);ctx.globalAlpha=1;
+  }
+  ticks(x,y,scale);
+}
+function reset(){panX=panY=0;$('zoom').value=1;paint()}
+async function load(){
+  const seq=++request,{car,year}=state,view=$('view').value;
+  const base=(car==='EF8'?'Honda-CR-X-EF8/':'Honda-Civic-EF9/');
+  const pad=drawings.some(([name])=>name===view)?48:0;
+  const ref=new Image(),model=new Image();
+  ref.src=base+(pad?'':'photos/')+view;
+  model.src=base+'checks/model-'+(year==='prior'?'prior-':'')+(pad?'':'fit-')+view.split('.')[0]+'.png';
+  try{await Promise.all([ref.decode(),model.decode()])}
+  catch{if(request===seq)$('note').textContent='图层读取失败，请核对本地文件。';return}
+  if(request!==seq)return;
+  if(frame?.ref.src!==ref.src)points(samples[car][view]);
+  frame={ref,model,pad,sections:samples[car][view],car,year};
+  readings();
+  $('reference').href=ref.src;$('model').href=model.src;$('docs').href=base+'README.md';
+  $('info').textContent=ref.width+' × '+ref.height+' px　'+(pad?'正投影':'透视匹配');
+  $('note').textContent=pad?'1987 年本田原厂四视图 · '+(car==='EF9'?'Civic 25X':'CR-X 1.5X')+'。按轴距、宽度或图示车长等比标定。1989 SiR 的灯、保险杠、尾翼以同期实车为准。':
+    view.includes('fia')?'FIA A-5400 第 1 页原厂认证照。保留扫描时的透视与纸张变形。':
+    view.includes('modified')?'1991 年 SiR 改装车，独立复核窗下钣金和灯带宽度。该车灯罩、翼、悬架与排气均有改动。':
+    view.includes('-red')?'1990 年红色 SiR II。观察黑色窗边、红色窄板和尾灯的分界。样车改过尾翼、包围和悬架，模型保留原厂配置。红漆仅作对照。':
+    view.includes('-glass')?'1991 年玻璃顶 SiR。观察三只翼脚、辅助窗和尾灯的上下沿。样车换过轮组，模型保留普通车顶。深色漆仅作对照。':
+    view.includes('quarter')?'1989 年日规目录照。核对灯角、前后包围、尾翼和原厂排气。':
+    car==='EF9'?'同年三门 SiR II。观察后窗下黑边、同色窄板和灯带。样车换过轮组与排气，饰条颜色也有差异。':
+    '1991 年日规 SiR。观察三点支撑的低翼、竖直辅助窗和下包围。样车的轮圈和排气有改动。';
+  paint();
+}
+function chooseCar(){
+  $('view').replaceChildren();
+  for(const [title,options] of [['实车照片',photos[state.car]],['本田原厂蓝图 · 1987',drawings]]){
+    const g=document.createElement('optgroup');g.label=title;
+    for(const [value,label] of options)g.append(new Option(label,value));
+    $('view').append(g);
+  }
+  reset();
+}
+function choose(key,val){
+  state[key]=val;
+  for(const el of document.querySelectorAll('[data-'+key+']'))el.setAttribute('aria-pressed',String(el.dataset[key]===val));
+  if(key==='car'){location.hash=val.toLowerCase();chooseCar()}
+  if(key!=='mode')load();else paint();
+}
+for(const key in state){
+  for(const el of document.querySelectorAll('[data-'+key+']')){
+    el.setAttribute('aria-pressed',String(el.dataset[key]===state[key]));
+    el.onclick=()=>choose(key,el.dataset[key]);
+  }
+}
+$('view').onchange=()=>{reset();load()};
+$('marks').onclick=()=>{
+  $('marks').setAttribute('aria-pressed',String($('marks').getAttribute('aria-pressed')!=='true'));
+  readings();paint();
+};
+$('mix').oninput=paint;$('zoom').oninput=paint;$('reset').onclick=reset;
+canvas.onpointerdown=e=>{drag=[e.clientX-panX,e.clientY-panY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag){panX=e.clientX-drag[0];panY=e.clientY-drag[1];paint()}};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const z=$('zoom'),old=Number(z.value);z.value=old-Math.sign(e.deltaY)*.15;
+  const f=z.value/old;
+  panX=(panX-e.offsetX+canvas.clientWidth/2)*f+e.offsetX-canvas.clientWidth/2;
+  panY=(panY-e.offsetY+canvas.clientHeight/2)*f+e.offsetY-canvas.clientHeight/2;
+  paint();
+},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();peek=true;paint()}
+  if(e.code==='KeyA'||e.code==='KeyB')choose('year',e.code==='KeyA'?'prior':'current');
+  const v=$('view');
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();v.selectedIndex=(v.selectedIndex+(e.key==='ArrowLeft'?-1:1)+v.length)%v.length;v.onchange();
+  }
+});
+addEventListener('keyup',e=>{if(e.code==='Space'){peek=false;paint()}});
+addEventListener('blur',()=>{peek=false;paint()});
+addEventListener('resize',paint);
+addEventListener('hashchange',()=>{const c=location.hash.slice(1).toUpperCase();if(photos[c]&&c!==state.car)choose('car',c)});
+chooseCar();load();
+</script>
+</html>

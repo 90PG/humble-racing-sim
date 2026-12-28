@@ -1,0 +1,27 @@
+{
+  "id": "ef8",
+  "front": {
+    "sources": "DTS",
+    "diameter": 262,
+    "thickness": 21,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "S",
+    "diameter": 239,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "日规 EF8 前盘按 Brembo 09.5509.1X 适配表，后盘尺寸参考同年 EF9 认证资料。卡钳为估算。",
+  "references": [
+    "https://gazoo.com/catalog/maker/HONDA/CRX/198808/10053721/",
+    "https://historicdb.fia.com/sites/default/files/car_attachment/1601053801/homologation_form_number_5400_group_n.pdf#page=9",
+    "https://store.shopping.yahoo.co.jp/auto-craft/brembo-03-0024-01-r-x-f.html"
+  ]
+}

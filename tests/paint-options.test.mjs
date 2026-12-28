@@ -33,6 +33,17 @@ test('vehicle specs expose the same palette and derive their default from its la
   }
 });
 
+test('1989 Japanese SiR palettes use early paint codes and keep Blade Silver on the CR-X',()=>{
+  const common=['NH526M','R72P','NH512Z','NH537M'];
+  for(const [id,codes] of [['ef8',[...common,'NH95M']],['ef9',common]]){
+    const options=CAR_SPECS[id].paintOptions;
+    assert.deepEqual(options.map(o=>o.code).sort(),[...codes].sort(),id);
+    assert.equal(options.find(o=>o.press).code,'NH526M',id);
+    assert.equal(options.find(o=>o.code==='R72P').name.en,'Torino Red Pearl',id);
+    assert.equal(options.find(o=>o.code==='NH512Z').name.en,'New Polar White',id);
+  }
+});
+
 test('Japanese EP3 revisions default to Championship White with C-package silver on the facelift',()=>{
   const {ep3,ep3fl}=CAR_SPECS;
   assert.deepEqual(ep3.paintOptions.map(p=>p.id),['championship-white','milano-red','nighthawk-black']);

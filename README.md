@@ -98,6 +98,8 @@ NA 两款翻灯白天默认收起，天暗后自动升起并点亮，天亮后�
 
 搜索 `福克斯RS` 或 `Focus RS` 可选[福特福克斯 RS Mk3](reference/blueprints/Ford-Focus-RS-Mk3/README.md)。2016 年欧规五门版，2.3 EcoBoost、350 PS、四驱六速手动。手动驾驶时按 **K** 或点击工具栏「漂移」切换原厂漂移模式。[本地试驾](http://127.0.0.1:8137/?stage=nz-wellington&car=focusrs&drive=manual&autostart=1&imagery=0)。
 
+搜索 `EF8` 或 `EF9` 可选 1989 年日规 [CR-X SiR](reference/blueprints/Honda-CR-X-EF8/README.md) 和 [Civic SiR](reference/blueprints/Honda-Civic-EF9/README.md)。两车均为 B16A、160 PS、前驱五挡手动。EF8 采用 2300 mm 轴距和双层后窗，EF9 采用 2500 mm 轴距和三门掀背车身。
+
 搜索 `EP3` 可在同一张本田思域 Type R 车系卡里选择[2001 前期](reference/blueprints/Honda-Civic-EP3-2001/README.md)和[2004 后期](reference/blueprints/Honda-Civic-EP3-2004/README.md)。两款均为日规三门版，K20A、215 PS、前驱六速手动，分别保存调校和圈速。后期采用分体下进气口，两期均保留单色灯罩轮廓。
 
 搜索 `B18C` 可找到日规 Integra Type R 三门 DC2 和四门 DB8。每张卡片都能切换前后期，独立保存漆色、轮圈、尾翼和调校。四款均为 200 PS、前驱限滑、5MT。同年款 DB8 比 DC2 长 145 mm，轴距多 50 mm，重 40 kg。[四款整车对照](reference/blueprints/Honda-Integra-DB8/checks/model-variants.png) · [轮毂近照](reference/blueprints/Honda-Integra-DB8/checks/model-wheels.png)

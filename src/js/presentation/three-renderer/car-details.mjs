@@ -273,6 +273,8 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'utility16':
     case 'crv':
     case 'prado14':
+    case 'ef8':
+    case 'ef9':
     case 'eg6':
     case 'ep3':
     case 'ep3fl':

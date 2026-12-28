@@ -71,7 +71,7 @@ test('each selectable model is classified and every control has a localized labe
   // 真实品牌序：facet 跟 CAR_BRAND_ORDER；泛化 'bike' 品牌拆归真血统后不再出现
   assert.deepEqual(CAR_FACETS.make, CAR_BRAND_ORDER);
   assert.deepEqual(ids(browse({make:'suzuki'})), ['zc31s','zc32s','zc33s','city13','sv650','gsxr750','vstrom650']);
-  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
+  assert.deepEqual(ids(browse({make:'honda'})), ['cl7','dc2r96','dc2','db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','ef8','ef9','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5','s2000','fit08','fit14','fit01','fit20','crv','monkey125','mc22']);
   assert.equal(counts.make.bike, undefined);
   assert.deepEqual(ids(browse({group:'utility'})), ['pickup15', 'van20', 'hiace200', 'containertruck', 'bus', 'fv2653', 'fp1640', 'tractor', 'campervan', 'logtruck', 'stocktruck', 'milktruck']);
   assert.deepEqual(ids(browse({group:'bicycle', query:'软尾 MTB'})), ['mtb']);
@@ -184,7 +184,7 @@ test('search matches localized names, prototype codes and aliases independent of
       ['toyota prado 2014','prado14'], ['霸道','prado14'],
       ['DC2 Type R 98spec','dc2'], ['DB8 Type-R 96spec','db8r96'], ['E-DB8 5MT 5stud','db8'],
       ['型格 三门 四孔','dc2r96'], ['DC2 前期','dc2r96'], ['DB8 后期','db8'], ['DB8 4-stud','db8r96'],
-      ['DC5 integra type-r 2001 JDM','dc5'], ['DC5 type-r AU/NZ','dc5raunz'], ['ABA-DC5 Type-R','dc5fl'], ['DC5 Type-S JDM','dc5s'], ['DC5 Type-S AU/NZ','dc5saunz'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
+      ['DC5 integra type-r 2001 JDM','dc5'], ['DC5 type-r AU/NZ','dc5raunz'], ['ABA-DC5 Type-R','dc5fl'], ['DC5 Type-S JDM','dc5s'], ['DC5 Type-S AU/NZ','dc5saunz'], ['Civic EF8','ef8'], ['CRX SiR','ef8'], ['EF9 SiR','ef9'], ['EG6 sir','eg6'], ['lan evo mk3','evo3'], ['Pulsar GTIR','gtir'], ['E87 120i','e87120i'],
       ['yamaha R1','r1'], ['CF moto 450R','cf450sr'], ['春风 450SR','cf450sr'], ['ZXmoto 820RR','zx820rr'],
       ['Chaser Tourer V','tour01'], ['Toyota JZX100','tour01'], ['追逐者','tour01'],
       ['GT-R R32','r32'], ['BNR32','r32'], ['GT-R R33','sport95'], ['BNR34','r34'],
@@ -258,7 +258,7 @@ test('search matches localized names, prototype codes and aliases independent of
     assert.deepEqual(ids(browse({query:'EP3'})),['ep3','ep3fl']);
     assert.deepEqual(ids(browse({query:'EP3 2001'})),['ep3']);
     assert.deepEqual(ids(browse({query:'EP3 2004'})),['ep3fl']);
-    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5']);
+    for (const query of ['思域','honda civic']) assert.deepEqual(ids(browse({query})), ['ef8','ef9','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5']);
     assert.deepEqual(ids(browse({query:'飞度'})), ['fit08','fit14','fit01','fit20']);
     assert.deepEqual(ids(browse({query:'Fit RS'})), ['fit08','fit14']);
     assert.deepEqual(ids(browse({query:'Fit 1.5L',engine:'na'})), ['fit08','fit14','fit01','fit20']);
@@ -452,6 +452,8 @@ test('production road cars deliver their rated output at the crank and retain th
     ['dc5is',1170,'fwd',5,160,6500,191,4000],
     ['dc5s',1200,'fwd',5,160,6500,191,4000],
     ['dc5saunz',1230,'fwd',6,209,7800,194,7000],
+    ['ef8',970,'fwd',5,160,7600,152,7000],
+    ['ef9',990,'fwd',5,160,7600,152,7000],
     ['eg6',1040,'fwd',5,170,7800,157,7300],
     ['wrxsti',1490,'awd',6,308,6400,422,4400],
     ['wrx',1540,'awd',6,300,5600,400,2000],
@@ -740,7 +742,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 105);
+  assert.equal(regions[0].items.length, 107);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);

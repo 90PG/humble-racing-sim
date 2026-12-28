@@ -1,0 +1,26 @@
+{
+  "id": "ef9",
+  "front": {
+    "sources": "DTS",
+    "diameter": 262,
+    "thickness": 21,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "rear": {
+    "sources": "DTS",
+    "diameter": 239,
+    "thickness": 10,
+    "surface": "solid",
+    "pistons": 1,
+    "brand": null,
+    "bores": null
+  },
+  "note": "EF9 FIA A-5400 第 9 页盘径和最大厚度，钳体为估算。",
+  "references": [
+    "https://gazoo.com/catalog/maker/HONDA/CIVIC/198903/2002024/",
+    "https://historicdb.fia.com/sites/default/files/car_attachment/1601053801/homologation_form_number_5400_group_n.pdf#page=9"
+  ]
+}

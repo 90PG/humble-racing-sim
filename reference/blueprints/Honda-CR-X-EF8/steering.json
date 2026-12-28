@@ -1,0 +1,29 @@
+{
+  "id": "ef8",
+  "sources": [
+    {
+      "scope": "1989 日规 EF8 SiR 5MT",
+      "url": "https://gazoo.com/catalog/maker/HONDA/CRX/198808/10053721/",
+      "diameterM": 9.6,
+      "assist": "manual"
+    }
+  ],
+  "estimated": {
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "ratio": 18.2,
+    "turns": 3.373,
+    "lockDeg": 33.36273,
+    "mechanicalTrailMm": 5.0,
+    "pneumaticTrailMm": 14.5,
+    "yawKgM2": 1121.4,
+    "frontNPerRad": 87200,
+    "rearNPerRad": 54800,
+    "shaftDampingNms": 0.68,
+    "casterDeg": 1.2,
+    "toeFrontDeg": 0
+  },
+  "control": {"driverRate": 26, "peakSlipRatio": 0.93},
+  "evidence": {"diameterM": "exact", "assist": "exact"}
+}

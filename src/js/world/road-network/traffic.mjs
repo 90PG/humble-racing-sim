@@ -22,7 +22,7 @@ const trafficOrder=[
   'nc2','nc2rht','nc','nc3rht','e46325i','e46330i','e46325it','e46330it','e46325ti','e46325tilci',
   'e46m3','e46330cicab','e46m3cab','nd115','nd120','nd215','nd220','nd315','nd320','nd',
   'nd12r','nd1rf','nd2rf','nd3rf','gti7','golf7r','focusrs','prado14','dc2r96','dc2',
-  'db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','eg6','gtir','evo3',
+  'db8r96','db8','dc5','dc5raunz','dc5fl','dc5is','dc5s','dc5saunz','ef8','ef9','eg6','gtir','evo3',
   'e87120i','r1','cf450sr','zx820rr','gt93','tour01','r32','r34','r35','sport95',
   'saloon03','majesta04','grs184','hybrid12','nhw20','liftback10','city13','zc31s','utility16','crv',
   'sedan05','pickup15','van20','hiace200','f45tourer','f60jcw','e90','e90323','na6','na8',

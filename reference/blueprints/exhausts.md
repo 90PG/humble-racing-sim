@@ -4,8 +4,9 @@
 
 ## 结构与尺寸
 
-[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。两版 EP3、FL5、两款 E60、R35、JZX100、RX-8、四款 Swift 和两款 CP9A 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
+[尾管参数](../../src/js/simulation/vehicle-dynamics/exhausts.mjs)使用毫米坐标，+X 为车辆左侧，+Z 朝前。EF8、EF9、两版 EP3、FL5、两款 E60、R35、JZX100、RX-8、四款 Swift 和两款 CP9A 的原始车壳已经包含开孔、管壁和内腔。其余车型沿各自车身的实际折面切割，涉及底板或外层饰板时一并开孔。内衬从开孔边界延伸到管根，接上金属外壁、内折口沿和深色内壁。Viper 的内腔深 38 mm，以避开轮拱内衬。X7 保留随包角倾斜的梯形口。
 
+EF8 和 EF9 的左侧双出共用下围开口和中央隔板，外壁为深色，每个管口均有六边形金属口沿和独立的 85 mm 深暗色内腔。详见 [EF8 后围](Honda-CR-X-EF8/checks/model-rear-audit.jpg)和 [EF9 后围](Honda-Civic-EF9/checks/model-rear-audit.jpg)。
 
 [RX-8 前后期](Mazda-RX-8-SE3P/series.md) 前期双尾管口径取 [76 mm](https://minkara.carview.co.jp/userid/270702/car/164232/380324/note.aspx)，中心 (±613,348,−2105) mm。后期按[马自达改款资料第 2 页](https://news.mazdausa.com/download/2009-RX-8-Release.pdf#page=2)取 90 mm，中心 (±613,302,−2160) mm。中心坐标依线稿和实车估读，内腔深 102 mm。
 
@@ -57,6 +58,8 @@
 铃木 Swift Sport（2011） | `zc32s` | [双边双出](Suzuki-Swift-ZC32S/checks/model-details.png) | 1466
 铃木 Swift Sport（2017） | `zc33s` | [双边双出](Suzuki-Swift-ZC33S/checks/model-details.png) | 1478
 丰田 GR Yaris Circuit Pack（2020） | `gryaris` | 双边双出 | 744
+本田 CR-X SiR（EF8，1989） | `ef8` | [左侧双出](Honda-CR-X-EF8/checks/model-quarters.png) | 600
+本田 Civic SiR（EF9，1989） | `ef9` | [左侧双出](Honda-Civic-EF9/checks/model-quarters.png) | 594
 本田思域 Type R（EP3 前期，2001） | `ep3` | 右侧双出 | 600
 本田思域 Type R（EP3 后期，2004） | `ep3fl` | 右侧双出 | 600
 本田思域 Type R（FD2，2007） | `fd2` | 右侧单出 | 626

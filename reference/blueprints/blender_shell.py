@@ -161,7 +161,9 @@ def build_mesh(c, folder, out, body, name, limit=550, *, glass_normals=None):
         colors['wingStop'] = colors['tail']
     if 'fog' in skin.groups or 'fog' in skin.finishes.values():
         colors['fog'] = colors['head']
-    if 'red' in skin.groups:
+    if 'stop' in skin.groups:
+        colors['stop'] = '86131d'
+    if 'red' in skin.groups or 'red' in skin.finishes.values():
         colors['red'] = 'e31e32'
     # Closed parts such as exhaust sleeves need surface normals and seam
     # checks even when they share an in-game finish with a flat decal.
@@ -186,7 +188,7 @@ def build_mesh(c, folder, out, body, name, limit=550, *, glass_normals=None):
     def kind(f):
         return mesh.materials[f.material_index].name
     def surface(f):
-        return kind(f) not in ('accent','grille','metal','red','fog','handle')
+        return kind(f) not in ('accent','grille','metal','red','stop','fog','handle')
     def game(v):
         return tuple(round(x*1000,3) for x in (v.co.x,v.co.z,-v.co.y))
     bmesh.ops.recalc_face_normals(bm,faces=[f for f in bm.faces if surface(f)])

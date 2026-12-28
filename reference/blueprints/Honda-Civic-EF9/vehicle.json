@@ -1,0 +1,137 @@
+{
+  "id": "ef9",
+  "prototype": "本田 Civic SiR（EF9 1989 日规，B16A，160 PS）",
+  "catalog": {"group": "street", "make": "honda", "body": "hatch", "engine": "na"},
+  "zh": {
+    "name": "本田 Civic SiR（EF9，1989）",
+    "tag": "本田 Civic SiR（EF9，1989）",
+    "aliases": "本田 思域 喜美 四代 Civic Grand Civic B16A E-EF9 JDM"
+  },
+  "en": {
+    "name": "Honda Civic SiR (EF9, 1989)",
+    "tag": "Honda Civic SiR (EF9, 1989)",
+    "aliases": "Honda Civic SiR VTEC Grand Civic B16A E-EF9 JDM"
+  },
+  "spec": {
+    "name": "本田 Civic SiR（EF9，1989）",
+    "tag": "本田 Civic SiR（EF9，1989）",
+    "cyl": 4,
+    "drive": "fwd",
+    "caliperColor": 5856354,
+    "rideLift": 0,
+    "wheelbase": 2.5,
+    "bodyLength": 3.995,
+    "mass": 990,
+    "cgHeight": 0.467,
+    "tw": 1.4425,
+    "axleTracks": [1.44, 1.445],
+    "wdF": 0.617,
+    "rollF": 0.572,
+    "bal": 0.06,
+    "maxSteer": 0.591066,
+    "brakeForce": 14700,
+    "maxRpm": 8300,
+    "redline": 8000,
+    "shiftUp": 7950,
+    "shiftDn": 4000,
+    "idleRpm": 850,
+    "launchRpm": 6200,
+    "pedalRate": 12,
+    "shiftTime": 0.21,
+    "gears": [3.166, 2.052, 1.416, 1.103, 0.87],
+    "final": 4.266,
+    "reverseRatio": 12.798,
+    "torqueCurve": [
+      [850, 61],
+      [2300, 99],
+      [4100, 121],
+      [5200, 127],
+      [5600, 137],
+      [7000, 152],
+      [7600, 147.864],
+      [8000, 135],
+      [8300, 115]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0,
+    "aeroDrag": 0.000324,
+    "suspK": 31800,
+    "suspD": 2800,
+    "travel": 0.15
+  },
+  "paint": {
+    "source": "https://jp-carparts.com/honda/partlist.php?maker=honda&type=CIVIC+3D&cartype=16881&fig=B&fig1=5300",
+    "options": [
+      {
+        "id": "flint-black",
+        "code": "NH526M",
+        "name": {"en": "Flint Black Metallic", "zh": "燧石黑金属漆"},
+        "hex": "#24292e",
+        "press": true
+      },
+      {
+        "id": "torino-red",
+        "code": "R72P",
+        "name": {"en": "Torino Red Pearl", "zh": "都灵红珍珠漆"},
+        "hex": "#902438",
+        "press": false
+      },
+      {
+        "id": "new-polar-white",
+        "code": "NH512Z",
+        "name": {"en": "New Polar White", "zh": "新极地白"},
+        "hex": "#f3f3ef",
+        "press": false
+      },
+      {
+        "id": "pewter-gray",
+        "code": "NH537M",
+        "name": {"en": "Pewter Gray Metallic", "zh": "锡灰金属漆"},
+        "hex": "#717578",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 9,
+    "accent": "#ffb068",
+    "needle": "#f47743",
+    "ink": "#ffdbac",
+    "start": -119
+  },
+  "sound": {
+    "bus": 0.46,
+    "drive": 2.9,
+    "jitter": 0.97,
+    "banks": [[[0, 180, 360, 540], 1, 0]],
+    "body": 258,
+    "resonance": 918,
+    "mechanical": 0.034,
+    "gas": 1.21,
+    "inertia": 0.213,
+    "diesel": false,
+    "muffleScale": 0.69,
+    "exhaust": {"bank": 1.06, "collector": 0.97, "refl": 0.49, "damp": 0.51, "muffler": [0.34, 0.23, 0.14]},
+    "highCam": {
+      "onRpm": 5200,
+      "offRpm": 5000,
+      "onLoad": 0.45,
+      "offLoad": 0.35,
+      "intake": [342, 585, 0.0118],
+      "exhaust": [135, 370, 0.0105]
+    }
+  },
+  "engineLab": {"litres": 1.595, "dimensions": [81, 77.4, 10.2, 0.3]},
+  "traffic": {"value": 42},
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {"x": 433, "y": 262, "depth": 1920, "rx": 31, "ry": 31, "style": "round"},
+      {"x": 505, "y": 262, "depth": 1920, "rx": 31, "ry": 31, "style": "round"}
+    ]
+  }
+}

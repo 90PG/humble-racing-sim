@@ -18,7 +18,7 @@ const groups={
   'EA211-1.4':['golf7tsi'],'EA888-GTI':['gti7'],'EA888-R':['golf7r'],'EcoBoost-2.3':['focusrs'],
   '1GR-FE':['prado14'],'B18C-R96':['dc2r96','db8r96'],'B18C-R98':['dc2','db8'],
   'K20A-DC5R':['dc5','dc5fl'],'K20A2-AUNZ':['dc5raunz'],'K20Z1-AUNZ':['dc5saunz'],
-  'K20A-DC5-base':['dc5is','dc5s'],'B16A':['eg6'],'SR20DET':['gtir'],'4G63T-Evo3':['evo3'],
+  'K20A-DC5-base':['dc5is','dc5s'],'B16A':['eg6','ef8','ef9'],'SR20DET':['gtir'],'4G63T-Evo3':['evo3'],
   '4G63T-CP9A':['evo5','evo6'],
   'CP4-R1':['r1'],'CFMOTO-449':['cf450sr'],'ZXMOTO-820':['zx820rr'],'Yamaha-321':['mt03'],
   'JC92':['monkey125'],'MC22':['mc22'],'Suzuki-645':['sv650','vstrom650'],'GSXR-750':['gsxr750'],

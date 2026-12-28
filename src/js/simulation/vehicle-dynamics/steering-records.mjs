@@ -40,6 +40,8 @@ import broncoraptor from '../../../../reference/blueprints/Ford-Bronco-Raptor/st
 import focusrs from '../../../../reference/blueprints/Ford-Focus-RS-Mk3/steering.json' with {type:'json'};
 import cl7 from '../../../../reference/blueprints/Honda-Accord-CL7-Euro-R/steering.json' with {type:'json'};
 import crv from '../../../../reference/blueprints/Honda-CR-V-RM4/steering.json' with {type:'json'};
+import ef8 from '../../../../reference/blueprints/Honda-CR-X-EF8/steering.json' with {type:'json'};
+import ef9 from '../../../../reference/blueprints/Honda-Civic-EF9/steering.json' with {type:'json'};
 import eg6 from '../../../../reference/blueprints/Honda-Civic-EG6/steering.json' with {type:'json'};
 import ek9 from '../../../../reference/blueprints/Honda-Civic-EK9/steering-ek9.json' with {type:'json'};
 import ek9fl from '../../../../reference/blueprints/Honda-Civic-EK9/steering-ek9fl.json' with {type:'json'};
@@ -189,6 +191,8 @@ export const steeringRecords={
   focusrs,
   cl7,
   crv,
+  ef8,
+  ef9,
   eg6,
   ek9,
   ek9fl,

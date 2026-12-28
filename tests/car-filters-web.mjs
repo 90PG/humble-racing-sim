@@ -489,8 +489,15 @@ async function run(width, height, lang) {
     assert.equal(await page.evaluate(() => settings.car), 'fl5');
     await shot('fl5');
     await click(page.locator('[data-hero="directory"]'));
+    await input(home).fill('B16A');
+    await result(home,['ef8','ef9','eg6']);
+    for(const [id,mass] of [['ef8',970],['ef9',990]]){
+      const card=home.locator('[data-home-car="'+id+'"]');
+      assert.ok((await card.innerText()).includes('160 PS · '+mass+' kg'));
+    }
+    await shot('ef-sir');
     await input(home).fill('Civic');
-    await result(home,['eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5']);
+    await result(home,['ef8','ef9','eg6','ek9','ek9race','ek9fl','ek9flrace','ek9rx','ep3','ep3fl','fd2','fl5']);
     await open(home,'ep3',['ep3','ep3fl']);
     await page.keyboard.press('Escape');
     await click(home.locator('[data-home-car="eg6"]'));

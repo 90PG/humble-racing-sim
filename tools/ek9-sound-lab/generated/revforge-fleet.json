@@ -1768,6 +1768,58 @@
     "engineKey": "B16A"
   },
   {
+    "id": "ef8",
+    "name": "Honda CR-X SiR (EF8, 1989)",
+    "engine": "B16A",
+    "architecture": "inline 4",
+    "layout": "inline",
+    "idle": 850,
+    "redline": 8000,
+    "maxRpm": 8300,
+    "cylinders": 4,
+    "rotors": null,
+    "litres": 1.595,
+    "bore": 81,
+    "compression": 10.4,
+    "stroke": 77.4,
+    "rpms": [
+      850,
+      2700,
+      4250,
+      5800,
+      7050,
+      8100
+    ],
+    "mods": false,
+    "engineKey": "B16A"
+  },
+  {
+    "id": "ef9",
+    "name": "Honda Civic SiR (EF9, 1989)",
+    "engine": "B16A",
+    "architecture": "inline 4",
+    "layout": "inline",
+    "idle": 850,
+    "redline": 8000,
+    "maxRpm": 8300,
+    "cylinders": 4,
+    "rotors": null,
+    "litres": 1.595,
+    "bore": 81,
+    "compression": 10.4,
+    "stroke": 77.4,
+    "rpms": [
+      850,
+      2700,
+      4250,
+      5800,
+      7050,
+      8100
+    ],
+    "mods": false,
+    "engineKey": "B16A"
+  },
+  {
     "id": "gtir",
     "name": "Nissan Pulsar GTI-R (RNN14, 1991)",
     "engine": "SR20DET",
