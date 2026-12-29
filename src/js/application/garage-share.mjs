@@ -1,6 +1,6 @@
 // Public format. A major version changes meaning or units. Additive revisions
 // keep the same keys. Missing fields mean "leave alone", null clears an override.
-import {CAR_ORDER,CAR_RENAME,CAR_COLOR_PARTS,CAR_COLOR_RE,BUS_LIVERY_CHOICES,BUS_LIVERY_CUSTOM} from './settings.mjs';
+import {CAR_ORDER,CAR_RENAME,CAR_COLOR_PARTS,validCarColor,BUS_LIVERY_CHOICES,BUS_LIVERY_CUSTOM} from './settings.mjs';
 import {CAR_SHAPES} from '../simulation/vehicle-dynamics/body-shapes.mjs';
 import {SETUP_FIELDS,UPGRADE_MAXES} from '../simulation/vehicle-dynamics/config.mjs';
 
@@ -24,7 +24,8 @@ export function exportGarage(settings,sim,car){
   if(shape.mesh?.white||shape.mesh?.blue||shape.mesh?.vinyl||shape.trimChart?.decal)appearance.stripes=a?.stripes!==false;
   if(shape.racingStripes)appearance.racingStripe=a?.racingStripe??'none';
   if(car==='bus')appearance.livery=a?.livery??'auto';
-  const data={format,version:1,revision:shape.racingStripes?1:0,car,paint,appearance};
+  const revision=shape.roofPaints?2:shape.racingStripes?1:0;
+  const data={format,version:1,revision,car,paint,appearance};
   if(shape.ndSlots)data.parts=pick(a?.ndParts,Object.keys(shape.ndSlots));
   if(!sp.bicycle){
     const sets=sim.wheelSets(sp);
@@ -62,7 +63,7 @@ export function previewGarage(text,settings,sim){
   function accept(group,k,v){
     if(group==='paint'){
       if(v===null)delete colors[k];
-      else if(typeof v==='string'&&CAR_COLOR_RE.test(v))colors[k]=v.toLowerCase();
+      else if(validCarColor(shape,k,v))colors[k]=v.toLowerCase();
       else return false;
     }else if(group==='parts'){
       if(v===null||v===shape.equipment[k])delete parts[k];

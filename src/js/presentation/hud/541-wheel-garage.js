@@ -403,11 +403,15 @@ function changeWing(type,style){
 
 // Optional MINI stripes share the paint materials. Keep the driver's
 // chosen angle when swapping colours or previewing the other layout.
+function racingStripeLabel(type,value){
+  const code=CAR_SHAPES[type].racingStripes.codes?.[value];
+  return t('stripes.'+value)+(code?' · '+code:'');
+}
 function racingStripeControls(type){
   const {styles,colors}=CAR_SHAPES[type].racingStripes;
   const row=(key,items,field)=>`<div class="row" data-stripe-row="${field}">
     <label>${t('stripes.'+key)}</label><div class="seg" role="group" aria-label="${t('stripes.'+key)}">
-      ${items.map(value=>`<button type="button" data-stripe-${field}="${value}">${t('stripes.'+value)}</button>`).join('')}
+      ${items.map(value=>`<button type="button" data-stripe-${field}="${value}">${racingStripeLabel(type,value)}</button>`).join('')}
     </div></div>`;
   return `<div id="car-stripes" class="racing-stripes">
     ${row('racing',['none',...styles],'style')}${row('color',Object.keys(colors),'color')}
@@ -419,7 +423,7 @@ function changeRacingStripe(type,{stripeStyle,stripeColor}){
   const entry=settings.appearance[type]??{};
   const [style,color]=(entry.racingStripe??'none').split('-');
   const {r,g,b}=game.car.models[type].paint.color;
-  const ink=stripeColor??color??(.2126*r+.7152*g+.0722*b>.36?'black':'white');
+  const ink=stripeColor??color??options.defaultColor??(.2126*r+.7152*g+.0722*b>.36?'black':'white');
   const choice=(stripeStyle??style)+'-'+ink;
   if(stripeStyle==='none')delete entry.racingStripe;
   else if(options.choices.includes(choice))entry.racingStripe=choice;
@@ -428,9 +432,10 @@ function changeRacingStripe(type,{stripeStyle,stripeColor}){
   else delete settings.appearance[type];
   if(spinType===type&&spinCam&&!spinCam.userData.stripeView){
     const size=spinCam.userData.carSize;
-    spinYaw=.47;
-    spinPitch=clamp((spinCam.top-size.y*.5)/(size.z*.45),.14,.585);
-    spinZoom=Math.max(1,Math.min(spinHalf,spinCam.top)/(size.z*.43));
+    const sport=options.styles.includes('sport');
+    spinYaw=sport?.88:.47;
+    spinPitch=sport?.32:clamp((spinCam.top-size.y*.5)/(size.z*.45),.14,.585);
+    spinZoom=Math.max(1,sport?Math.min(spinHalf/(size.z*.536),spinCam.top/(size.y*.91)):Math.min(spinHalf,spinCam.top)/(size.z*.43));
     spinPanX=spinPanY=0;
     spinCam.userData.stripeView=true;
   }
@@ -506,7 +511,7 @@ function wheelStylePicker(sp,selected){
     const face=rimDesigns[id];
     if(letter&&face.tyre){
       cards.push({face,i});
-      const label=t('wheel.factory')+' · '+face.inches+'″';
+      const label=t(face.accessory?'wheel.accessories':'wheel.factory')+' · '+face.inches+'″';
       if(!groups.has(label))groups.set(label,[]);
       const disabled=!catalogueWheelSet(sp,face);
       groups.get(label).push('<option value="'+i+'"'+(i===selected?' selected':'')+(disabled?' disabled':'')+'>'+oemName+'</option>');
@@ -525,29 +530,39 @@ function wheelStylePicker(sp,selected){
 // Project the same polar sections as buildSpokeRim. No extra WebGL contexts or images.
 function wheelCatalogueIcon(face){
   const {count,sections,paired,lugs,channel,machined,bolts,lip}=face;
-  const paths=[],channels=[];
-  for(let i=0;i<count;i++)for(const sign of paired?[-1,1]:[1]){
-    const point=([r,offset,half],edge)=>{
-      const angle=i*Math.PI*2/count+(sign*offset+edge*half)/r;
+  const paths=[],channels=[],lands=[];
+  function blade(i,sign,rows){
+    const point=([r,offset,half,land=half,_,shift=0],edge,cut=false)=>{
+      const u=cut?sign*(offset+shift)+edge*land:sign*offset+edge*half;
+      const angle=i*Math.PI*2/count+u/r;
       return (50+46*r*Math.sin(angle)).toFixed(1)+','+(50-46*r*Math.cos(angle)).toFixed(1);
     };
-    const left=sections.map(row=>point(row,-1)),right=sections.map(row=>point(row,1)).reverse();
-    if(channel)channels.push('M'+sections.slice(1).map(row=>point(row,0)).join('L'));
-    paths.push('M'+left.join('L')+'L'+right.join('L')+'Z');
+    const path=cut=>'M'+rows.map(row=>point(row,-1,cut)).join('L')+
+      'L'+rows.map(row=>point(row,1,cut)).reverse().join('L')+'Z';
+    if(channel)channels.push('M'+rows.slice(1).map(row=>point(row,0)).join('L'));
+    paths.push(path(false));
+    if(machined&&rows[0].length>3)lands.push(path(true));
+  }
+  for(let i=0;i<count;i++){
+    const index=face.intermediate&&!face.pairedIntermediate?i+.5:i;
+    for(const sign of paired?[-1,1]:[1])blade(index,sign,sections);
+    if(face.intermediate)blade(index+.5,1,face.intermediate);
   }
   const holes=(n,r,size)=>Array.from({length:n},(_,i)=>{
     const a=i*2*Math.PI/n;
     return `<circle cx="${(50+r*Math.sin(a)).toFixed(1)}" cy="${(50-r*Math.cos(a)).toFixed(1)}" r="${size}"/>`;
   }).join('');
-  const finish=face.color?'#525967':'#ced5d9';
+  const hex=n=>'#'+n.toString(16).padStart(6,'0');
+  const finish=hex(face.color??0xced5d9);
   const ink=machined?'#e1e6e9':finish;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r="49" fill="#080f16"/>
     <circle cx="50" cy="50" r="44" fill="#202a32" stroke="${ink}" stroke-width="${46*lip}"/>
     <circle cx="50" cy="50" r="32" fill="#475059" stroke="#333b42" stroke-width="2"/>
-    <path d="${paths.join('')}" fill="${ink}" stroke="${machined?'#444952':'#89939c'}" stroke-width="${machined?1.7:.7}"/>
+    <path d="${paths.join('')}" fill="${lands.length?finish:ink}" stroke="${machined?finish:'#89939c'}" stroke-width="${machined?1.7:.7}"/>
+    ${lands.length?'<path d="'+lands.join('')+'" fill="'+ink+'"/>':''}
     ${channel?'<path d="'+channels.join('')+'" fill="none" stroke="#858e97" stroke-width="1.6"/>':''}
-    <circle cx="50" cy="50" r="16" fill="${finish}"/>
+    <circle cx="50" cy="50" r="16" fill="${face.hubRingColor?'#ced5d9':finish}" stroke="${face.hubRingColor?hex(face.hubRingColor):'none'}" stroke-width="1.6"/>
     <g fill="#161d24">${face.covered?'':holes(lugs,11,2.2)}${holes(bolts,44,1)}<circle cx="50" cy="50" r="6"/></g>
     <path d="M45 50h10" stroke="#ddd" stroke-width="1.5"/>
   </svg>`;
@@ -555,10 +570,14 @@ function wheelCatalogueIcon(face){
 function wheelCatalogue(cards,sp,selected){
   if(!cards.length)return '';
   cards.sort((a,b)=>a.face.inches-b.face.inches);
-  return `<div class="rim-catalogue" role="group" aria-label="${t('wheel.factory')}">${cards.map(({face,i})=>
-    `<button type="button" data-rim-card="${i}" aria-pressed="${i===selected}" ${catalogueWheelSet(sp,face)?'':'disabled'} title="${face.oemName} · ${face.tyre}" aria-label="${face.oemName}">
-      ${wheelCatalogueIcon(face)}<span>${face.code} · ${face.inches}″</span>
-    </button>`).join('')}</div>`;
+  const mixed=cards.some(({face})=>face.accessory);
+  return `<div class="rim-catalogue" role="group" aria-label="${t('wheel.factory')}">${cards.map(({face,i})=>{
+    const origin=mixed?t(face.accessory?'wheel.accessories':i?'wheel.optional':'wheel.standard'):'';
+    const label=[face.oemName,face.tyre,origin].filter(Boolean).join(' · ');
+    return `<button type="button" data-rim-card="${i}" aria-pressed="${i===selected}" ${catalogueWheelSet(sp,face)?'':'disabled'} title="${label}" aria-label="${label}">
+      ${wheelCatalogueIcon(face)}<span>${face.code} · ${face.inches}″</span>${origin?'<small>'+origin+'</small>':''}
+    </button>`;
+  }).join('')}</div>`;
 }
 
 function ndPartControls(type){

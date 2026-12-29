@@ -38,6 +38,11 @@ export const CAR_ORDER=[
 export const ASSIST_KEYS=['esc','tc','abs'];
 export const CAR_COLOR_PARTS=['paint','roof','hardtop','rim','helmet','suit'];
 export const CAR_COLOR_RE=/^#[0-9a-f]{6}$/i;
+// A linked roof must keep following later body repaints, including after reload.
+export function validCarColor(shape,part,value){
+  return typeof value==='string'&&(CAR_COLOR_RE.test(value)||
+    (part==='roof'&&!!shape?.roofPaints&&value==='body'));
+}
 export const CAR_RENAME={'gt':'c6z06','f458':'f458speciale','rally':'a3rally','i6':'e90','m3':'m3g80','ev':'taycan','offroad':'broncoraptor','sti':'wrxsti','compactTourer':'f45tourer'};
 const choices = {
   quality:['low','medium','high'], drive:['auto','manual'], weather:['live','auto','dry','cloudy','wet','rain'],
@@ -193,17 +198,17 @@ export function resolveSettings(saved,{touch=false,stageCount,params=new URLSear
     // 公交手选运营涂装：白名单外的值与 'auto' 一律回落"按地区自动"（不写键）
     const livery=s.appearance[id]?.livery;
     if(id==='bus'&&(BUS_LIVERY_CHOICES.includes(livery)||livery===BUS_LIVERY_CUSTOM))(d.appearance[id]??={}).livery=livery;
-    // 车身拉花开关：仅条纹车（458 Speciale 蓝白 / Viper 双白）与贴花涂装车（A3 电影涂装）
-    // 可存"关闭"态；缺省/true 原厂拉花不写键
+    // MINI 默认无条纹，只保存当前车型支持的款式和颜色组合。
     const racing=s.appearance[id]?.racingStripe;
     if(shape?.racingStripes?.choices.includes(racing))(d.appearance[id]??={}).racingStripe=racing;
+    // 原厂拉花（458 Speciale、Viper、A3 等）默认开启，只保存关闭状态。
     const stripes=s.appearance[id]?.stripes;
     if(stripes===false&&(CAR_SHAPES[id]?.mesh?.white||CAR_SHAPES[id]?.mesh?.blue||CAR_SHAPES[id]?.mesh?.vinyl||
       CAR_SHAPES[id]?.trimChart?.decal))(d.appearance[id]??={}).stripes=false;
     for(const part of CAR_COLOR_PARTS){
       if(part==='hardtop'&&!CAR_SHAPES[id]?.fabricTop)continue;
       const hex=s.carColor[id]?.[part];
-      if(typeof hex==='string' && CAR_COLOR_RE.test(hex)) (d.carColor[id]??={})[part]=hex.toLowerCase();
+      if(validCarColor(shape,part,hex))(d.carColor[id]??={})[part]=hex.toLowerCase();
     }
   }
   if(params.has('autodrive')) d.drive='auto';

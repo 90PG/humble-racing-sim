@@ -120,8 +120,10 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
       let peak;
       for(const [j,[u,depth,tint,paint=1]] of section.entries()){
         const k=sign>0?j:section.length-1-j;
-        if(stem&&(k===1||k===2)){
-          peak??=vertex(r,angle,top+(1+crown)*.001,crownShade(crown));
+        // When a milled U wraps around the root, the two lands also
+        // share their centre edge. Carry the unpainted mask across it.
+        if(stem&&(k===1||k===2||(k===3&&design.machined))){
+          peak??=vertex(r,angle,top+(1+crown)*.001,crownShade(crown),0,0,design.machined?0:1);
           row.push(peak);
         }else row.push(vertex(r,angle+(sign*offset+u*half)/r,top+depth,tint,0,0,paint));
       }
@@ -263,8 +265,16 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
     if(casting){castBlade(angle);continue;}
     if(centreArm)blade(angle,1,centreArm,bevel);
     if(intermediate){
-      blade(angle+Math.PI/count,1,intermediate,bevel);
-      if(design.pairedIntermediate)blade(angle+Math.PI/count,-1,intermediate,bevel);
+      const mid=angle+Math.PI/count;
+      blade(mid,1,intermediate,bevel);
+      if(design.pairedIntermediate)blade(mid,-1,intermediate,bevel);
+      if(design.armRecess){
+        const [r,,,,rise]=intermediate[design.armRecess];
+        const y=height(r)+(1.6+rise)*.001;
+        const dot={n:8,x:r*Math.cos(mid),z:-r*Math.sin(mid),paint:0};
+        band(0,y,.017,y,.23,dot);
+        band(.017,y,.023,y+.0003,.59,dot);
+      }
     }
     for(const sign of paired?[-1,1]:[1]){
       blade(angle,sign,path,design.machined?machined:profile);
@@ -384,7 +394,16 @@ export function buildSpokeRim(radius,inner,width,design,lugs,bike=false,beadRadi
   // Cast spoke roots merge into a smooth centre. Leave the mounting
   // holes at the real pitch circle when the player changes rim diameter.
   if(pcd&&!design.socket){
-    if(design.cutCentre)band(cap,hubY+.001,design.cutCentre,hubY+.001,1.24,polished);
+    if(design.cutCentre)band(cap,hubY+.001,design.cutCentre,hubY+.001,1.24,{paint:0});
+    // The Rally Spoke 536 retains a thin enamel ring around its cut hub.
+    if(design.hubRingColor!=null){
+      const r=design.cutCentre;
+      band(r-.016,hubY+.0015,r+.011,hubY+.0015,new T.Color(design.hubRingColor),{paint:0});
+      for(let i=0;i<lugs;i++){
+        const a=turn*(i+.5)/lugs+(design.phase??0);
+        band(0,hubY+.0014,.018,hubY+.0014,.03,{n:6,x:.221*Math.cos(a),z:-.221*Math.sin(a),paint:0});
+      }
+    }
     band(design.cutCentre??cap,hubY+.001,hub,hubY+.001,1.15);
     band(hub,hubY+.001,hub,hubY-.012,.42);
   }else if(!design.socket){

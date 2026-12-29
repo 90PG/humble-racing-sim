@@ -4,6 +4,8 @@
 
 [R53 JCW](../MINI-R53-JCW/README.md) · [R56 JCW](../MINI-R56-JCW/README.md) · [F56 JCW](../MINI-F56-JCW/README.md) · [六车原厂装配](../MINI-R53-JCW/checks/model-all-models.png) · [六车条纹](../MINI-R53-JCW/checks/model-all-stripes.png) · [贯穿款前后斜视](../MINI-R53-JCW/checks/model-works-stripes.png)
 
+五门 [F60 Countryman JCW ALL4](../MINI-F60-JCW/README.md) 有独立的车身脚本、车漆和轮组目录。[F60 复核页](review.html#f60jcw)可查看四视叠图、修改前后、原厂配色、机盖与车侧成套条纹和五款轮面。下文三门车的尺寸、拉花和轮组仅对应 R53、R56、F56。
+
 每款车只装配一套车身。三代均按[精细档](../../车辆设计规范.md#造型与面数)保留车肩折面、牌照凹槽、进气口和排气开孔。将增加的面用在独立灯座、机盖折线、风挡弓形上沿、轮拱内衬和有深度的尾管上。侧窗整片，头灯白、尾灯红，省略灯芯、门缝、天线、徽标和细小饰条。
 
 ## 原厂轮圈

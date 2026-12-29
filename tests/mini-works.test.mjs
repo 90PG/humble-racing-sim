@@ -6,6 +6,42 @@ import banks from '../src/audio/revforge-banks.json' with {type:'json'};
 
 const hatches=['r53','r56','f56'];
 
+test('F60 uses the pre-facelift JCW paint card, linked roof parts and sport decals',()=>{
+  const sp=new GameContext().simulation.CAR_SPECS.f60jcw;
+  const shape=CAR_SHAPES.f60jcw;
+  assert.deepEqual(Object.fromEntries(sp.paintOptions.map(p=>[p.code,p.name.en])),{
+    C19:'Rebel Green',B71:'Moonwalk Grey',B15:'Light White',851:'Chili Red',
+    C2M:'Island Blue',B22:'British Racing Green',C2K:'Melting Silver',
+    B58:'Thunder Grey',A94:'Midnight Black',C24:'MINI Yours Lapisluxury Blue'
+  });
+  assert.equal(sp.paintOptions.find(p=>p.press).code,'C19');
+  assert.deepEqual(shape.roofPaints.map(p=>p.name.en),['Chili Red','Jet Black','Aspen White']);
+  assert.equal(shape.roofColor,parseInt(sp.paintOptions.find(p=>p.code==='851').hex.slice(1),16));
+  assert.ok(shape.roofMirrors&&shape.roofWing&&shape.blackPillars);
+  assert.deepEqual(shape.wingFit.styles,['factory','none']);
+  assert.deepEqual(shape.racingStripes.choices,['sport-black','sport-red']);
+  assert.deepEqual(shape.racingStripes.codes,{black:'3A7',red:'3A8'});
+});
+
+test('F60 has three vehicle wheel choices and two genuine accessory finishes',()=>{
+  const sim=new GameContext().simulation,sp=sim.CAR_SPECS.f60jcw;
+  const {A,B,C,D,E}=sp.wheels.faces;
+  assert.deepEqual([A,B,C,D,E].map(d=>[d.code,d.inches,!!d.accessory]),[
+    ['529',18,false],['529',18,false],['523',19,false],['536',19,true],['536',19,true]
+  ]);
+  assert.equal(CAR_SHAPES.f60jcw.rimColor,A.color);
+  assert.deepEqual(A.sections,B.sections);
+  assert.deepEqual(A.intermediate,B.intermediate);
+  assert.ok(A.intermediate&&A.machined&&C.machined&&!C.intermediate);
+  assert.deepEqual(D.sections,E.sections);
+  assert.ok(D.hubRingColor&&D.hubRingColor===E.hubRingColor);
+  assert.equal(new Set([A,B,C,D,E].map(d=>d.color)).size,5);
+  for(const d of [A,B,C,D,E]){
+    const set=sim.wheelSets(sp).find(s=>s.axles.every(a=>a.size===d.tyre));
+    assert.ok(set.axles.every(a=>a.j===(d.inches===18?7.5:8)));
+  }
+});
+
 test('the Oxford R53 kit keeps the Cooper S panels. Later Works bumpers are distinct',()=>{
   const {r53,r53jcw,r56,r56jcw,f56,f56jcw}=CAR_SHAPES;
   // Compare assembled coordinates rather than vertex indices. Cutting larger

@@ -23,6 +23,7 @@
 - setup 使用 SETUP_FIELDS 合法域。psi 为冷胎压，ride 为毫米，toeF/R 和 camF/R 为相对原厂的角度，wF/R 为相对轮组的 10 mm 步数，rimF/R 为英寸（0 表示默认）。wheels 由前后基准胎规用 ` | ` 连接。rimStyle 和 tire 用稳定字符串，轮组目录下标、轮径步数、配方下标均不传输。
 - upgrades 使用 p、w、b、l、s 表达动力、减重、刹车、差速器及悬挂档位。paint 按部位传 #rrggbb，appearance 包含可用的驾驶员、尾翼、硬顶、拉花、涂装设置，parts 是车型独立的零件槽位。
 - R53、R56、F56 的 Cooper S 与 JCW 从 revision 1 起支持 `appearance.racingStripe`。值为 `none` 时关闭，`bonnet-white` 等代表机盖条纹，`full-red` 等代表贯穿条纹。颜色限 `white`、`black`、`red`。不带此字段的旧配置保留原车条纹。其他车辆的 `appearance.stripes` 仍为布尔开关。
+- F60 Countryman JCW 从 revision 2 起支持 `appearance.racingStripe` 的 `none`、`sport-black`（3A7）和 `sport-red`（3A8）。机盖和车侧成套切换。`paint.roof` 还可传 `body` 让车顶、镜壳和原厂翼跟随车身改色，传 `null` 恢复辣椒红。轮毂用 `factory` 至 `factoryE`，对应两款 529、523 和两款 536。
 - 参数超出当前合法域、零件停用或车型不支持时保留对应本地值并提示。刹车与轮组等组合无法安全适配时拒绝整次应用。不同版本的动力学和车辆数据仍可能影响驾驶表现。
 
 ## 验证

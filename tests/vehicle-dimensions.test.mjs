@@ -900,6 +900,7 @@ test('tyres clear shell, floor and wheel wells from lock to lock at stock and mi
   for(const id of CAR_ORDER){
     const spec=CAR_SPECS[id],shape=CAR_SHAPES[id],shell=models[id].shell;
     const sets=game.simulation.wheelSets(spec);
+    const mini=miniHatches.includes(id)||id==='f60jcw';
     for(const axle of [0,1]){
       const base=factoryWheel(spec,axle),z=spec.wheelbase*(axle?-.5:.5);
       const radius=Math.max(...sets.map(s=>s.axles[axle].radius));
@@ -919,7 +920,7 @@ test('tyres clear shell, floor and wheel wells from lock to lock at stock and mi
       }
       for(const drop of [0,.02,.04]){
         origin.set(base.halfTrack,base.radius+drop-shell.position.y,z);
-        const steps=axle?0:(miniHatches.includes(id)||rx8Models.includes(id))?128:13;
+        const steps=axle?0:(rx8Models.includes(id)||mini)?128:13;
         for(let n=-steps;n<=steps;n++){
           rotation.makeRotationY(spec.maxSteer*n/(steps||1));
           let gap=Infinity;
@@ -934,7 +935,8 @@ test('tyres clear shell, floor and wheel wells from lock to lock at stock and mi
           }
           // A thin frame may lie entirely outside the turned tyre strip.
           // At straight ahead both axles must still have a measured gap.
-          const margin=(ep3Models.includes(id)||efModels.includes(id))?.020:(ncModels.includes(id)||rx8Models.includes(id))?.010:miniHatches.includes(id)?.008:.001;
+          const margin=(ep3Models.includes(id)||efModels.includes(id))?.020:
+            (ncModels.includes(id)||rx8Models.includes(id))?.010:mini?.008:.001;
           assert.ok((Number.isFinite(gap)||spec.bicycle&&n!==0)&&gap>margin,id+' axle '+axle+' drop '+drop+' steer '+n+' gap '+gap);
         }
       }
@@ -1117,6 +1119,7 @@ test('representative alloys have the right number of visible spokes, including t
   const {rimDesigns}=game.simulation;
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   for(const [name,expected] of Object.entries({'oem-e90-A':15,'oem-e90323-A':14,'oem-e90323-B':15,'oem-c6z06-A':10,
+    'oem-f60jcw-A':15,'oem-f60jcw-B':15,'oem-f60jcw-C':10,'oem-f60jcw-D':16,'oem-f60jcw-E':16,
     'oem-evo5-A':12,'oem-evo6-A':15,
     'oem-rx8base-A':10,'oem-rx8base08-A':5,'oem-rx8-A':5,'oem-rx8s08-A':10,'oem-rx8rs-A':10,
     'oem-e60m5-A':10,'oem-e60m5-B':10,'oem-r35-A':7,
@@ -1365,7 +1368,7 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
       ?shell.children.filter((m,i)=>i<2||m.userData.ndSkirt||(m.userData.hideInHoodView&&!m.userData.stripe&&m.name!=='Roof stripe')||
         (id==='vipervx'&&['Body stripe','Roof stripe','Metal trim'].includes(m.name))||
         (hasExhaust&&(m.name==='Metal trim'||m===exhaust))||
-        (id==='f56jcw'&&m.material?.color?.getHex()===0xe31e32)|| // inset grille rail
+        (['f56jcw','f60jcw'].includes(id)&&m.material?.color?.getHex()===0xe31e32)|| // inset grille rail
         (id==='fl5'&&m.material?.color?.getHex()===0xedf1f5)||
         ((swiftModels.includes(id)||swiftSport6MT.includes(id)||cp9aModels.includes(id)||rx8Models.includes(id))&&m.name==='Fog lamps')||
         (id==='zc33s'&&m.material?.color?.getHex()===0xe31e32)||
@@ -1386,8 +1389,8 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
       const p=mesh.geometry.attributes.position;
       const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
       for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
-        // The GT-Rs and Swifts weld both grille openings into the shell.
-        if(mesh===exhaust&&!swiftModels.includes(id)&&!swiftSport6MT.includes(id)&&!['sport95','r34','r35',...rx8Models].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
+        // The GT-Rs, Swifts, Countryman and RX-8 weld their grille openings into the shell.
+        if(mesh===exhaust&&!swiftModels.includes(id)&&!swiftSport6MT.includes(id)&&!['sport95','r34','r35','f60jcw',...rx8Models].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
         if(start&&mesh.name==='Metal trim'&&id!=='vipervx'&&i<start.metal)continue;
         if(mesh===efRed&&Math.abs(p.getZ(i))<1)continue;
         // CP9A uses the same finish on its blank front plate and exhaust sleeve.
@@ -2035,7 +2038,7 @@ test('the VA hood scoop, lights and roof stay aligned between the two deck treat
   }
 });
 
-const planCars=['rx8',...swiftSport6MT,...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'gtir','evo3',...cp9aModels,'gryaris',...integraB18Models,...dc5Models,'ek9','fl5',...efModels,'eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7',...miniHatches,'city13','zc31s'];
+const planCars=['rx8',...swiftSport6MT,...vaModels,...fitModels,...golfModels,...toyota86,...toyotaHybrids,'gtir','evo3',...cp9aModels,'gryaris',...integraB18Models,...dc5Models,'ek9','fl5',...efModels,'eg6',...f458s,'e90','e90323','f45tourer','m3g80','e46330ci','e46330cd','e82135i','e87120i','cl7',...miniHatches,'f60jcw','city13','zc31s'];
 
 // Intersect the painted triangles with a transverse plane. The widest point
 // on each side also locates the E90's sharp crease above the wheel arch.
@@ -2199,6 +2202,9 @@ test('both sides of each shell follow the full plan from front bumper to rear bu
       [689,769,807,820,834,837,838,831]],
     f56:[[511,587,651,711,758,784,826,841,847,853],[849,844,844,844,851],
       [704,784,818,830,843,848,851,851]],
+    // F60 five-door rescue plan. Interpolate behind the mirror at Z = 500.
+    f60jcw:[[516,596,684,752,806,832,864,887,900,904],[900,880,890,885,897],
+      [654,749,791,816,863,897,899,903]],
     // Suzuki Sport plan views, 1934.76 and 1933.92 px per 3890 mm.
     // Mean of the two outer strokes at each cut, excluding the mirrors.
     zc32s:[[389,473,552,616,665,711,777,821,823,827],[833,827,828,827,831],
@@ -2319,6 +2325,7 @@ test('glass meets the roof and bonnet at the stations in the plan drawings',()=>
     r53:[[930,890],[505,400],[-1310,-1240],[-1575,-1540]],
     r56:[[935,875],[495,420],[-1310,-1265],[-1590,-1565]],
     f56:[[965,900],[470,400],[-1370,-1330],[-1635,-1615]],
+    f60jcw:[[1130,1080],[480,405],[-1695,-1630],[-1920,-1870]],
     fit01:[[1220,1159],[363,311],[-1590,-1540],[-1808,-1800]],
     fit08:[[1292,1249],[335,284],[-1600,-1600],[-1812,-1778]],
     fit14:[[1332,1297],[312,240],[-1725,-1675],[-1795,-1769]],
@@ -2885,6 +2892,35 @@ function bumperProbe(id){
   };
 }
 
+test('F60 JCW lights sit on their lenses and the three lower intakes have separate floors',()=>{
+  const {shell,paint}=models.f60jcw,probe=bumperProbe('f60jcw');
+  const front=(x,y)=>probe(x,y,1);
+  for(const side of [-1,1]){
+    for(const key of ['headCenter','frontIndicator','rearIndicator']){
+      const [x,y,z]=CAR_SHAPES.f60jcw[key];
+      const hit=probe(side*x,y,Math.sign(z));
+      assert.equal(hit.object.material,z>0?shell.userData.headlamps.head:player.tail);
+      mm(hit.point.z,z*1000,'F60 '+key);
+    }
+    const at=x=>front(side*x,.36);
+    const middle=at(.12),pillar=at(.37),duct=at(.56);
+    assert.equal(middle.object.material.color.getHex(),0x0b1016);
+    assert.equal(pillar.object.material,paint);
+    assert.equal(duct.object,middle.object);
+    assert.ok(pillar.point.z-middle.point.z>.025);
+    // Offset along the local bumper plane, not the most forward point of the nose.
+    const lip=y=>2.123-.58*(.56-.44)+.15*(y-.451);
+    mm(lip(.36)-duct.point.z,46,'F60 side intake depth');
+    for(const y of [.331,.390]){
+      const vane=front(side*.56,y);
+      assert.notEqual(vane.object,duct.object);
+      mm(lip(y)-vane.point.z,40.5,'F60 vane inset');
+    }
+  }
+  assert.equal(front(.1,.732).object.material.color.getHex(),0x0b1016);
+  assert.equal(front(.1,.803).object.material.color.getHex(),0xe31e32);
+});
+
 test('ND bumper inserts change for MY24 and the light anchors sit on the lenses at every market ride height',()=>{
   for(const id of ndModels){
     const shell=models[id].shell,probe=bumperProbe(id);
@@ -3127,6 +3163,9 @@ test('lamp outlines follow the same drawing height on the end and the visible fl
     // and the rear ones u=2085–2139, 2056–2136, 2041–2110 (origin 1181.5).
     f56:     [[[665,530,730,1698,1866],[730,510,765,1601,1824],[839,560,720,1500,1661]],
               [[670,570,745,1612,1708],[795,555,765,1560,1701],[878,555,745,1533,1656]]],
+    // MINI F60, plate 47. Match the lens seam across the two elevations.
+    f60jcw:  [[[730,560,833,1765,1997],[805,513,834,1692,1978],[880,536,806,1658,1899]],
+              [[750,578,782,1848,1993],[850,582,778,1831,1988],[1000,602,752,1794,1949]]],
     e46330ci:[[[600,315,765,1765,2040],[640,330,765,1760,2030],[680,360,736,1784,1987]],bmwTail],
     e46330cd:[[[600,312,740,1850,2030],[640,332,768,1776,2013],[680,370,754,1723,1989]],bmwTail],
     // BMW 1 Series Coupé p. 21. The outer lens edge runs all the way
@@ -3493,7 +3532,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['m3g80',860,1077,928],['sq7',978,1095,868],['x6mf96',890,1086,1004],['x7g07',874,1172,660],
     ['f458italia',1094,783,816],['f458speciale',1127,794,752],
     ['pickup15',1000,1245],['van20',950,1105],['hiace200',1050,1075],
-    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,1298],['sport95',949,1006,1498],['r34',930,1005,1494],['r35',915,960,1492],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,750],
+    ['gt93',965,1005,524],['tour01',855,1130,800],['r32',947.5,982.5,1298],['sport95',949,1006,1498],['r34',930,1005,1494],['r35',915,960,1492],['saloon03',840,1124],['grs184',800,1190,735],['majesta04',875,1225,703],['f60jcw',836,793,1490],
     ['cl7',958,1042,740],['r53',642,546,1200],['r56',682,565,1228],['f56',757,598,1214],
     ['r53jcw',642,546,1200],['r56jcw',682,565,1384],['f56jcw',782,597,1332],['e46330ci',768,995],['e46330cd',768,995],['e82135i',751,949],['e87120i',751,828,604],
     ['c6z06',920,855,916],['vipervx',910,1043,696],['gt86',845,825,668],['gr86',865,825,658],['cayman98727',1014.5,942.5,590],['cayman987',1014.5,942.5,718],['gryaris',805,630,744],
@@ -6240,7 +6279,7 @@ test('lamp edges meet the painted facets and remain clear near every corner',()=
           // projects to a line at exactly 90 degrees. Test it up to 80.
           const stop=mx5&&sign<0&&Math.max(Math.abs(a.x),Math.abs(b.x))<.09;
           if(stop)assert.ok(Math.abs(normal.x)<1e-6,label+' flat stop lamp');
-          const sweep=mx5||ef||swiftSport6MT.includes(id)||ndModels.includes(id)||ncModels.includes(id)||id==='sq7'||id==='s2000';
+          const sweep=mx5||ef||id==='f60jcw'||swiftSport6MT.includes(id)||ndModels.includes(id)||ncModels.includes(id)||id==='sq7'||id==='s2000';
           for(const angle of (sweep?[0,15,35,50,65,80,90]:[0,35,90])){
             if(stop&&angle===90)continue;
             const theta=angle*Math.PI/180;

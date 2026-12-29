@@ -142,18 +142,41 @@ test('MINI stripes are optional per trim, survive sharing and never replace pain
     file.appearance.racingStripe='none';
     assert.deepEqual(receive(file).candidate.appearance[id],{wing:'none'});
   }
-  const foreign=send('f60jcw');
+  const countryman=send('f60jcw');
+  assert.equal(countryman.revision,2);
+  assert.equal(countryman.appearance.racingStripe,'none');
+  countryman.paint.roof='body';
+  countryman.paint.paint='#e8e6df';
+  for(const choice of ['sport-black','sport-red','none']){
+    countryman.appearance.racingStripe=choice;
+    const {candidate,warnings}=receive(countryman);
+    assert.deepEqual(warnings,[]);
+    const restored=resolveSettings(JSON.parse(JSON.stringify(candidate)),{stageCount:1});
+    assert.equal(restored.appearance.f60jcw?.racingStripe??'none',choice);
+    assert.deepEqual(restored.carColor.f60jcw,{paint:'#e8e6df',roof:'body'});
+    assert.deepEqual(exportGarage(restored,sim,'f60jcw'),countryman);
+  }
+  for(const invalid of ['full-black','bonnet-red','sport-white']){
+    countryman.appearance.racingStripe=invalid;
+    assert.deepEqual(receive(countryman).warnings,['appearance.racingStripe']);
+  }
+  const foreign=send('e90');
   assert.ok(!('racingStripe' in foreign.appearance));
   foreign.appearance.racingStripe='full-black';
   assert.deepEqual(receive(foreign).warnings,['appearance.racingStripe']);
-  const restored=resolveSettings({appearance:{f60jcw:foreign.appearance,r56:{racingStripe:'bad'}}},{stageCount:1});
+  foreign.paint.roof='body';
+  assert.deepEqual(receive(foreign).warnings,['paint.roof','appearance.racingStripe']);
+  const restored=resolveSettings({appearance:{f60jcw:foreign.appearance,r56:{racingStripe:'bad'}},
+    carColor:{e90:{roof:'body'},f60jcw:{rim:'body'}}},{stageCount:1});
+  assert.equal(restored.carColor.e90,undefined);
+  assert.equal(restored.carColor.f60jcw,undefined);
   assert.equal(restored.appearance.f60jcw?.racingStripe,undefined);
   assert.equal(restored.appearance.r56?.racingStripe,undefined);
 });
 
 test('MINI catalogue wheels keep the matching tyres, casting and finish through share and reload',()=>{
   const {sim,send,receive}=garage();
-  for(const id of ['r53','r53jcw','r56','r56jcw','f56','f56jcw']){
+  for(const id of ['r53','r53jcw','r56','r56jcw','f56','f56jcw','f60jcw']){
     const sp=sim.CAR_SPECS[id],names=new Set();
     for(const [letter,face] of Object.entries(sp.wheels.faces)){
       const style=letter==='A'?'factory':'factory'+letter;
@@ -170,7 +193,8 @@ test('MINI catalogue wheels keep the matching tyres, casting and finish through 
       assert.equal(design.oemName,face.oemName);
       assert.equal(design.lugs,id.startsWith('f')?5:4);
       assert.equal(design.pcd,id.startsWith('f')?.112:.1);
-      assert.equal(face.tyre,{16:'195/55 R16',17:'205/45 R17',18:'205/40 R18'}[face.inches]);
+      const tyres=id==='f60jcw'?{18:'225/50 R18',19:'225/45 R19'}:{16:'195/55 R16',17:'205/45 R17',18:'205/40 R18'};
+      assert.equal(face.tyre,tyres[face.inches]);
       assert.ok(!names.has(face.oemName));
       names.add(face.oemName);
     }

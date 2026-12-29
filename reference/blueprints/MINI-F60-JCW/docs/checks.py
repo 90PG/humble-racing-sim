@@ -1,6 +1,6 @@
 """Render the editable or in-game geometry using the same calibrated cameras.
 
-python3 checks.py <workdir> draft|game
+python3 checks.py <workdir> draft|cuts|game
 Expect Blender's files in workdir/out and assembly.mjs output in workdir/game.
 """
 import json
@@ -14,6 +14,21 @@ root = Path(__file__).resolve().parents[1]
 work = Path(sys.argv[1])
 mode = sys.argv[2]
 stage = work/mode
+if mode not in ('cuts', 'draft', 'game'):
+    raise SystemExit('Expected draft, cuts or game')
+
+if mode == 'cuts':
+    # Recut only this car. Do not touch other vehicles or the approved snapshots.
+    sys.path.insert(0, str(root.parent/'exhausts'))
+    from cut import bake
+    draft = json.loads((work/'out/draft.json').read_text())
+    tips = json.loads((root/'vehicle.json').read_text())['exhaust']['tips']
+    panels = {k: draft[k] for k in ('paint','trim','surround','accent','grille')}
+    result = bake('f60jcw', panels, tips)
+    (work/'out/exhaust-cuts.json').write_text(json.dumps(result, separators=(',',':'))+'\n')
+    print('Replaced faces', {k: list(v) for k,v in result['cuts'].items()})
+    sys.exit()
+
 stage.mkdir(exist_ok=True)
 
 
@@ -30,13 +45,12 @@ def camera(angle,pitch=0):
 
 palette = dict(glass='243449', trim='202733', head='ffffff', tail='f92035',
                mirror='899aa6', grille='0a111a', accent='222832',
-               hardtop='252931',housing='24272a',roof='21252a',rim='41454a', tyre='222831', rotor='6d7883')
-palette.update({k:'bfc3c4' for k in ('paint','frame')})
+               hardtop='252931',housing='24272a',roof='21252a',wing='21252a',
+               surround='adb6bc',metal='939ea5',red='e31e32',rim='41454a', tyre='222831', rotor='6d7883')
+palette.update(paint='bfc3c4',frame='212832')
 
 
 def material(k):
-    if k == 'frame':
-        return 'paint'
     if k.startswith('wheel'):
         return 'tyre' if k.endswith('20242a') else 'rotor'
     if k.startswith('detail'):
@@ -98,6 +112,26 @@ def overlay(ref,parts,normal):
     return canvas
 
 
+def changed_outline(before,after,view):
+    """Compare the two installed bodies, masking spoke and brake detail."""
+    canvas = Image.new('RGB', after.shape[::-1], '#f7f9fa')
+    groups = {tag: i+1 for i,tag in enumerate(palette)}
+    alias = np.arange(len(groups)+1)
+    for tag in ('rim','rotor'):
+        alias[groups[tag]] = groups['tyre']
+    for parts,ink,width in [(before,'#e78339',5),(after,'#007571',3)]:
+        layer = alias[parts]
+        if view == 'side':
+            # Outline each tyre as one disk, including the gaps between spokes.
+            tyre = layer == groups['tyre']
+            inside = np.logical_or.accumulate(tyre,0) & np.logical_or.accumulate(tyre[::-1],0)[::-1]
+            layer[inside] = groups['tyre']
+        edge = (layer != np.roll(layer,1,axis=0)) | (layer != np.roll(layer,1,axis=1))
+        mask = Image.fromarray(edge.astype('uint8')*255).filter(ImageFilter.MaxFilter(width))
+        canvas.paste(ink, (0,0,*canvas.size), mask.filter(ImageFilter.GaussianBlur(.55)))
+    return canvas
+
+
 def sheet(images,width,height,columns=2):
     out = Image.new('RGB',(width*columns,height*((len(images)+columns-1)//columns)),'white')
     for i,im in enumerate(images):
@@ -106,27 +140,51 @@ def sheet(images,width,height,columns=2):
     return out
 
 
-dest = stage if mode=='draft' else root/'checks'
+dest = stage if mode=='draft' else work/'checks'
 dest.mkdir(exist_ok=True)
 data = json.loads(((work/'out'/'draft.json') if mode=='draft' else stage/'f60jcw.json').read_text())
 if mode=='game':
     draft = json.loads((work/'out/draft.json').read_text())
+    # Same order as replaceFaces in exhausts.mjs. A socket replaces one
+    # triangle in place and appends the remainder of its tessellation.
+    patch = json.loads((work/'out/exhaust-cuts.json').read_text())
+    assert patch == json.loads((root/'exhaust-cuts.json').read_text())
+    assert sum(map(len,draft.values())) == 1330
+    xyz = np.array(patch['xyz']).reshape(-1,3)
+    for tag,changes in patch['cuts'].items():
+        for i,indices in sorted(changes.items(),key=lambda item:int(item[0])):
+            first,*more = xyz[indices].reshape(-1,3,3).tolist()
+            draft[tag][int(i)] = first
+            draft[tag].extend(more)
+    # Per eight-sided outlet, 16 triangles join bumper to barrel, 32 make
+    # up the tube and lip, and 22 close the bore.
+    added = dict(trim=32,metal=64,grille=44)
     for tag,faces in draft.items():
-        np.testing.assert_allclose(data[tag],faces,atol=.001,rtol=0)
+        assert len(data[tag]) == len(faces) + added.get(tag,0), tag
+        np.testing.assert_allclose(data[tag][:len(faces)],faces,atol=.001,rtol=0)
+    assert sum(len(data[tag]) for tag in draft) == 1490
+    assert sum(len(data[tag]) for tag in draft if tag != 'wing') == 1454
 color = '679498'
 calibration = json.loads((work/'out/views.json').read_text())
-panels = []
+baseline = work/'before/f60jcw.json'
+old = json.loads(baseline.read_text()) if mode=='game' and baseline.exists() else None
+panels,changes = [],[]
 for view,cam in [('front',camera(0)),('rear',camera(180)),('side',camera(90)),('top',camera(90,90))]:
     ref = Image.open(root/(view+'.png')).convert('RGB')
     u,v,k = calibration[view]
     model,ids,normals = render(data,cam,ref.size,u,v,k/1000,color)
     img = overlay(ref,ids,normals)
     panels.append(img)
+    if old:
+        old_ids = render(old,cam,ref.size,u,v,k/1000,color)[1]
+        changes.append(changed_outline(old_ids,ids,view))
 
 summary = sheet(panels,980,445)
 summary.save(stage/'four.png')
 if mode=='game':
-    summary.save(dest/'model-overlay.png')
+    summary.save(dest/'model-contours.png')
+    if changes:
+        sheet(changes,1140,550).save(dest/'model-silhouette.png')
 views = []
 for a,e in [(38,12),(146,8),(-146,8),(-38,12)]:
     im = render(data,camera(a,e),(1536,816),768,639,.31,color,(.55 if a>0 else -.55,1,.55 if abs(a)<90 else -.55))[0]
@@ -153,8 +211,8 @@ if mode=='game':
         crop = ref.crop((left,top,left+260,top+220)).resize((780,660),Image.Resampling.LANCZOS)
         _,ids,n = render(data,camera(angle),crop.size,3*(u-left),3*(v-top),.003*k,color)
         lamps.append(overlay(crop,ids,n))
-    sheet(lamps,445,375).save(dest/'model-lamps.png')
-    render(data,camera(37,9),(264,148),132,115,.056,'263642')[0].save(stage/'card.png')
+    sheet(lamps,445,375).save(dest/'model-lamp-detail.png')
+    render(data,camera(37,9),(264,148),132,115,.056,'153730')[0].save(stage/'card.png')
     previous = work/'prev.json'
     if previous.exists():
         # Lighten the glazing to make the top edge visible against the black roof.
@@ -163,7 +221,7 @@ if mode=='game':
                       for car in (json.loads(previous.read_text()),data)]
         sheet(comparison,900,354,1).save(dest/'model-quarter-window.png')
     # Isolate the near side so the far window and backlight cannot mask the D pillar.
-    near = {'glass':[t for t in data['glass'] if min(p[0] for p in t)>650]}
+    near = {'glass':[t for t in data['glass'] if min(p[0] for p in t)>610]}
     u,v,k = calibration['side']
     rect = (1350,10,1920,325)
     ref = Image.open(root/'side.png').convert('RGB').crop(rect)

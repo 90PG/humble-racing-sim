@@ -48,12 +48,13 @@ function shareRow({group,key,from,to},id){
     if(value===null)return t('wheel.factory');
     if(typeof value==='boolean')return t(value?'common.on':'common.off');
     if(cat)return value?upgTierName(cat,value,id):t('garage.stock');
-    if(key==='racingStripe')return value.split('-').map(v=>t('stripes.'+v)).join(' · ');
+    if(group==='paint'&&key==='roof'&&value==='body')return t('paint.matchBody');
+    if(key==='racingStripe')return value.split('-').map(v=>racingStripeLabel(id,v)).join(' · ');
     if(key==='wing')return tOr('wing.'+value,value);
     if(key==='rimStyle'){
       const {rimDesigns,rimStyles,wheelFace}=game.simulation;
-      const {letter,brand,model,oemName}=rimDesigns[wheelFace(CAR_SPECS[id],rimStyles.indexOf(value))];
-      return letter?t('wheel.factory')+' '+(oemName||letter):brand+' · '+model;
+      const {letter,brand,model,oemName,accessory}=rimDesigns[wheelFace(CAR_SPECS[id],rimStyles.indexOf(value))];
+      return letter?t(accessory?'wheel.accessories':'wheel.factory')+' '+(oemName||letter):brand+' · '+model;
     }
     if(key==='tire')return value==='oem'?t('tyre.oem'):t('tyre.compound.'+RallyRuntime.garageCompounds.indexOf(value)+'.name');
     if(group==='parts')return t('ndPart.'+value);

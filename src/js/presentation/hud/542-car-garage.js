@@ -200,6 +200,17 @@ function paintSwatches(tt,box,p){
     }).join('')+custom;
     return;
   }
+  if(p==='roof'&&CAR_SHAPES[tt].roofPaints){
+    const swatch=(key,hex,label)=>`<button class="paint-sw" data-dpaint="${key}" data-dcar="${tt}" style="background:${hex}" title="${label}" aria-label="${label}"></button>`;
+    const factory=CAR_SHAPES[tt].roofPaints.map(({hex,name})=>{
+      const stock=hex===carFactoryColor(tt,'roof');
+      const label=(stock?t('paint.factory')+' · ':'')+name[getLang()==='zh'?'zh':'en'];
+      return swatch(stock?'factory':hex,hex,label);
+    }).join('');
+    const body=swatch('body',carColorOf(tt,'paint'),t('paint.matchBody'));
+    box.innerHTML=`<span class="paint-group-title">${t('paint.factorySet')}</span>${factory}${body}<span class="paint-group-title">${t('paint.more')}</span>${generic}${custom}`;
+    return;
+  }
   if(p!=='paint'){
     const link=topMatchesBody(tt,p);
     const fac=t(link?'paint.matchBody':'paint.factory');
@@ -221,6 +232,11 @@ function paintSwatches(tt,box,p){
 function paintColorName(tt,p){
   const hex=carColorOf(tt,p).toLowerCase();
   if(topMatchesBody(tt,p)&&!settings.carColor[tt]?.[p])return t('paint.matchBody');
+  if(p==='roof'&&CAR_SHAPES[tt].roofPaints){
+    if(settings.carColor[tt]?.roof==='body')return t('paint.matchBody');
+    const option=CAR_SHAPES[tt].roofPaints.find(o=>o.hex===hex);
+    if(option)return option.name[getLang()==='zh'?'zh':'en'];
+  }
   if(isFabricColor(tt,p))return t(fabricColors[hex]??'paint.custom');
   if(p==='paint'){
     const option=(CAR_SPECS[tt].paintOptions||[]).find(o=>o.hex.toLowerCase()===hex);
@@ -235,9 +251,11 @@ function syncPaintSwatches(t){
   document.querySelectorAll('#car-detail .paint-swatches').forEach(box=>{
     const p=box.dataset.dpart,c=settings.carColor[t],ov=c&&c[p],known=isFabricColor(t,p)?Object.keys(fabricColors):[...PAINT_SWATCHES];
     if(p==='paint')for(const option of CAR_SPECS[t].paintOptions||[])known.push(option.hex);
+    if(p==='roof'&&CAR_SHAPES[t].roofPaints)known.push('body',...CAR_SHAPES[t].roofPaints.map(o=>o.hex));
     box.querySelectorAll('.paint-sw').forEach(b=>{
       const factory=b.dataset.dpaint==='factory',v=factory?carFactoryColor(t,p):b.dataset.dpaint.toLowerCase();
       // 单独选了同色也要记为独立颜色。点回首格才重新跟随车身。
+      if(v==='body')b.style.background=carColorOf(t,'paint');
       if(factory&&topMatchesBody(t,p)){
         b.style.background=carColorOf(t,'paint');
         b.classList.toggle('on',!ov);

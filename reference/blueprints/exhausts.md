@@ -101,7 +101,7 @@ EF8 和 EF9 的左侧双出共用下围开口和中央隔板，外壁为深色�
 保时捷 Cayman S（987，2006） | `cayman987` | 中置双出 | 718
 保时捷 Cayman 2.7（987，2007） | `cayman98727` | 中置单出 | 590
 福特 福克斯 RS（Mk3，2016） | `focusrs` | 双边双出 | 708
-MINI Countryman JCW ALL4（F60，2019） | `f60jcw` | 双边双出 | 750
+MINI Countryman JCW ALL4（F60，2019） | `f60jcw` | 双边双出 | 1490
 雪佛兰 Corvette C6 Z06（2006） | `c6z06` | 中置四出 | 916
 奥迪 SQ7 TDI（4M，2017） | `sq7` | 双边四出 | 868
 奥迪 A3 Sportback 拉力版（2024） | `a3rally` | 中置单出 | 742

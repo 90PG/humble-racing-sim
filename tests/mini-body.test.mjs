@@ -41,11 +41,22 @@ const measurements={
       [1850,565],[1870,548],[1880,545],[1900,526]],
     cabin:[[1100,653],[1150,636],[1200,615],[1250,591],[1300,567],[1340,543],[1380,484]],
     rear:[[950,1634],[650,1703],[600,1704]],bumper:521
+  },
+  // F60 five-door. Side at 1222 px per wheelbase, front at 836 px per body width.
+  f60jcw:{
+    bonnet:[[1200,1030],[1300,1023],[1400,1016],[1500,1009],[1600,999],[1700,986],
+      [1750,976],[1800,954],[1850,930],[1900,914],[1950,898],[2000,875],[2050,839],[2075,810]],
+    cabin:[[1200,739],[1250,720],[1300,702],[1350,680],[1400,660],[1430,645]],
+    rear:[[1100,1920],[1000,2026],[800,2033],[700,2055],[600,2054]],bumper:550,ledge:60
   }
 };
 
-for(const base of Object.keys(measurements))for(const id of [base,base+'jcw']){
-  const {bonnet,cabin,rear,bumper,ledge=75}=measurements[base];
+for(const [base,profile] of Object.entries(measurements)){
+  const cars=base==='f60jcw'?[base]:[base,base+'jcw'];
+  for(const id of cars)checkBody(id,profile);
+}
+
+function checkBody(id,{bonnet,cabin,rear,bumper,ledge=75}){
   const {mesh,exhaustStart}=CAR_SHAPES[id];
   const name=id.toUpperCase();
   const point=i=>mesh.xyz.slice(3*i,3*i+3);
@@ -74,12 +85,14 @@ for(const base of Object.keys(measurements))for(const id of [base,base+'jcw']){
   test(name+' has no repeated or tiny triangles and stays closed with or without the wing',()=>{
     const faces=new Set(),edges=new Map(),used=new Set();
     for(const [part,indices] of Object.entries(mesh)){
-      if(part==='xyz')continue;
+      if(part==='xyz'||part==='glassNormals')continue;
       // Lamps, paint and surround share edges. Only the flat markers, badges,
       // plates and handles are open. Include metal and dark faces inside the tips.
-      // The Works F56 grille rail is part of the closed nose.
-      const start=(part==='red'&&id!=='f56jcw')||part==='fog'?Infinity:
-        part==='metal'||part==='grille'?exhaustStart[part]:0;
+      // Both Works rails share the nose seam. F60 grille floors also close
+      // each intake, while the vanes, side badges and plate are overlays.
+      const overlay=part==='fog'||part==='accent'||(part==='red'&&!['f56jcw','f60jcw'].includes(id));
+      const tips=part==='metal'||(part==='grille'&&id!=='f60jcw');
+      const start=overlay?Infinity:tips?exhaustStart[part]:0;
       for(let i=0;i<indices.length;i+=3){
         const tri=indices.slice(i,i+3);
         const [a,b,c]=tri.map(point);

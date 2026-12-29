@@ -1,4 +1,4 @@
-const {CAR_ORDER, CAR_CATALOG, ASSIST_KEYS, CAR_COLOR_PARTS, CAR_COLOR_RE}=RallyRuntime;
+const {CAR_ORDER, CAR_CATALOG, ASSIST_KEYS, CAR_COLOR_PARTS, validCarColor}=RallyRuntime;
 const ASSIST_LABEL=['assist.off','assist.low','assist.standard','assist.full'];
 function settingsStorage(){
   try{return localStorage}catch{return null}
@@ -61,7 +61,7 @@ function topMatchesBody(t,part){
 }
 function carColorOf(t,part){
   const c=settings.carColor[t];
-  if(topMatchesBody(t,part)&&!c?.[part])part='paint';
+  if((topMatchesBody(t,part)&&!c?.[part])||(part==='roof'&&c?.roof==='body'))part='paint';
   if((t==='majesta04'||t==='grs184')&&part==='roof'&&!c?.roof)part='paint';
   return c?.[part]||carFactoryColor(t,part);
 }

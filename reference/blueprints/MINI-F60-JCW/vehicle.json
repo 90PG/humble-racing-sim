@@ -55,16 +55,18 @@
     "travel": 0.16
   },
   "paint": {
-    "source": "https://www.mini.com/",
+    "source": "https://resource.digitaldealer.com.au/pdf/7676127315bbd554a31294867076456.pdf#page=23",
     "options": [
-      {
-        "id": "island-blue",
-        "name": {"en": "Island Blue Metallic", "zh": "岛屿蓝"},
-        "hex": "#263642",
-        "press": true
-      },
-      {"id": "pepper-white", "name": {"en": "Pepper White", "zh": "胡椒白"}, "hex": "#e8e6df", "press": false},
-      {"id": "midnight-black", "name": {"en": "Midnight Black", "zh": "曜黑"}, "hex": "#0e0f12", "press": false}
+      {"id": "rebel-green", "name": {"zh": "叛逆绿", "en": "Rebel Green"}, "code": "C19", "hex": "#153730", "press": true},
+      {"id": "moonwalk-grey", "name": {"zh": "月球灰", "en": "Moonwalk Grey"}, "code": "B71", "hex": "#969b9f", "press": false},
+      {"id": "light-white", "name": {"zh": "亮白", "en": "Light White"}, "code": "B15", "hex": "#e8e6df", "press": false},
+      {"id": "chili-red", "name": {"zh": "辣椒红", "en": "Chili Red"}, "code": "851", "hex": "#bc2028", "press": false},
+      {"id": "island-blue", "name": {"zh": "岛屿蓝", "en": "Island Blue"}, "code": "C2M", "hex": "#287698", "press": false},
+      {"id": "british-racing-green", "name": {"zh": "英国赛车绿", "en": "British Racing Green"}, "code": "B22", "hex": "#15493f", "press": false},
+      {"id": "melting-silver", "name": {"zh": "熔岩银", "en": "Melting Silver"}, "code": "C2K", "hex": "#aca99f", "press": false},
+      {"id": "thunder-grey", "name": {"zh": "雷霆灰", "en": "Thunder Grey"}, "code": "B58", "hex": "#50585b", "press": false},
+      {"id": "midnight-black", "name": {"zh": "午夜黑", "en": "Midnight Black"}, "code": "A94", "hex": "#0e0f12", "press": false},
+      {"id": "lapisluxury-blue", "name": {"zh": "MINI Yours 青金石蓝", "en": "MINI Yours Lapisluxury Blue"}, "code": "C24", "hex": "#172444", "press": false}
     ]
   },
   "instruments": {
@@ -112,11 +114,12 @@
     "gearbox": 0.04
   },
   "engineLab": {"litres": 1.998},
+  "wing": {"styles": ["factory", "none"]},
   "exhaust": {
     "native": false,
     "tips": [
-      {"x": 580, "y": 314, "depth": 2127, "rx": 57, "ry": 57, "style": "round"},
-      {"x": -580, "y": 314, "depth": 2127, "rx": 57, "ry": 57, "style": "round"}
+      {"x": 580, "y": 314, "depth": 2127, "rx": 57, "ry": 57, "style": "round", "segments": 8},
+      {"x": -580, "y": 314, "depth": 2127, "rx": 57, "ry": 57, "style": "round", "segments": 8}
     ]
   },
   "traffic": {"value": 32},

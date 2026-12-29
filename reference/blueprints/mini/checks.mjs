@@ -37,7 +37,7 @@ function outline(mesh,part){
   return [...edges.values()];
 }
 
-async function render({object,views,sport,cooper,head,tail,offset,works}){
+async function render({object,views,sport,cooper,head,tail,offset,works,countryman,rimMaterial}){
   const T=window.THREE;
   // Front, rear and plan crops need not be centred in their files. Check
   // the drawing alone before laying the assembly over it, never move it.
@@ -72,6 +72,11 @@ async function render({object,views,sport,cooper,head,tail,offset,works}){
   const scene=new T.ObjectLoader().parse(object);
   scene.children[1].traverse(p=>{
     if(p.material?.map){p.material.map=null;p.material.color.set(0x20242a)}
+    // ObjectLoader does not serialize the paint mask on diamond-cut wheel faces.
+    if(p.material?.uuid===rimMaterial)p.material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
+        'diffuseColor.rgb = vColor.rgb * mix(vec3(1.0), diffuseColor.rgb, vColor.a);');
+    };
   });
   const sun=new T.DirectionalLight(0xfff7ed,1.85);
   const rim=new T.DirectionalLight(0xd7e5ff,1.21);
@@ -88,8 +93,8 @@ async function render({object,views,sport,cooper,head,tail,offset,works}){
   const model=layer(),drawing=layer(),sportLayer=layer(),alt=layer(),lamps=layer();
   const cells=[[0,0,450,330],[0,372,450,330],[450,0,770,330],[450,330,770,414]];
   for(const [i,[left,top,w,h]] of cells.entries()){
-    const span=i<2?2.32:4.32,scale=w/span;
-    const center=new T.Vector3(0,i===3?0:.76,i<2?0:offset);
+    const span=countryman?(i<2?2.48:4.75):(i<2?2.32:4.32),scale=w/span;
+    const center=new T.Vector3(0,i===3 ? 0 : countryman ? .79 : .76,i<2?0:offset);
     const camera=new T.OrthographicCamera(-span/2,span/2,h/2/scale,-h/2/scale,.1,80);
     camera.position.copy(center).add(new T.Vector3(...[[0,0,9],[0,0,-9],[9,0,0],[0,9,0]][i]));
     if(i===3)camera.up.set(-1,0,0);
@@ -159,11 +164,12 @@ try{
   const page=await browser.newPage();
   await page.addScriptTag({content:three});
   for(const [id,{views}] of Object.entries(calibration)){
+    if(process.argv[3]&&id!==process.argv[3])continue;
     const {mesh,body}=CAR_SHAPES[id];
-    const {shell,wheelsGroup,factoryWing}=makeCar(id,true).models[id];
+    const {shell,wheelsGroup,factoryWing,rim}=makeCar(id,true).models[id];
     const count=node=>(node.geometry.index??node.geometry.attributes.position).count/3;
     const total=shell.children.reduce((n,o)=>n+count(o),0);
-    assert.equal(total,{r53:1200,r56:1228,f56:1214,r53jcw:1200,r56jcw:1384,f56jcw:1332}[id]);
+    assert.equal(total,{r53:1200,r56:1228,f56:1214,r53jcw:1200,r56jcw:1384,f56jcw:1332,f60jcw:1490}[id]);
     const scene=new T.Scene();
     scene.add(shell,wheelsGroup);
     shell.visible=wheelsGroup.visible=true;
@@ -179,6 +185,7 @@ try{
     const {sport=[],cooper=[]}=calibration[alternate];
     const secondary=source(alternate===id?folder:series+'-Cooper-S/');
     const layers=await page.evaluate(render,{
+      countryman:id==='f60jcw',rimMaterial:rim.uuid,
       object:scene.toJSON(),works,views:views.map(source(folder)),sport:sport.map(secondary),cooper:cooper.map(secondary),
       offset:(body[0][0]+body.at(-1)[0])/2,head:outline(mesh,'head'),tail:outline(mesh,'tail')
     });

@@ -21,6 +21,7 @@ button[aria-pressed=true]{color:white;background:var(--ink)}
 .series,.modes{gap:2px}
 .series{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .series button{border:1px solid #c5d0d4;padding:8px 16px;font-size:15px}
+.series [data-id="f60jcw"]{grid-column:1/-1}
 .series i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;box-shadow:0 0 0 1px #81939c88}
 #controls{padding:9px 15px;border-block:1px solid var(--line);background:#fafbfb}
 .modes{margin-top:24px;padding:9px 10px}
@@ -63,6 +64,7 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
     <button data-id="r53jcw"><i style="background:#555e67"></i>R53 JCW</button>
     <button data-id="r56jcw"><i style="background:#ecebe3"></i>R56 JCW</button>
     <button data-id="f56jcw"><i style="background:#153730"></i>F56 JCW</button>
+    <button data-id="f60jcw"><i style="background:#153730"></i>F60 Countryman JCW ALL4</button>
   </nav>
 </header>
 <article>
@@ -70,6 +72,7 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
     <button data-view="all">四视叠图</button><button data-view="front">正视</button>
     <button data-view="side">侧视</button><button data-view="rear">后视</button><button data-view="top">俯视</button>
     <button data-view="contours">轮廓对比</button>
+    <button data-view="silhouette" hidden>新旧叠图</button>
     <button data-view="bonnet">车头修改前后</button>
     <button data-view="camera-comparison">车尾修改前后</button>
     <button data-view="garage">拆翼</button>
@@ -78,6 +81,13 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
     <button data-view="views">前后斜视</button><button data-view="generations">三代同看</button>
     <button data-view="stripes">赛车条纹</button><button data-view="all-models">六车原厂</button>
     <button data-view="all-stripes">六车涂装</button><button data-view="works-stripes">JCW 贯穿款</button>
+    <button data-view="factory" hidden>发布配色</button>
+    <button data-view="palette" hidden>原厂车色</button>
+    <button data-view="wheel-catalogue">原厂轮毂</button>
+    <button data-view="revision" hidden>整车修改前后</button>
+    <button data-view="side-comparison" hidden>侧面修改前后</button>
+    <button data-view="lamp-detail" hidden>灯罩放大</button>
+    <button data-view="light" hidden>转动光源</button>
   </nav>
   <div id="controls" class="bar">
     <div class="control">
@@ -109,12 +119,27 @@ a{color:#25566d;text-decoration-thickness:1px;text-underline-offset:3px}
 <script>
 const el=id=>document.getElementById(id);
 const info={
+ f60jcw:[2019,'4299 × 1822 × 1557',2670,1490,'#153730','前期五门 JCW ALL4，231 PS。正、侧、后视用同代五门 F60 尺寸图，俯视借用同代 PHEV 救援卡。JCW 格栅、下进气口、尾翼和双边排气另按原厂照片核对。'],
  r53jcw:[2006,'3655 × 1688 × 1416',2467,1200,'#4b545c','牛津原厂 JCW 套件沿用 Cooper S 三门车身。手册三视图用于核对车顶和灯罩。切换到「原 S 版四视图」可核对机盖、前后包围和中置双出。'],
  r56jcw:[2010,'3714 × 1683 × 1407',2467,1384,'#6f604b','三门 Cooper S 同期四视图校核车身和灯位。JCW 选装空力套件的风道与下包围另据原厂图册和实车照片建模。'],
  f56jcw:[2015,'3874 × 1727 × 1414',2495,1332,'#155047','正、侧、后视采用原厂三门 JCW 尺寸图。俯视借同代三门基础图，以前后轴为基准，JCW 的悬长以侧视为准。'],
  r53:[2004,'3655 × 1688 × 1416',2467,1200,'#b71c28','原厂手册三门共用示意图用于核对车顶和灯罩，俯视用 BMW R53 Cooper S 图纸。包围和排气请看原 S 版四视图。'],
  r56:[2010,'3714 × 1683 × 1407',2467,1228,'#1476b7','采用改款前的三门 Cooper S 原厂四视图，车尾按灯罩与漆面的交界取线。'],
  f56:[2014,'3850 × 1727 × 1414',2495,1214,'#b56808','正后视用 Cooper S 线稿，侧视和俯视用 BMW 同代三门图。S 版的前后杠伸出量不同。','侧视已切换为 Cooper S。俯视仍用 BMW 三门图，原预览的俯视宽长比有偏差。']
+};
+const countrymanNotes={
+ factory:'叛逆绿 C19 配辣椒红车顶、镜壳和原厂短翼。默认装 18 英寸 529 Black Thrill Spoke，拉花关闭。',
+ palette:'按车库顺序列出十种车漆。C19 为发布配色，B71 为手册标准色。画面为游戏材质示意，搭配示例来自 JCW 图册。',
+ 'wheel-catalogue':'从左至右为标配 529 黑色、选装 529 炭灰色、选装 523 双色，以及原厂附件 536 白色和灰色。五款使用游戏实际前轮和制动器。',
+ stripes:'上排为 3A8 红色，下排为 3A7 黑色。细线在机盖宽带内侧、车门宽带上方。车顶、尾门和尾翼保持原漆。',
+ revision:'左为原装配 750 面，右为本次装配 1490 面。上下两排分别比较前后斜视，采用相同的检查色、光照和机位。',
+ 'side-comparison':'上为修改前，下为修改后。核对车肩、后侧窗、轮拱、行李架和尾翼下沿。',
+ bonnet:'左为修改前，右为修改后。检查机盖隆起、环绕式灯座、格栅下缘和三段下进气口。',
+ 'camera-comparison':'左为修改前，右为修改后。检查包角尾灯、尾门牌照槽、凸起后杠和双边尾管。',
+ contours:'橙色为参考图，蓝色为游戏网格的边界和折线。普通版格栅和雾灯不作为 JCW 进气口的定位依据。',
+ silhouette:'橙线为原版，青线为本次重建。两版装配均按同一基准正交投影，轮胎保留轮廓，轮辐与制动器省略。俯视可看两端的收窄幅度。',
+ 'lamp-detail':'上排为正、后视，下排为侧视。蓝线为实装轮廓，橙色为灯罩及周围细节的线稿。',
+ light:'固定前后斜视机位，从四个方向照明。去掉轮组以检查轮拱内衬。'
 };
 const worksNotes={
  bonnet:'左侧 Cooper S，右侧 JCW。统一漆色、光照和机位，比较格栅、制动风道、前唇和轮组。R53 原厂套件沿用 Cooper S 前杠。',
@@ -153,14 +178,17 @@ function refresh(){
  const [year,size,wheelbase,faces,color,note,other]=info[id];
  el('error').hidden=true;
  document.documentElement.style.setProperty('--accent',color);
- const works=id.endsWith('jcw');
- el('trim').textContent=works?'John Cooper Works':'Cooper S';
+ const works=id.endsWith('jcw'),countryman=id==='f60jcw';
+ el('trim').textContent=countryman?'Countryman JCW ALL4':works?'John Cooper Works':'Cooper S';
  el('code').textContent=id.slice(0,3).toUpperCase();
  const view=name=>document.querySelector('[data-view="'+name+'"]');
- for(const key of ['contours','cleanup'])view(key).hidden=works;
+ view('contours').hidden=works&&!countryman;
+ view('cleanup').hidden=works;
+ for(const key of ['generations','all-models','all-stripes','works-stripes'])view(key).hidden=countryman;
+ for(const key of ['factory','palette','revision','side-comparison','silhouette','lamp-detail','light'])view(key).hidden=!countryman;
  if(view(mode).hidden)mode='all';
- view('bonnet').textContent=works?'车头对比 S':'车头修改前后';
- view('camera-comparison').textContent=works?'车尾对比 S':'车尾修改前后';
+ view('bonnet').textContent=works&&!countryman?'车头对比 S':'车头修改前后';
+ view('camera-comparison').textContent=works&&!countryman?'车尾对比 S':'车尾修改前后';
  el('meta').textContent=year+'  ·  '+size+' mm  ·  轴距 '+wheelbase+' mm  ·  '+faces+' 面';
  pressed('[data-id]','id',id);pressed('[data-view]','view',mode);
  const first=id.startsWith('r53');
@@ -187,7 +215,7 @@ function refresh(){
  }
  const altNote=first?'2003 年三门 Cooper S 线稿分辨率较低，细线约合 13–14 毫米。':other;
  const layerNote=layer==='sport'?'正、后视用 2003 年三门线稿，侧视和俯视用 BMW R53 Cooper S 图纸。':layer==='cooper'?altNote:note;
- el('caption').textContent=(works&&worksNotes[mode])||notes[mode]||layerNote;
+ el('caption').textContent=(countryman?countrymanNotes[mode]:works&&worksNotes[mode])||notes[mode]||layerNote;
  el('roofDetail').hidden=id!=='r53';
  el('bumperDetail').hidden=works; el('bumperDetail').href=file('bumper-corner');
  el('original').hidden=works;
@@ -201,7 +229,7 @@ function refresh(){
    el('compare').textContent=layer==='sport'?'原 S 版四视叠图':'四视返修前后';
  }
  el('stock').href=file('assembly');
- el('blend').href=root()+'docs/'+id.toUpperCase()+'.blend';
+ el('blend').href=root()+'docs/'+(countryman?'F60':id.toUpperCase())+'.blend';
 }
 function select(){
  const code=location.hash.slice(1).toLowerCase();

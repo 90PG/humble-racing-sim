@@ -81,12 +81,12 @@ function setupChanged(type){
 }
 applyAllSetups(); // 启动即把持久化的调校落到 spec（载入顺序：310 spec → 本文件，boot 前）
 // —— 车辆颜色自定义（车漆/车顶/轮毂，纯视觉）：写覆盖项 → 两个现存实例直涂 → 存档 → 画像重烘焙 ——
-// 与 setup 不同轨：不进 setupSig、不碰物理、不作废本圈（比赛中改色只换皮）。法域在 030 的 CAR_COLOR_RE
+// 与 setup 不同轨：不进 setupSig、不碰物理、不作废本圈（比赛中改色只换皮）。颜色与车顶联动状态统一由 validCarColor 校验
 const PAINT_SWATCHES=['#f2f4f7','#1d2126','#d92626','#e07b2e','#e8b32a','#4c8967','#22d3ee','#255fb8','#7d2230','#70828f'];
 const PAINT_SWATCH_NAMES=['paint.pearlWhite','paint.obsidianBlack','paint.rallyRed','paint.blazeOrange','paint.sunsetYellow','paint.mossGreen','paint.iceCyan','paint.teamBlue','paint.burgundy','paint.gunmetal'];
 const PAINT_LABEL={paint:'paint.part.paint',roof:'paint.part.roof',hardtop:'paint.part.hardtop',rim:'paint.part.rim',helmet:'paint.part.helmet',suit:'paint.part.suit'};
 function setCarColor(type,part,hex){
-  if(!CAR_COLOR_PARTS.includes(part)||!CAR_COLOR_RE.test(hex))return;
+  if(!CAR_COLOR_PARTS.includes(part)||!validCarColor(CAR_SHAPES[type],part,hex))return;
   (settings.carColor[type]||(settings.carColor[type]={}))[part]=hex.toLowerCase();
   busPaintMode(type,part); // bus：选漆即切"自定义车漆"模式（要在 setColor 重涂前落档）
   carColorChanged(type);
