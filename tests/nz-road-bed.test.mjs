@@ -170,3 +170,31 @@ test('a high bridge cannot suppress the transition beside the lower street',()=>
   assert.ok(height(10,10)>9.99&&height(10,10)<10);
   assert.equal(Math.round(height(10,15)*100),965);
 });
+
+test('a dense banked trail keeps its full riding surface and tile seam without runaway interior splits',()=>{
+  const vertex=(i,j)=>{
+    const t=i/8,side=j/4-1;
+    return [18+4*t,10+.3*side*side+.05*Math.cos(t*10),8.72+.91*side+.34*t];
+  };
+  const strips=[];
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+    const a=vertex(i,j),b=vertex(i,j+1),c=vertex(i+1,j),d=vertex(i+1,j+1);
+    strips.push([a,b,c],[b,d,c]);
+  }
+  const controls=({edge,face})=>{
+    for(let i=0;i<8;i++){
+      for(const [a,b,c] of strips.slice(16*i,16*i+16))face(...a,...b,...c);
+      for(const j of [0,8])edge(...vertex(i,j),...vertex(i+1,j));
+    }
+  };
+  const left=terrain(0,0,()=>10.18,controls),right=terrain(20,0,()=>10.18,controls);
+  for(const {data} of [left,right])assert.ok(data.extra.length<1000);
+  for(const [a,b,c] of strips)for(let i=0;i<=10;i++)for(let j=0;j+i<=10;j++){
+    const [x,y,z]=a.map((v,k)=>(i*v+j*b[k]+(10-i-j)*c[k])/10);
+    assert.ok((x<20?left:right).height(x,z)<y,'exposed terrain at '+[x,z]);
+  }
+  for(let i=0;i<=400;i++){
+    const z=i/20;
+    assert.ok(Math.abs(left.height(20,z)-right.height(20,z))<.00002,'tile seam at '+z);
+  }
+});

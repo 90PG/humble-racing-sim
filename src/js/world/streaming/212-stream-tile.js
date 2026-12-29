@@ -177,7 +177,8 @@ function* buildTile(ix,iz){
       if(span){
         const start=idx.length;
         let cut=false;
-        if(!cuts.length)idx.push(...span);
+        // 枢纽瓦片的路基 span 可超引擎调用参数上限，逐元素压入避免 spread 栈溢出
+        if(!cuts.length)for(let j=0;j<span.length;j++)idx.push(span[j]);
         else for(let j=0;j<span.length;j+=3){
           if(RallyRuntime.clipTunnelFace(cuts,pos,idx,extra,span[j],span[j+1],span[j+2]))cut=true;
         }

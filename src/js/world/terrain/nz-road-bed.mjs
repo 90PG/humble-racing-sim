@@ -4,6 +4,10 @@
 const EPS=1e-6;
 // Allow for independent Float32 rounding of a patch and its shared rim.
 const GAP=.005;
+// A 2.5 m grid triangle split 8 × 8 is already down to ~31 cm. Beyond
+// that density use the exact plane check below to lower interior supports.
+const FINE_FACES=8*8;
+const onBorder=(p,width)=>p.x<EPS||p.z<EPS||p.x>width-EPS||p.z>width-EPS;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const cross=(a,b,x,z)=>(b.x-a.x)*(z-a.z)-(b.z-a.z)*(x-a.x);
 const area=(a,b,c)=>cross(a,b,c.x,c.z);
@@ -354,11 +358,21 @@ export function nzRoadBed({x0,z0,div,cell,h,portals,terrain}){
     let touched=refined;
     for(let pass=0;pass<3;pass++){
       const pending=new Map();
-      for(const [k,part] of touched)breaches(part.faces,ceilings.get(k>>1),(v,y)=>{
+      const add=(v,y)=>{
         const p=point(v.x,y,v.z);
         if(p.id<grid)return;
         pending.set(p.id,p);
-      });
+      };
+      for(const [k,part] of touched){
+        const group=ceilings.get(k>>1);
+        if(!group)continue;
+        // On banked trails each new diagonal can cross dozens of strip
+        // faces. Keep the first pass and every pavement constraint. Once
+        // dense, only refine triangles pinned to a shared tile border.
+        const faces=pass&&part.faces.length>=FINE_FACES
+          ?part.faces.filter(tri=>tri.some(p=>onBorder(p,width))):part.faces;
+        breaches(faces,group,add);
+      }
       if(!pending.size)break;
       touched=new Map();
       for(const p of pending.values())share(p,touched);
@@ -377,7 +391,7 @@ export function nzRoadBed({x0,z0,div,cell,h,portals,terrain}){
         let sum=0;
         for(let j=0;j<3;j++){
           const p=tri[j];
-          if(p.x<EPS||p.z<EPS||p.x>width-EPS||p.z>width-EPS)weights[j]=0;
+          if(onBorder(p,width))weights[j]=0;
           sum+=weights[j]**2;
         }
         if(sum<.01)return;

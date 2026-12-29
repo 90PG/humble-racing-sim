@@ -1,3 +1,5 @@
+import {makaraGrid} from './makara-grid.mjs';
+import {gridBytes as unpack} from './height-grid.mjs';
 import {survey} from './makara-survey.mjs';
 import {mtbRoute,advanceRide} from './mtb-route.mjs';
 import {features,detail} from './mtb-features.mjs';
@@ -72,37 +74,16 @@ function search(data,raw,x,z){
   return hits.sort((a,b)=>a.rank-b.rank||a.distance2-b.distance2).slice(0,6);
 }
 const at=(p,i)=>({x:p[i*3],y:p[i*3+1],z:p[i*3+2]});
-function unpack(text){
-  const raw=atob(text),out=new Uint8Array(raw.length);
-  for(let i=0;i<out.length;i++)out[i]=raw.charCodeAt(i);
-  return out;
-}
-function unpackGrid(text,rle){
-  const bytes=unpack(text);
-  if(!rle)return bytes;
-  let length=0;
-  for(let i=0;i<bytes.length;i++){
-    if(bytes[i]===255){length+=bytes[i+1];i+=2}
-    else length++;
-  }
-  const out=new Uint8Array(length);
-  for(let i=0,k=0;i<bytes.length;i++){
-    if(bytes[i]!==255){out[k++]=bytes[i];continue}
-    const count=bytes[++i];
-    out.fill(bytes[++i],k,k+count);
-    k+=count;
-  }
-  return out;
-}
 function sample(grid,w,u,v,offset=0){
   const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=offset+j*w+i;
   return ((1-a)*grid[k]+a*grid[k+1])*(1-b)+((1-a)*grid[k+w]+a*grid[k+w+1])*b;
 }
 function terrain(data){
-  const {x,z,w,h,step,block}=data,weights=unpack(data.weight),cols=(w-1)/block+1;
+  const {x,z,w,h,step,block}=data;
+  const {cols,rows,offsets,weights,heights,cover:readCover}=makaraGrid(data);
   // A bounding box alone now covers much of urban Wellington. A summed
   // mask rejects off-trail queries before the expensive profile decode.
-  const rows=(h-1)/block+1,stride=cols+1,area=new Uint32Array(stride*(rows+1));
+  const stride=cols+1,area=new Uint32Array(stride*(rows+1));
   for(let j=0;j<rows;j++){
     let sum=0;
     for(let i=0;i<cols;i++){
@@ -115,12 +96,6 @@ function terrain(data){
     const l=Math.max(0,Math.floor((px-x-r)/cell)),t=Math.max(0,Math.floor((pz-z-r)/cell));
     const e=Math.min(cols,Math.ceil((px-x+r)/cell)+1),b=Math.min(rows,Math.ceil((pz-z+r)/cell)+1);
     return area[b*stride+e]-area[t*stride+e]>area[b*stride+l]-area[t*stride+l];
-  }
-  const offsets=data.sparse?new Uint32Array(weights.length):null;
-  let cells=0;
-  if(offsets)for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
-    const k=j*cols+i;
-    if(weights[k]||weights[k+1]||weights[k+cols]||weights[k+cols+1])offsets[k]=cells++;
   }
   function field(values,px,pz,scale){
     const u=(px-x)/(step*scale),v=(pz-z)/(step*scale);
@@ -137,31 +112,26 @@ function terrain(data){
   function height(px,pz,base=NaN){
     const a=weight(px,pz);
     if(!a)return base;
-    if(!grid){
-      const width=offsets?block+1:w,height=offsets?cells*width:h;
-      grid=new Int16Array(width*height);
-      const bytes=unpackGrid(data.data,data.rle);
-      let k=0;
-      for(let j=0;j<height;j++){
-        let y=0;
-        for(let i=0;i<width;i++){
-          const code=bytes[k++];
-          y=code===255?bytes[k++]|bytes[k++]<<8:y+code-127;
-          grid[j*width+i]=y;
-        }
-      }
-      if(k!==bytes.length)throw Error('Mākara terrain length');
-    }
+    grid??=heights();
     const y=field(grid,px,pz,1)*.05;
     return Number.isFinite(base)?base+(y-base)*a:y;
   }
   let canopy;
   function cover(px,pz){
     if(!data.cover||weight(px,pz)<.24)return null;
-    canopy??=unpackGrid(data.cover,data.rle);
+    canopy??=readCover();
     return field(canopy,px,pz,2)*.25;
   }
-  return {height,weight,cover,intersects};
+  // Warm the two large fields only when arriving near a trail. Keep the
+  // synchronous path for offline maps and queries outside window refresh.
+  let pending;
+  function prepare(decode){
+    if(typeof data.data==='string'||(grid&&(!data.cover||canopy)))return;
+    return pending??=Promise.all([grid??heights(decode),canopy??(data.cover&&readCover(decode))])
+      .then(([ground,trees])=>{grid??=ground;canopy??=trees})
+      .finally(()=>{pending=null});
+  }
+  return {height,weight,cover,intersects,prepare};
 }
 // Approximate Peak Flow banks from ride 110fEacDGuA. Metres from start,
 // signed outside rise (+ right turn), approach and exit lengths in metres.

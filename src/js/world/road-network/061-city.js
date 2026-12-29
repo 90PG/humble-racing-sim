@@ -35,13 +35,17 @@ function makeCityApi(cfg){
     for(let i=0;i<binary.length;i++)packed[i]=binary.charCodeAt(i);
     return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   };
+  const readTerrain=async url=>{
+    const {g,b}=JSON.parse(await gzText(url));
+    return {g,b:typeof b==='string'?b:await RallyRuntime.loadHeightGrid(b,g[3],g[4])};
+  };
   api.prepare=()=>{
     if(api.prepareP)return api.prepareP;
     // 三个包相互独立。全部成功才提交，过期请求不会把旧地形混入下一次重试。
     api.prepareP=Promise.all([
       readMap(),
-      !cfg.elevData&&cfg.terrainUrl?gzText(cfg.terrainUrl).then(JSON.parse):null,
-      !cfg.elevFineData&&cfg.elevFineUrl?gzText(cfg.elevFineUrl).then(JSON.parse):null
+      !cfg.elevData&&cfg.terrainUrl?readTerrain(cfg.terrainUrl):null,
+      !cfg.elevFineData&&cfg.elevFineUrl?readTerrain(cfg.elevFineUrl):null
     ]).then(([map,terrain,fine])=>{
       if(terrain){cfg.elevGrid=terrain.g;cfg.elevData=terrain.b}
       if(fine){cfg.elevFineGrid=fine.g;cfg.elevFineData=fine.b}
@@ -49,15 +53,16 @@ function makeCityApi(cfg){
     }).catch(error=>{api.prepareP=null;throw error});
     return api.prepareP;
   };
+  const elevations=data=>{
+    if(typeof data!=='string')return data;
+    const bytes=atob(data),out=new Uint8Array(bytes.length);
+    for(let i=0;i<bytes.length;i++)out[i]=bytes.charCodeAt(i);
+    return new Int16Array(out.buffer);
+  };
   // Surveyed Wellington roads use NZVD2016. Decode the same datum for terrain
   // and the HUD, including the different baselines of the two DEM grids.
   api.terrain=(x,z,absolute=api.map?.verticalDatum==='NZVD2016')=>{
-    if(!elevation){
-      const bytes=atob(cfg.elevData),buffer=new ArrayBuffer(bytes.length);
-      const out=new Uint8Array(buffer);
-      for(let i=0;i<bytes.length;i++)out[i]=bytes.charCodeAt(i);
-      elevation=new Int16Array(buffer);
-    }
+    elevation??=elevations(cfg.elevData);
     const [x0,z0,step,nx,nz]=cfg.elevGrid,cK=1/(cfg.elevGrid[6]||1);
     const gx=clamp((x-x0)/step,0,nx-1),gz=clamp((z-z0)/step,0,nz-1);
     const ix=Math.min(nx-2,Math.floor(gx)),iz=Math.min(nz-2,Math.floor(gz));
@@ -65,12 +70,7 @@ function makeCityApi(cfg){
     const coarse=lerp(lerp(H[i],H[i+1],f),lerp(H[i+nx],H[i+nx+1],f),g)*cK+(absolute?cfg.elevGrid[5]||0:0);
     // 卫星版（HD 构建）细网格：城区 12 m LiDAR 网格优先，边界 80 m 线性混合回粗网格
     if(!cfg.elevFineGrid)return coarse;
-    if(!fineElev){
-      const bytes=atob(cfg.elevFineData),buffer=new ArrayBuffer(bytes.length);
-      const out=new Uint8Array(buffer);
-      for(let j=0;j<bytes.length;j++)out[j]=bytes.charCodeAt(j);
-      fineElev=new Int16Array(buffer);
-    }
+    fineElev??=elevations(cfg.elevFineData);
     const [fx,fz,fstep,fnx,fnz]=cfg.elevFineGrid,fm=80,fK=1/(cfg.elevFineGrid[6]||1);
     if(x<fx-fm||x>fx+(fnx-1)*fstep+fm||z<fz-fm||z>fz+(fnz-1)*fstep+fm)return coarse;
     const gx2=clamp((x-fx)/fstep,0,fnx-1),gz2=clamp((z-fz)/fstep,0,fnz-1);

@@ -435,6 +435,8 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   const dataBlock=blocks.find(b=>b.ph==='@@data@@');
   const trailFile=dataBlock.files.find(f=>f.file==='src/data/nz-makara.js');
   const terrainFile=dataBlock.files.find(f=>f.file==='src/data/nz-makara-terrain.js');
+  const {packMakaraTerrain,packCityTerrain,packPortalGrids}=require('./tools/nz-terrain-pack.mjs');
+  terrainFile.text=packMakaraTerrain(terrainFile.text);
   const trailPath='data/nz-makara.js',trailBytes=Buffer.byteLength(trailFile.text);
   const terrainPath='data/nz-makara-terrain.js',terrainBytes=Buffer.byteLength(terrainFile.text);
   if(trailBytes>HD_WEB_LIMIT||terrainBytes>HD_WEB_LIMIT)throw Error('Wellington trail data exceeds the web asset limit');
@@ -462,7 +464,8 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   const survey = blocks.flatMap(b => b.files).find(f => f.file === 'src/data/nz-portal-survey.js');
   const { grids, ...controls } = new Function(survey.text + '\nreturn NZ_PORTAL_SURVEY;')();
   survey.webPath = 'data/nz-tunnel-ground.gz';
-  survey.webGz = fs.readFileSync(path.join(ROOT,'src/data/nz-portal-grids.gz'));
+  const windows=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT,'src/data/nz-portal-grids.gz'))));
+  survey.webGz=zlib.gzipSync(JSON.stringify(packPortalGrids(windows,controls)),{level:9});
   const groundUrl = survey.webPath + '?v=' + version(survey.webGz);
   survey.text = 'const NZ_PORTAL_SURVEY=' + JSON.stringify({...controls, grids:[], groundUrl}) + ';\n';
   if (!packs['nz-streets']) throw new Error('缺少全国街道设施包，请先运行 nz-map streets 或 tools/nz-build-all.sh。');
@@ -500,8 +503,8 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
       f.webGz = gz; f.webPath = 'data/wellington-map.gz';
     } else if (f.file === 'src/data/wellington-terrain.js' || f.file === 'src/data/wellington-terrain-fine.js') {
       const fine = f.file.includes('fine');
-      const payload = JSON.stringify({g:JSON.parse(f.text.split('_GRID=')[1].split(';')[0]),b:cityBytes(f.file).toString('base64')});
-      const gz = zlib.gzipSync(Buffer.from(payload));
+      const grid=JSON.parse(f.text.split('_GRID=')[1].split(';')[0]);
+      const gz=zlib.gzipSync(JSON.stringify(packCityTerrain(grid,cityBytes(f.file))),{level:9});
       const name = fine ? 'data/wellington-terrain-fine.gz' : 'data/wellington-terrain.gz';
       if (gz.length > HD_WEB_LIMIT) throw new Error(`${name} ${(gz.length / 1048576).toFixed(1)}MB 超过 25MB`);
       packs[fine ? 'wellingtonTerrainFine' : 'wellingtonTerrain'] = name + '?v=' + version(gz);
@@ -539,6 +542,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   }
   const demGz=zlib.gzipSync(JSON.stringify(demIndex));
   const demWorker=bundle('src/js/infrastructure/nz-dem-worker.mjs');
+  const heightWorker=bundle('src/js/infrastructure/nz-height-worker.mjs');
   emit('data/nz-dem8-index.gz',demGz);
   emit('data/nz-dem8-worker.js',demWorker);
   const demConfig={index:'data/nz-dem8-index.gz?v='+version(demGz),
@@ -578,6 +582,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     + (tripRevision ? 'window.NZ_TRIPS=' + JSON.stringify('/trips/'+tripRevision) + ';\n' : '')
     + 'window.CITY_WEB_PACKS=' + JSON.stringify(packs) + ';\n'
     + corrInject
+    + 'window.NZ_HEIGHT_WORKER=' + JSON.stringify(heightWorker).replace(/</g,'\\u003c') + ';\n'
     + 'window.NZ_DEM8=' + JSON.stringify(demConfig) + ';\n'
     + 'window.WELLINGTON_IMAGERY_LIVE=' + JSON.stringify(IMAGERY_LIVE_NZ) + ';\n'
     + 'window.WELLINGTON_HD=true;\n';

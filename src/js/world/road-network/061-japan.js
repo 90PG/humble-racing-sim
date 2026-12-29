@@ -2576,9 +2576,10 @@ function makeNationWorld(cfg){
         .then(text=>RallyRuntime.nzFuelIndex(JSON.parse(text),TILE))
         .catch(error=>{console.warn('加油站形态包读取失败，沿用普通建筑轮廓',error);return null});
     }
-    if(N.survey?.moved(x,z)||N.loadingRails||N.loadingStreets||N.loadingFuel){
+    const trailJob=N.park?.contains(x,z,1200)&&N.park.dem.prepare(RallyRuntime.loadHeightGrid);
+    if(N.survey?.moved(x,z)||N.loadingRails||N.loadingStreets||N.loadingFuel||trailJob){
       const [,rails,streets,fuel]=await Promise.all([
-        N.survey?.moved(x,z)&&N.survey.load(x,z,current),N.loadingRails,N.loadingStreets,N.loadingFuel,
+        N.survey?.moved(x,z)&&N.survey.load(x,z,current),N.loadingRails,N.loadingStreets,N.loadingFuel,trailJob,
       ]);
       if(!current())return;
       if(N.loadingRails){N.rails=rails;N.loadingRails=null}
