@@ -1,0 +1,30 @@
+#map-files-open[hidden], #map-files-boot[hidden], #map-files [hidden] { display:none!important }
+#map-files-open[data-linked]::before { content:""; width:7px; height:7px; background:#93d4b3; border-radius:50% }
+#map-files-boot { margin-top:14px; pointer-events:auto; max-width:90vw; font-size:14px; cursor:pointer }
+#map-files { width:min(475px,95vw); max-height:93dvh; margin:auto; padding:20px; border:1px solid #536e7a; border-top:3px solid var(--amber); background:#142630; color:#fff9eb; font-size:14px; line-height:1.5; color-scheme:dark; overflow:auto; overscroll-behavior:contain; touch-action:pan-y }
+#map-files::backdrop { background:#020c14c9 }
+#map-files header, #map-files .pack-actions { display:flex; align-items:center; gap:10px; justify-content:space-between }
+#map-files h2 { font-size:20px; font-weight:800; margin:0 }
+#map-files #map-files-close { background:transparent }
+#map-files #map-files-close:hover { color:var(--amber) }
+#map-files .pack-actions button { display:flex; flex:1; align-items:center; justify-content:center; gap:8px; line-height:1.25; min-height:var(--menu-primary) }
+#map-files svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; width:21px; flex-shrink:0; color:var(--amber) }
+#map-files .primary svg { color:var(--ink) }
+#map-files p { color:#bbcdd7; font-size:13px; margin:12px 0; overflow-wrap:anywhere }
+#map-files .pack-state { background:#0e1e27; padding:12px 14px; margin-top:14px; border-left:3px solid #708898 }
+#map-files[data-state=ready] .pack-state { border-left-color:#8ad4ad }
+#map-files[data-state=error] .pack-state { border-left-color:#ff8569 }
+#map-files[data-state=error] strong { color:#ffb49f }
+#map-files-counts { font-variant-numeric:tabular-nums; margin-top:3px; color:#9ee6c2 }
+#map-files-storage, #map-files-clean-status { display:block; font-size:12px; color:#aac2ce; margin-top:5px }
+#map-files .pack-state button { margin:8px 8px 0 0; font-size:13px; padding:6px 11px }
+#map-files-later { margin:6px 0 12px; color:var(--dim); font-size:13px }
+#map-files #map-files-done { width:100% }
+#map-files .pack-state button { min-height:var(--menu-small) }
+#map-files-open[data-linked]::before { display:inline-block; margin-right:5px }
+@media(max-height:490px) {
+  #map-files { padding:9px 16px; max-height:96dvh }
+  #map-files .pack-state { margin-top:8px; padding:7px 12px }
+  #map-files p { margin:6px 0 }
+  #map-files .pack-actions button { min-height:40px }
+}

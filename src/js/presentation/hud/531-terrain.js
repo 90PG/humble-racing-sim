@@ -41,7 +41,7 @@
       const region=area.value.startsWith('r');
       const rows=RallyRuntime.demPlan(index,area.value==='all'||region?null:center,
         region?0:Number(area.value),rects[area.value]);
-      const remote=rows.filter(row=>!config.local[row.block.key]);
+      const remote=rows.filter(({block})=>!config.local[block.key]&&!window.localMaps?.has(block.key));
       const [keys,estimate]=await Promise.all([
         remote.length?nzDemKeys(index):new Set(),
         navigator.storage?.estimate?.().catch(()=>null)
@@ -77,6 +77,9 @@
       while(token===epoch&&cursor<task.queue.length){
         const row=task.queue[cursor++];
         let buffer;
+        if(window.localMaps?.has(row.block.key)){
+          task.missing--;task.network-=row.bytes;render();continue;
+        }
         for(let attempt=0;attempt<4;attempt++){
           if(attempt)await new Promise(resolve=>setTimeout(resolve,500*2**(attempt-1)));
           if(token!==epoch)return;
@@ -103,6 +106,9 @@
       if(token===epoch)scan(['db','quota'].includes(error.message)?error.message:'failed');
     }
   }
+  window.addEventListener('localmapschange',()=>{
+    if(dialog.open&&!reader)scan();
+  });
   el('open').onclick=()=>{
     if(reader){render();dialog.showModal();return}
     const stage=STAGES[homeStage],mark=stage.nation==='nz'&&homeMark;

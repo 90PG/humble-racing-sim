@@ -7,6 +7,7 @@
 #dem-dialog h2 { font-size:20px; margin:0; }
 #dem-dialog p, #dem-dialog label, #dem-dialog small { color:#b1c5d0; font-size:13px; }
 #dem-dialog p { margin:10px 0 16px; }
+#dem-dialog #dem-files { display:block; width:100%; margin-bottom:12px; }
 #dem-dialog select { width:100%; background:#243d4b; border:1px solid #49606a; font:inherit; color:white; padding:9px; margin:5px 0 14px; }
 #dem-dialog progress { width:100%; accent-color:var(--amber); height:13px; margin:4px 0 12px; }
 #dem-dialog .dem-row { margin:4px 0; font-variant-numeric:tabular-nums; }

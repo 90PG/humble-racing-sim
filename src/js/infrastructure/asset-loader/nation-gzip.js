@@ -17,6 +17,12 @@ async function decodeNationData(bytes,binary){
   return binary?response.arrayBuffer():response.json();
 }
 const reloadNationMaps=params.has('mapRetry');
+// tools/preview.mjs serves these files from this computer, even on a
+// direct race link that skips the picker. LAN clients still need a cache.
+const previewMapOnDisk=path=>window.LOCAL_MAP_INDEX&&
+  ['localhost','127.0.0.1','[::1]'].includes(window.location?.hostname)&&
+  ['8137','8138','8139','8140'].includes(window.location.port)&&
+  typeof path==='string'&&path.startsWith('data/');
 let nationCacheStalled=false;
 async function cachedNationPack(key){
   // Stop waiting on a blocked database once per page, not once per pack.
@@ -37,7 +43,8 @@ async function downloadNationPart(path){
     const timer=setTimeout(()=>controller.abort(),25000);
     let res;
     try{
-      res=await fetch(path,{cache:reloadNationMaps||attempt?'reload':'no-cache',signal:controller.signal});
+      const cache=previewMapOnDisk(path)?'no-store':reloadNationMaps||attempt?'reload':'no-cache';
+      res=await fetch(path,{cache,signal:controller.signal});
       if(res.ok)return await res.blob();
     }catch(error){
       if(attempt)throw error;
@@ -54,11 +61,17 @@ async function readNationGzip(url,format){
     const stream=new Blob(Array.isArray(bytes)?bytes:[bytes]).stream();
     return new Response(stream.pipeThrough(new DecompressionStream('gzip')))[format]();
   };
+  if(!reloadNationMaps&&window.localMaps){
+    const supplied=await window.localMaps.read(url);
+    // Keep user-selected data in place. Never copy it into the site database.
+    if(supplied)try{return await decompress(supplied)}catch(e){console.warn('Local map decode failed',e)}
+  }
   const cached=await cachedNationPack(key);
   if(cached)try{return await decompress(cached)}catch(e){console.warn('地图缓存解压失败，重新下载',url,e)}
   const bytes=Array.isArray(url)?await Promise.all(url.map(downloadNationPart)):await downloadNationPart(url);
   const decoded=await decompress(bytes);
-  if(!nationCacheStalled)jidb.put(key,bytes);
+  const onDisk=Array.isArray(url)?url.every(previewMapOnDisk):previewMapOnDisk(url);
+  if(!onDisk&&!nationCacheStalled)jidb.put(key,bytes);
   return decoded;
 }
 window.gzCachedText=url=>readNationGzip(url,'text');

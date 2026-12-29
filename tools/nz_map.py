@@ -599,7 +599,7 @@ def main(argv=None):
         if not opts.offline:
             run("nz-dem-index","--refresh")
         run("nz-dem-index","--audit")
-        run("nz-dem-bake","--all",*flags)
+        run("nz-dem-bake","--all","--coverage",*flags)
         run("nz-dem-audit",*flags)
         run("nz-tunnel-survey","--ensure",*flags)
         if opts.road_profiles:

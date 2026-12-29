@@ -879,6 +879,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
 @@car-filters-css@@
 @@garage-share-css@@
 @@nz-picker-css@@
+@@map-files-css@@
 {{#nz}}@@nz-photo-css@@
 @@nz-ferry-css@@
 @@nz-instruments-css@@
@@ -1084,6 +1085,7 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
         </nav>
         <div class="home-head-tools">
           <button type="button" class="btn home-controls" data-action="controls" data-i18n="controls.title">操作与按键</button>
+          <button id="map-files-open" type="button" class="btn home-controls" aria-haspopup="dialog" data-i18n="pack.open" hidden></button>
 {{#nz}}@@nz-terrain-html@@
 {{/nz}}          <div class="home-lang" role="group" data-i18n-aria="settings.lang.label" aria-label="语言">
             <span data-i18n="settings.lang.label">语言</span>
@@ -1169,10 +1171,12 @@ body.replaying :is(#hud,#bigmap,#menu,#touch,#toolbar,#panel) { display: none !i
   @@controls-html@@
 @@pause-html@@
 {{#base}}  <div id="portrait"><i></i><b data-i18n="portrait.title">请横屏游玩</b><span data-i18n="portrait.sub">简陋赛车模拟器仅支持横屏 · 请旋转设备或加宽窗口</span></div>
-{{/base}}  <div id="boot"><div class="boot-logo" {{#nz}}data-i18n-html="boot.logoNz">新西兰<em>卫星实景版</em>{{/nz}}{{#base}}data-i18n-html="boot.logo">简陋<em>赛车模拟器</em>{{/base}}</div><div class="boot-track"><i id="boot-fill"></i></div><div id="boot-msg" data-i18n="boot.initial">正在准备赛段</div></div>
+{{/base}}  <div id="boot"><div class="boot-logo" {{#nz}}data-i18n-html="boot.logoNz">新西兰<em>卫星实景版</em>{{/nz}}{{#base}}data-i18n-html="boot.logo">简陋<em>赛车模拟器</em>{{/base}}</div><div class="boot-track"><i id="boot-fill"></i></div><div id="boot-msg" data-i18n="boot.initial">正在准备赛段</div><button type="button" id="map-files-boot" class="btn" data-i18n="pack.open" hidden></button></div>
   <div id="fatal" class="hidden"></div>
 </div>
 </div>
+@@map-files-html@@
+@@map-files-start@@
 {{#nz}}@@nz-photo-html@@
 @@nz-ferry-html@@
 {{/nz}}<section id="replay-bar" data-menu-theme="dark" aria-label="比赛回放" data-i18n-aria="replay.aria" hidden>

@@ -13,6 +13,9 @@ const out='maps/nz-dem8',masks='.map-cache/road-dem/coverage';
 fs.mkdirSync(out,{recursive:true});
 fs.mkdirSync(masks,{recursive:true});
 const blocks=new Map(),args=process.argv.slice(2),offline=args.includes('--offline');
+// The browser pack only needs heights. The separate road audit also needs
+// a source coverage mask, which is not distributed with the terrain pack.
+const coverageRequired=args.includes('--coverage');
 if(args.includes('--all')){
   for(let y=-26;y<21;y++)for(let x=-30;x<=20;x++){
     const sheet=blockAt(x*COLS,y*ROWS).sheet;
@@ -23,7 +26,7 @@ if(args.includes('--all')){
   }
 }else{
   if(!args.length)throw Error('Specify E,N[,radius] or --all');
-  for(const arg of args.filter(a=>a!=='--offline')){
+  for(const arg of args.filter(a=>a!=='--offline'&&a!=='--coverage')){
     const [e,n,r=2500]=arg.split(',').map(Number);
     if(![e,n,r].every(Number.isFinite)||r<0||r>80000)throw Error('Invalid NZTM window');
     for(const b of demBlocks(...gridPoint(e,n),r))if(index[b.sheet]?.tiles[b.index])blocks.set(b.key,b);
@@ -51,7 +54,7 @@ async function worker(){
     const source=index[b.sheet],version=demRevision(b.index,source);
     const mask=masks+'/'+b.key+'.gz';
     if(fs.existsSync(file+'.rev')&&fs.readFileSync(file+'.rev','utf8')===version&&
-       valid(file,BLOCK*BLOCK*2,b)&&valid(mask,BLOCK*BLOCK)){done++;continue}
+       valid(file,BLOCK*BLOCK*2,b)&&(!coverageRequired||valid(mask,BLOCK*BLOCK))){done++;continue}
     if(offline)throw Error('Missing or stale offline block '+b.key);
     for(let attempt=0;attempt<4;attempt++){
       try{

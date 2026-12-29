@@ -146,6 +146,7 @@ const BLOCKS = [
     'src/js/presentation/hud/511-bigmap.js', // Forza 式可打开大地图：缩放平移、地标、点选导航（Tab 或点小地图打开）
     'src/js/presentation/hud/520-hud.js',
     'src/js/presentation/hud/530-menus.js',
+    'src/js/presentation/hud/531-map-files.js',
     'src/js/presentation/hud/530-home-url.js',
     'src/js/presentation/hud/532-nz-picker.js', // 出发地选择器（原 NZ 专用，全部口味共用；HD 经 HD_INSERT 的兄弟模块仍随后拼接）
     'src/js/presentation/hud/531-room.js',
@@ -260,7 +261,9 @@ function checkBlocks(blocks, html) {
   const bad = [], re = /<script\b([^>]*)>([\s\S]*?)<\/script>/g, bodies = [];
   let m;
   while ((m = re.exec(html))) {
-    if (!/\bsrc\s*=/.test(m[1])) bodies.push(m[2]);
+    if (m[1].trim()==='id="map-files-start"') {
+      new vm.Script(m[2],{filename:'src/ui/map-files-start.js'});
+    } else if (!/\bsrc\s*=/.test(m[1])) bodies.push(m[2]);
   }
   if (bodies.length !== blocks.length) return [`page.html 里有 ${bodies.length} 个 <script> 块，BLOCKS 登记了 ${blocks.length} 个`];
   bodies.forEach((body, n) => {
@@ -305,6 +308,7 @@ function pageShell({nz=false}={}) {
     ['@@pause-css@@', 'pause-map.css'], ['@@pause-html@@', 'pause-map.html'],
     ['@@controls-css@@', 'controls.css'], ['@@controls-html@@', 'controls.html'],
     ['@@car-filters-css@@', 'car-filters.css'], ['@@garage-share-css@@', 'garage-share.css'],
+    ['@@map-files-css@@','map-files.css'], ['@@map-files-html@@','map-files.html'],
     ['@@nz-picker-css@@', 'nz-picker.css'], // 出发地选择器全站共用（全部站点口味都走 picker 主菜单）
     ...(nz?[
       ['@@nz-terrain-css@@','nz-terrain.css'],['@@nz-terrain-html@@','nz-terrain.html'],
@@ -328,6 +332,8 @@ function assemble(blocks, injects = {}) {
       + (injects.terrainSrc ? '<script src="' + injects.terrainSrc + '"></script>' : '') : '').replace('@@audio-script@@', injects.audioSrc
     ? '<script src="' + injects.audioSrc + '"></script>'
     : '');
+  html=html.replace('@@map-files-start@@',()=>injects.data?.includes('window.LOCAL_MAP_INDEX=')?
+    '<script id="map-files-start">'+fs.readFileSync(path.join(ROOT,'src/ui/map-files-start.js'),'utf8')+'</script>':'');
   const mapSource = blocks.flatMap(b => b.files).find(f => f.file.endsWith('/511-bigmap.js'));
   if (!mapSource || !/function\s+buildBigMap\s*\(/.test(mapSource.text)) throw new Error('缺少地图入口 buildBigMap');
   for (const b of blocks) {
@@ -447,13 +453,16 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   dataBlock.files=dataBlock.files.filter(f=>f!==trailFile&&f!==terrainFile);
   const packs = {};
   // 生成页面前登记全国包清单。
+  const catalog=require('./tools/local-map-catalog.mjs').mapCatalog();
   const nzCopied = [];
   for (const file of fs.readdirSync(path.join(ROOT, 'maps'))) {
     if (!/^nz-[\w-]+\.gz$/.test(file)) continue;
     const size = fs.statSync(path.join(ROOT, 'maps', file)).size;
     if (size > HD_WEB_LIMIT) throw new Error(`data/${file} ${(size / 1048576).toFixed(1)}MB 超过单文件 25MB 打包限制`);
     const src = path.join(ROOT, 'maps', file);
-    packs[file.replace(/\.gz$/, '')] = 'data/' + file + '?v=' + version(fs.readFileSync(src));
+    const bytes=fs.readFileSync(src);
+    catalog.add('data/'+file,bytes);
+    packs[file.replace(/\.gz$/, '')] = 'data/' + file + '?v=' + version(bytes);
     nzCopied.push([src, size]);
   }
   const regions = require('./tools/nz-regions.json').prefectures;
@@ -522,6 +531,8 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     for (const [k, t] of Object.entries(man.tiles)) corrTiles[k] = { x0: t.x0, z0: t.z0, nx: t.nx, nz: t.nz, url: 'corr/' + t.url };
   }
   // rev = manifest 字节数：瓦片重烘焙 → 064-corridor 的 IndexedDB 缓存键整体换代
+  for(const {url} of Object.values(corrTiles))
+    catalog.add('data/'+url,fs.readFileSync(path.join(corrDir,url.slice(5))));
   const corrInject = Object.keys(corrTiles).length
     ? 'window.CORRIDOR_PACKS=' + JSON.stringify({ base: 'data/', tile: 4000, limit: 48, reach: 6000,
         rev: fs.statSync(path.join(corrDir, 'manifest.json')).size, tiles: corrTiles }) + ';\n'
@@ -537,10 +548,13 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     const tile=Number(key.slice(5));
     if(!sheet?.tiles[tile]||!fs.existsSync(src+'.rev')||fs.readFileSync(src+'.rev','utf8')!==demRevision(tile,sheet))continue;
     const bytes=fs.readFileSync(src);
+    catalog.add('data/dem8/'+file,bytes);
     demLocal[key]='data/dem8/'+file+'?v='+version(bytes);
     emitTerrain('data/dem8/'+file,src,bytes);
   }
+  catalog.addOverview(demDir,demIndex);
   const demGz=zlib.gzipSync(JSON.stringify(demIndex));
+  catalog.add('data/nz-dem8-index.gz',demGz);
   const demWorker=bundle('src/js/infrastructure/nz-dem-worker.mjs');
   const heightWorker=bundle('src/js/infrastructure/nz-height-worker.mjs');
   emit('data/nz-dem8-index.gz',demGz);
@@ -548,12 +562,13 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
   const demConfig={index:'data/nz-dem8-index.gz?v='+version(demGz),
     worker:'data/nz-dem8-worker.js?v='+version(demWorker),local:demLocal};
   const {routeTiles}=require('./tools/nz-route-tiles.mjs');
-  const navTiles={},navCopied=[],navIndex={};
+  const navTiles={},navCopied=[],navIndex={},catalogFiles=[];
   for(const {id} of regions){
     const source=fs.readFileSync(path.join(ROOT,'maps','nz-'+id+'.gz'));
     navTiles[id]=routeTiles(source,(i,bytes,indexed)=>{
       const name='data/nav/'+id+'-'+i+'.gz';
       if(bytes.length>HD_WEB_LIMIT)throw new Error(name+' exceeds the road tile limit');
+      catalog.add(name,bytes);
       if(!indexed){
         emit(name,bytes);
         navCopied.push([name,bytes.length]);
@@ -572,9 +587,12 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     if(data.length>HD_WEB_LIMIT)throw Error(name+' exceeds the road profile limit');
     if(source)emitTerrain(name,source,data);
     else emit(name,data);
+    catalog.add(name,data);
     profileFiles.push([name,data.length]);
   }).tiles:[];
+  for(const f of blocks.flatMap(b=>b.files))if(f.webGz)catalog.add(f.webPath,f.webGz);
   const inject = collect
+    + catalog.emit((name,data)=>{emit(name,data);catalogFiles.push([name,data.length])})
     + 'window.NZ_PROFILE_TILES=' + JSON.stringify(profileTiles) + ';\n'
     + 'window.NZ_ROUTE_TILES=' + JSON.stringify(navTiles) + ';\n'
     + 'window.WORLD_SITES=' + JSON.stringify(WORLD_SITES.nz) + ';\n' // 姊妹站互跳
@@ -610,6 +628,7 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     ...blocks.flatMap(b => b.files).flatMap(f => [...(f.webGz ? [[f.webPath, f.webGz.length]] : []), ...(f.webParts || []).map(p => [p.name, p.gz.length])]),
     ...nzCopied.map(([src, size]) => [`data/${path.basename(src)}`, size]),
     ...navCopied,
+    ...catalogFiles,
     ...profileFiles,
     ...corrCopied,
   ];
@@ -627,12 +646,13 @@ const WEB_LIMIT = 25 * 1024 * 1024;
 // 全国分县包（jp-*/nz-* 直拷）单文件上限：本地全量构建（STAGE_FILE_LIMIT_MB→NATION_PACK_LIMIT_MB）可放宽
 // ——全要素県包（北海道 23MB、東京/大阪更密）会超 25MB；公开站构建不设环境变量，维持 25MB 纪律
 const NATION_PACK_LIMIT = Math.floor(Number(process.env.NATION_PACK_LIMIT_MB || 25) * 1024 * 1024);
-function writeNationPack(src,outDir,limit=NATION_PACK_LIMIT) {
+function writeNationPack(src,outDir,limit=NATION_PACK_LIMIT,catalog) {
   if (!Number.isSafeInteger(limit) || limit<=0) throw new Error('地图分片上限无效');
   const file=path.basename(src),bytes=fs.readFileSync(src);
   const rev=require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,12);
   const write=(name,part)=>{
     const rel='data/'+name;
+    catalog?.add(rel,part);
     writeIfChanged(path.join(outDir,rel),part);
     return rel+'?v='+rev;
   };
@@ -683,6 +703,7 @@ function JAPAN_INDEX_PRESENT() {
   return false;
 }
 function buildWeb(outDir) {
+  const catalog=require('./tools/local-map-catalog.mjs').mapCatalog();
   const blocks = readSources();
   // 分站口味（公开部署三站化：真实赛道+随机拉力一个站、日本一个站、新西兰站走 --wellington-hd-web）
   //   main（缺省）：全量（北京+旧惠灵顿段+日本全国+新西兰全国）
@@ -758,7 +779,7 @@ function buildWeb(outDir) {
       if (skipNz && file.startsWith('nz-')) continue;
       if (slimJp && !slimPack(file)) continue;
       const id = file.replace(/\.gz$/, '');
-      packs[id] = writeNationPack(path.join(japanDir,file),outDir);
+      packs[id] = writeNationPack(path.join(japanDir,file),outDir,undefined,catalog);
     }
   } else if (JAPAN_INDEX_PRESENT()) {
     throw new Error('src/data/japan.js 有 47 県索引但 maps/ 缺包——先跑 tools/japan-build-all.sh');
@@ -770,11 +791,14 @@ function buildWeb(outDir) {
   const netInject = WEB_SITE === 'japan' ? 'window.NET_RELAY=' + JSON.stringify(NET_RELAY_MAIN) + ';\n' : '';
   // 分站内容策略标记（530-menus 卡片/课程过滤、400-ai-mode 巡游读取）：日本站=纯日本内容
   const siteInject = WEB_SITE === 'japan' ? 'window.WEB_SITE="japan";\n' : '';
+  for(const f of blocks.flatMap(b=>b.files))if(f.webGz)catalog.add(f.webPath,f.webGz);
+  fs.mkdirSync(path.join(outDir,'data'),{recursive:true});
   const audio = webAudioAsset(WEB_LIMIT);
   const html = assemble(blocks, { audioSrc: audio.url, data: (worldSites ? 'window.WORLD_SITES=' + JSON.stringify(worldSites) + ';\n' : '')
     + liveInject
     + netInject
     + siteInject
+    + catalog.emit((name,data)=>writeIfChanged(path.join(outDir,name),data))
     + 'window.CITY_WEB_PACKS=' + JSON.stringify(packs) + ';\n' });
   check(blocks, html);
   if (Buffer.byteLength(html) > WEB_LIMIT) throw new Error(`网页版页面本体 ${(Buffer.byteLength(html) / 1048576).toFixed(1)}MB 超过单文件 25MB 打包限制`);

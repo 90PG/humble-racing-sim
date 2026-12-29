@@ -20,6 +20,8 @@ export {profileWindow,applyRoadProfiles,applyStitchedProfile} from '../world/roa
 export {fitTunnelProfiles} from '../world/road-network/tunnel-profiles.mjs';
 export {pavementContact} from '../world/terrain/pavement-contact.mjs';
 export {portalSurvey} from '../world/terrain/portal-survey.mjs';
+export {cleanMapDuplicates} from '../infrastructure/asset-loader/map-cache-duplicates.mjs';
+export {createMapPack, readCatalog, savedMapHandle} from '../infrastructure/asset-loader/local-map-pack.mjs';
 export {loadHeightGrid} from '../infrastructure/asset-loader/height-grid.mjs';
 export {nzDemWindow} from '../world/terrain/nz-dem-window.mjs';
 export {nativeTerrain} from '../world/terrain/nz-native-dem.mjs';

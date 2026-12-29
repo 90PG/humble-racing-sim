@@ -13,6 +13,7 @@
     "node": ">=22.13"
   },
   "devDependencies": {
+    "@noble/hashes": "2.0.1",
     "clipper-lib": "6.4.2",
     "esbuild": "0.28.2",
     "geotiff": "3.0.5",

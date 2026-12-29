@@ -212,6 +212,7 @@ async function boot(){
     await nextFrame();
     resize();
     bootStatus(35,t('boot.layingStage'));
+    await window.localMaps?.beforeMap();
     loadStage(await prepareInitialStage());
     await nextFrame();
     bootStatus(70,t('boot.assembling'));

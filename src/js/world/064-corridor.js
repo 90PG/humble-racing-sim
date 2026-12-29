@@ -4,6 +4,8 @@ async function nzRoadTerrain(config,project){
   const index=JSON.parse(await window.gzCachedText(config.index));
   const {remote}=nzDemReader(config);
   const coarse=RallyRuntime.nzDemWindow(index,project,async (block,source)=>{
+    const file=await window.localMaps?.tile(block.key);
+    if(file)return file;
     const local=config.local[block.key];
     if(local)try{
       const bytes=await nationFetchPack(local);
