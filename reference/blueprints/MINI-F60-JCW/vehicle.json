@@ -118,8 +118,8 @@
   "exhaust": {
     "native": false,
     "tips": [
-      {"x": 580, "y": 314, "depth": 2127, "rx": 57, "ry": 57, "style": "round", "segments": 8},
-      {"x": -580, "y": 314, "depth": 2127, "rx": 57, "ry": 57, "style": "round", "segments": 8}
+      {"x": 580, "y": 314, "depth": 2074, "rx": 57, "ry": 57, "style": "round", "segments": 8},
+      {"x": -580, "y": 314, "depth": 2074, "rx": 57, "ry": 57, "style": "round", "segments": 8}
     ]
   },
   "traffic": {"value": 32},
