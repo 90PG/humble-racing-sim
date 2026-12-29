@@ -4,11 +4,11 @@ const read=p=>require('../build').offlineSource('src/'+p+'.js').text;
 const world=name=>read('js/world/'+name);
 const nation=world('road-network/061-japan');
 const code=[
-  'const window={},WELLINGTON_LANDMARKS=[],buildWellingtonLandmarks=()=>{},clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t));',
+  'const window={},clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t));',
   read('vendor/three'),world('streaming/212-stream-tile'),world('streaming/210-stream-road-deck'),'const TILE=160;','const T=window.THREE,LONG_CHUNK=100,requestAnimationFrame=setImmediate,game={};',
   ...['nz-sh-refs','nz-road-tags','nz-road-widths','nz-hill-profiles','wellington','wellington-districts','wellington-terrain','wellington-terrain-fine'].map(n=>read('data/'+n)),
   process.argv.includes('--survey-portals')?'':read('data/nz-portal-survey'),
-  world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('road-network/061-wellington'),
+  world('road-network/059-openworld-track'),world('road-network/061-junctions'),world('road-network/061-city'),world('062-wellington-landmarks'),world('road-network/061-wellington'),
   world('terrain/130-ground'),read('data/nz-huka'),read('data/nz-scenic-dem'),
   fs.existsSync('src/data/nz-landmark-dem.js')?read('data/nz-landmark-dem'):'',
   'const FINE_CELL=2.5,samplesNear=citySamplesNear;',

@@ -118,9 +118,20 @@ export function* applyRoadProfiles(profiles,P,levels,owner,roads,joins,due){
     const dir=profileDirection(p,road,P);
     if(!dir)continue;
     const length=P[4*road._end+3];
+    // The Waikato repair is supported by a 1 m survey along this section.
+    // Pin only the audited interval, and only when the installed profile
+    // matches the corrected controls. Old or different maps stay unchanged.
+    const audited=road.id===810653629&&p.length===879&&p[0]===189636&&p[1]===-278383&&
+      p[2]===192542&&p[3]===-278755&&p[5]===348771&&p[106]===264900&&
+      p[131]===246660&&p[156]===220000&&p[181]===189860&&p[206]===161870;
+    if(audited)road.surveyed??=new Uint8Array(road._end-road._start+1);
     for(let i=road._start;i<=road._end;i++){
       const k=4*i,u=P[k+3]/length;
       P[k+1]=profileHeight(p,dir>0?u:1-u)+levels[i]*.01;
+      if(audited){
+        const station=(dir>0?u:1-u)*p[5]*.01;
+        if(station>=340&&station<=852)road.surveyed[i-road._start]=1;
+      }
     }
     road.roadProfile=true;
     active.push(road);
