@@ -140,10 +140,10 @@
   "exhaust": {
     "native": false,
     "tips": [
-      {"x": 497, "y": 333, "depth": 2291, "rx": 39, "ry": 39, "style": "round"},
-      {"x": -497, "y": 333, "depth": 2291, "rx": 39, "ry": 39, "style": "round"},
-      {"x": 590, "y": 333, "depth": 2270, "rx": 39, "ry": 39, "style": "round"},
-      {"x": -590, "y": 333, "depth": 2270, "rx": 39, "ry": 39, "style": "round"}
+      {"x": 497, "y": 333, "depth": 2291, "rx": 39, "ry": 39, "style": "round", "segments": 8},
+      {"x": -497, "y": 333, "depth": 2291, "rx": 39, "ry": 39, "style": "round", "segments": 8},
+      {"x": 590, "y": 333, "depth": 2270, "rx": 39, "ry": 39, "style": "round", "segments": 8},
+      {"x": -590, "y": 333, "depth": 2270, "rx": 39, "ry": 39, "style": "round", "segments": 8}
     ]
   },
   "traffic": {"value": 38},

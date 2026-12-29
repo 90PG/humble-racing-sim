@@ -1397,8 +1397,8 @@ test('utility and redrawn panels close at every glass, lamp and wheel well seam'
       const p=mesh.geometry.attributes.position;
       const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',');
       for(let i=0;i<p.count;i+=3)for(let j=0;j<3;j++){
-        // The GT-Rs, Swifts, Countryman and RX-8 weld their grille openings into the shell.
-        if(mesh===exhaust&&!swiftModels.includes(id)&&!swiftSport6MT.includes(id)&&!['sport95','r34','r35','f60jcw',...rx8Models].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
+        // The GT-Rs, Swifts, VA, Countryman and RX-8 weld their grille openings into the shell.
+        if(mesh===exhaust&&!swiftModels.includes(id)&&!swiftSport6MT.includes(id)&&!['sport95','r34','r35','f60jcw',...rx8Models,...vaModels].includes(id)&&(start?i<start.grille:p.getZ(i)>0))continue;
         if(start&&mesh.name==='Metal trim'&&id!=='vipervx'&&i<start.metal)continue;
         if(mesh===efRed&&Math.abs(p.getZ(i))<1)continue;
         // CP9A uses the same finish on its blank front plate and exhaust sleeve.
@@ -1993,6 +1993,46 @@ test('CE9A GSR keeps the twin bonnet vents, body-mounted lights and two clear wi
       ray.set(new T.Vector3(s*.821,2,z),new T.Vector3(0,-1,0));
       const [hit]=ray.intersectObject(shell.children[0]);
       assert.ok(hit?.face.normal.y>.6,'continuous upward shoulder '+[s,z]);
+    }
+  }
+});
+
+test('VA arches have a folded lip and the roof uses two flat pitches per side',()=>{
+  const ray=new T.Raycaster(),first=new T.Vector3(),other=new T.Vector3();
+  for(const id of vaModels){
+    const {shell,paint,roof}=models[id];
+    shell.updateMatrixWorld(true);
+    assert.equal(shell.getObjectByName('Fog lamps'),undefined);
+    const body=shell.children[0];
+    shell.traverseVisible(mesh=>{
+      if(!mesh.isMesh||(mesh.material!==paint&&mesh.material!==roof))return;
+      const {index,attributes:{normal}}=mesh.geometry;
+      const at=i=>index?index.getX(i):i;
+      for(let i=0;i<(index?.count??normal.count);i+=3){
+        first.fromBufferAttribute(normal,at(i));
+        for(let j=1;j<3;j++)assert.ok(first.distanceTo(other.fromBufferAttribute(normal,at(i+j)))<1e-5,
+          id+' interpolated paint normal on '+mesh.name+' triangle '+i/3);
+      }
+    });
+    for(const side of [-1,1]){
+      const slopes=[.12,.44,.50,.55].map(x=>{
+        ray.set(new T.Vector3(x*side,2,-.4),new T.Vector3(0,-1,0));
+        const [hit]=ray.intersectObjects(shell.children,true);
+        assert.equal(hit.object.material,roof);
+        return side*hit.face.normal.x/hit.face.normal.y;
+      });
+      assert.ok(Math.abs(slopes[0]-.03)<.001&&slopes[2]>.3&&slopes[2]<.4);
+      assert.ok(Math.abs(slopes[0]-slopes[1])<1e-5&&Math.abs(slopes[2]-slopes[3])<1e-5);
+      for(const [z,crown] of [[1.325,.719],[-1.325,.713]]){
+        const sample=y=>{
+          ray.set(new T.Vector3(side*2,y,z),new T.Vector3(-side,0,0));
+          return ray.intersectObject(body)[0];
+        };
+        // A distinct outer lip turns into the broad fender panel above it.
+        const lip=sample(crown+.008),panel=sample(crown+.055);
+        assert.ok(Math.abs(lip.point.x)>Math.abs(panel.point.x)+.004,id+' arch width');
+        assert.ok(lip.face.normal.y>panel.face.normal.y+.12,id+' arch return');
+      }
     }
   }
 });
@@ -3528,7 +3568,7 @@ test('redrawn passenger cars keep the traced overhangs and low-poly shell budget
     ['e93325i',771,1049,null],['e93330i',790,1062,null],['e93335i',771,1049,null],
     ['hybrid12',810,635],['nhw20',890,855],['liftback10',900,860],
     ['gc8wrx',880,950,1498],['gc8sti',880,950,1494],['gc8r',880,950,1486],
-    ['wrxsti',950,995,1068],['wrx',950,995,1028],['evo3',845,955,738],
+    ['wrxsti',950,995,1500],['wrx',950,995,1460],['evo3',845,955,738],
     ['evo5',890,950,826],['evo6',890,950,866],['gtir',815,730],
     ['utility16',930,1015],['prado14',895,1075],
     ['dc2r96',915,895,1386],['dc2',915,895,1418],

@@ -16,6 +16,8 @@ EF8 和 EF9 的左侧双出共用下围开口和中央隔板，外壁为深色�
 
 [BMW E9x 新增的 13 个版本](BMW-E92-335i/docs/E9x.md)在 Blender 车身脚本中直接生成管腔。325i 和 330i 左侧双出，335i 和 335d 左右各一根，M3 为两侧各两根。管口中心高度按普通版 306 mm、M3 297 mm 估算，内壁深 100 mm。E90 和 E92 M3 的原厂小尾翼计入 68 个三角面。
 
+[WRX STI 与 WRX S4](Subaru-WRX-STI-VA/README.md#灯眉与前杠) 每侧两根尾管，管口中心距地 333 mm，外径 78 mm。八边形截面保留金属翻边与独立内腔，四根管及后围开孔净增 376 面。
+
 三代三门 MINI 的尾管中心高度分别为 242、262、248 mm。每根尾管以八边形近似圆口，开孔、内衬和管壁共用同一组边界。GRS184 从 277 mm 调到 284 mm，Golf GTI 从 294 mm 调到 300 mm，保留开孔下沿。C6 的后围不再采样旧的排气纹理，A3 的尾管与拉花开关相互独立。
 
 [R33 与 R34](skyline_coupe.py)在 Blender 中直接将左侧双管连到后围。按后视图估算，两车管口中心距地分别为 287、307 mm，外径均约 80 mm。八边形金属翻边与深 98 mm 的内壁共用顶点，无需再切割。
@@ -110,8 +112,8 @@ MINI Countryman JCW ALL4（F60，2019） | `f60jcw` | 双边双出 | 1490
 斯巴鲁翼豹 WRX（GC8，1999） | `gc8wrx` | 左侧双出 | 1498
 斯巴鲁翼豹 WRX STi Version VI（GC8，1999） | `gc8sti` | 左侧单出 | 1494
 斯巴鲁翼豹 WRX Type R STi Version VI（GC8 双门，1999） | `gc8r` | 左侧单出 | 1486
-斯巴鲁 WRX STI Type S（VAB，2014） | `wrxsti` | 双边四出 | 1068
-斯巴鲁 WRX S4 2.0GT-S（VAG，2014） | `wrx` | 双边四出 | 1028
+斯巴鲁 WRX STI Type S（VAB，2014） | `wrxsti` | 双边四出 | 1500
+斯巴鲁 WRX S4 2.0GT-S（VAG，2014） | `wrx` | 双边四出 | 1460
 本田 Accord Euro-R（CL7，2006） | `cl7` | 双边双出 | 740
 MINI Cooper S（R53，2004） | `r53` | 中置双出 | 1200
 MINI John Cooper Works（R53，2006） | `r53jcw` | 中置双出 | 1200
