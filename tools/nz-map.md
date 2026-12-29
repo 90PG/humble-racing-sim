@@ -180,6 +180,10 @@ node build.js
 - 生成器将校验通过的图块和清单放入 `maps/nz-road-profiles/`。发布时需与对应版本的路网、高程索引一起分发。新西兰站按车辆位置加载，远景保留原有采样间距。
 - 在支持写时复制的文件系统上，本地预览会与 `maps/` 共享基础地形的磁盘块。已有预览可用 `node build.js --compact-terrain` 逐块转换，再运行 `node build.js --check` 校验。
 
+### 人工复核的道路校正
+
+[校正清单](../reference/nz-road-audits/overrides.json)和[复核方法](../reference/nz-road-audits/README.md)随源码保存。地图更新后可用 `node tools/nz-road-profiles.mjs --audit-overrides` 离线检查已安装区域。重算纵坡时会记录匹配结果。构建全国网页时会重新核对清单，只在发布图块里写入仍适用的校正。已确认的平面线位修正由 [NZ 路网导入器](nz_alignments.py) 在基础路网阶段处理，待核查记录不会自动移动道路。
+
 ### Remutaka 和 Piha 的路面高程
 
 [SH2 翻山段](http://127.0.0.1:8137/?stage=nz-wellington&drive=manual&autostart=1&at=-41.10916,175.26912) 从 Main Road North 接到 Featherston 的 Ludlam Street，主线约 22.3 公里，另含分向桥另一幅的 229 米。[Piha Road 和 Seaview Road](http://127.0.0.1:8137/?stage=nz-auckland&drive=manual&autostart=1&at=-36.96050,174.47733) 从 Scenic Drive 至 Marine Parade North，约 15.2 公里。

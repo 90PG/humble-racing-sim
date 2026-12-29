@@ -25,7 +25,7 @@ export function readManifest(){
     Object.keys(m.regions).some(id=>!regions.includes(id)))throw Error('Invalid road profile manifest');
   return m;
 }
-export function verifyProfiles(m,emit){
+export function verifyProfiles(m,emit,overlay){
   if(m.inputs!==currentInputs())throw Error('Road profile inputs changed. Run node tools/nz-road-profiles.mjs');
   const urls=[],ids=new Set();
   for(const [id,{chunks,stats}] of Object.entries(m.regions)){
@@ -40,10 +40,12 @@ export function verifyProfiles(m,emit){
         if(ids.has(way))throw Error('Duplicate road profile '+way);
         ids.add(way);count++;controls+=row.length-6;
       }
+      // Validate source bytes and totals before publishing any derived tile.
+      const {bytes,pins}=overlay?.(id,rows)||{};
       if(emit){
-        const url='data/profiles/'+hash.slice(0,24)+'.gz';
-        emit(url,gz,file);
-        urls.push({b,url});
+        const url='data/profiles/'+(bytes?digest(bytes):hash).slice(0,24)+'.gz';
+        emit(url,bytes||gz,bytes?null:file);
+        urls.push(pins?.length?{b,url,pins}:{b,url});
       }
     }
     if(count!==stats.generated||controls!==stats.controls||size!==stats.bytes)

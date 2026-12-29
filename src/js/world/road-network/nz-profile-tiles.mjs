@@ -44,6 +44,7 @@ export function decodeProfileTile(buffer){
 // it cannot discard a newer window or install a partial tile on failure.
 export function profileWindow(tiles,load,now=Date.now,timeout=3500){
   const cache=new Map(),retry=new Map();
+  const surveyed=new Map(tiles.filter(t=>t.pins).map(t=>[t.url,t.pins]));
   function get(url){
     if(cache.has(url))return cache.get(url);
     if(retry.get(url)>now())return null;
@@ -52,7 +53,13 @@ export function profileWindow(tiles,load,now=Date.now,timeout=3500){
       timer=setTimeout(()=>reject(Error('Profile request timed out')),timeout);
     });
     const job=Promise.race([Promise.resolve().then(()=>load(url)),expiry])
-      .finally(()=>clearTimeout(timer)).then(decodeProfileTile).catch(e=>{
+      .finally(()=>clearTimeout(timer)).then(decodeProfileTile).then(rows=>{
+        for(const [id,start,end] of surveyed.get(url)||[]){
+          const p=rows.get(id);
+          if(p&&start>=0&&start<end&&end<=p[5]*.01)p.surveyedInterval=[start,end];
+        }
+        return rows;
+      }).catch(e=>{
       if(cache.get(url)===job){
         cache.delete(url);
         retry.set(url,now()+30000);
@@ -118,19 +125,15 @@ export function* applyRoadProfiles(profiles,P,levels,owner,roads,joins,due){
     const dir=profileDirection(p,road,P);
     if(!dir)continue;
     const length=P[4*road._end+3];
-    // The Waikato repair is supported by a 1 m survey along this section.
-    // Pin only the audited interval, and only when the installed profile
-    // matches the corrected controls. Old or different maps stay unchanged.
-    const audited=road.id===810653629&&p.length===879&&p[0]===189636&&p[1]===-278383&&
-      p[2]===192542&&p[3]===-278755&&p[5]===348771&&p[106]===264900&&
-      p[131]===246660&&p[156]===220000&&p[181]===189860&&p[206]===161870;
+    // Intervals belong to the validated tile in its original direction.
+    const audited=p.surveyedInterval;
     if(audited)road.surveyed??=new Uint8Array(road._end-road._start+1);
     for(let i=road._start;i<=road._end;i++){
       const k=4*i,u=P[k+3]/length;
       P[k+1]=profileHeight(p,dir>0?u:1-u)+levels[i]*.01;
       if(audited){
         const station=(dir>0?u:1-u)*p[5]*.01;
-        if(station>=340&&station<=852)road.surveyed[i-road._start]=1;
+        if(station>=audited[0]&&station<=audited[1])road.surveyed[i-road._start]=1;
       }
     }
     road.roadProfile=true;

@@ -18,7 +18,7 @@ INPUTS=("import-japan.py","japan-merge-trunk.py","japan-terrain.py","pack_codec.
         "nz-regions.json","japan-prefectures.json","build-city-detail.py","gen-nz-road-tags.py",
         "build-nz-addresses.py","import-auckland-survey.py","wellington_road_profiles.py",
         "wellington_lidar.py","japan-index.js","nation-meta-polish.py","gen-nz-sh-refs.py","nz_base.py",
-        "rail_road_filter.py")
+        "rail_road_filter.py","nz_alignments.py","nz-road-alignments.json")
 
 
 def snapshot(path):

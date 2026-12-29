@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {repairSteepProfile} from '../tools/nz-fix-steep-810653629.mjs';
-import {decodeProfileTile,applyRoadProfiles} from '../src/js/world/road-network/nz-profile-tiles.mjs';
+import {decodeProfileTile,applyRoadProfiles,profileWindow} from '../src/js/world/road-network/nz-profile-tiles.mjs';
+import {readOverrides} from '../tools/nz-road-overrides.mjs';
+import {encodeProfileTile} from '../tools/nz-road-profiles.mjs';
 import {fitNzRoadGrades,reconcileNzGrades} from '../src/js/world/road-network/nz-road-grades.mjs';
 const file='maps/nz-road-profiles/2aa9d8e0cf74770b5540565732820a23b535cf72f867bfc738f85ca9cd439518.gz';
 test('audited Waikato road follows the 1 m data without moving the rest of the way', {skip:!fs.existsSync(file)},()=>{
@@ -21,7 +23,7 @@ test('audited Waikato road follows the 1 m data without moving the rest of the w
   }
 });
 
-test('the audited interval stays measured during runtime grade fitting', {skip:!fs.existsSync(file)},()=>{
+test('the audited interval stays measured during runtime grade fitting', {skip:!fs.existsSync(file)},async()=>{
   const original=decodeProfileTile(gunzipSync(fs.readFileSync(file))).get(810653629);
   const samples=JSON.parse(fs.readFileSync('reference/nz-road-audits/810653629.json')).samples;
   const p=repairSteepProfile(original,samples),n=p.length-7,length=p[5]*.01;
@@ -30,7 +32,10 @@ test('the audited interval stays measured during runtime grade fitting', {skip:!
     const u=i/n;P[4*i]=p[0]+(p[2]-p[0])*u;P[4*i+2]=p[1]+(p[3]-p[1])*u;P[4*i+3]=length*u;
   }
   const road={id:810653629,rank:5,structure:0,_start:0,_end:n,anchors:[]},roads=[road],joins=new Map();
-  [...applyRoadProfiles(new Map([[road.id,p]]),P,levels,owners,roads,joins)];
+  const {pin}=readOverrides().profiles.find(r=>r.way===road.id);
+  const load=profileWindow([{b:[0,0,1,1],url:'tile',pins:[[road.id,...pin]]}],
+    async()=>encodeProfileTile([[road.id,p]]));
+  [...applyRoadProfiles(await load(0,0,1),P,levels,owners,roads,joins)];
   assert.equal(road.surveyed[100],1);
   assert.equal(road.surveyed[50],0);
   assert.equal(road.surveyed[220],0);

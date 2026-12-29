@@ -9,6 +9,7 @@ import {gzipSync,gunzipSync} from 'node:zlib';
 import {collect,readRoads,regions,digest,demPath,packPath,atomicWrite,
   planCells,loadCell,reassemble} from './nz-road-samples.mjs';
 import {fit} from './nz-road-fit.mjs';
+import {readOverrides,planOverrides} from './nz-road-overrides.mjs';
 import {gradeProfile} from '../src/js/world/road-network/nz-road-grades.mjs';
 import {currentInputs,readManifest,verifyProfiles,out,manifest} from './nz-road-profile-files.mjs';
 import {blockAt,gridPoint,BLOCK,MISSING,demRevision} from '../src/js/world/terrain/nz-dem-grid.mjs';
@@ -171,6 +172,25 @@ function exportRows(id,ways,coarse){
   return {stats,chunks};
 }
 
+// A fresh bake and an imported NZP1 pack take the same path. The base
+// manifest remains usable on its own, including after retiring an override.
+export function publishProfiles(m,emit){
+  const root=new URL('../',import.meta.url);
+  const read=file=>fs.readFileSync(new URL(file,root));
+  const plan=planOverrides(readOverrides(),JSON.parse(read(demPath)),id=>
+    m.regions[id]?readRoads(read(packPath(id))):null);
+  const tiles=verifyProfiles(m,emit,(id,rows)=>{
+    const {changed,pins}=plan.apply(id,rows);
+    if(!changed)return {pins};
+    const bytes=gzipSync(encodeProfileTile([...rows]),{level:9});
+    return {bytes,pins};
+  });
+  const summary={profiles:plan.report,pending:plan.pending};
+  for(const r of plan.report)if(r.state==='review')
+    console.warn('NZ road override needs review',r.sourceWay,r.reason);
+  return {tiles,summary};
+}
+
 export function bake(region){
   const inputs=currentInputs(),previous=readManifest();
   const raw=fs.readFileSync(demPath),demHash=digest(raw),index=JSON.parse(raw),coarse=overview(index);
@@ -190,7 +210,8 @@ export function bake(region){
     next.regions[id]=exportRows(id,ways,coarse);
     console.log(id,JSON.stringify(next.regions[id].stats));
   }
-  verifyProfiles(next);
+  next.overrideAudit=publishProfiles(next).summary;
+  console.log('NZ overrides',next.overrideAudit);
   atomicWrite(manifest,JSON.stringify(next)+'\n');
   return next;
 }
@@ -204,14 +225,20 @@ function totals(m){
 
 export async function main(){
   const {values:v}=parseArgs({options:{offline:{type:'boolean'},region:{type:'string'},
-    check:{type:'boolean'},jobs:{type:'string',default:'6'},'from-samples':{type:'boolean'}}});
+    check:{type:'boolean'},'audit-overrides':{type:'boolean'},jobs:{type:'string',default:'6'},'from-samples':{type:'boolean'}}});
   if(v.region!=null&&!regions.includes(v.region))throw Error('Unknown region');
   const concurrency=Number(v.jobs);
   if(!Number.isInteger(concurrency)||concurrency<1||concurrency>12)throw Error('Use --jobs 1..12');
+  if(v['audit-overrides']){
+    const m=readManifest();
+    if(!m)throw Error('No NZ road profiles installed');
+    console.log(JSON.stringify(publishProfiles(m).summary,null,2));
+    return;
+  }
   if(v.check){
     const m=readManifest();
     if(!m||(v.region?!m.regions[v.region]:regions.some(id=>!m.regions[id])))throw Error('Incomplete NZ road profiles');
-    verifyProfiles(m);
+    console.log('NZ overrides',publishProfiles(m).summary);
     console.log(totals(m));
     return;
   }

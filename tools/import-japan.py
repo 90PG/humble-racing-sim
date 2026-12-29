@@ -270,6 +270,10 @@ class JapanExtract(osmium.SimpleHandler):
         self.skin_way_refs = skin_way_refs or set()  # SKPV multipolygon 关系成员线（pass A 收集）
         self.building_full = building_full           # 全量模式：建筑不做 19m 格去重
         self.roads = []
+        self.alignments = {}
+        if REGISTRY.get("filePrefix") == "nz" and mode == "pref":
+            from nz_alignments import read_alignments
+            self.alignments = read_alignments()
         self.rail_nodes = set()
         self.buildings = {}
         self.buildings_all = []                      # 全量模式建筑（无格去重）
@@ -355,6 +359,10 @@ class JapanExtract(osmium.SimpleHandler):
         if direction == "-1":
             points = points[::-1]
             node_ids = node_ids[::-1]
+        if way.id in self.alignments and (bridge or tunnel or layer or covered(tags, "covered") or
+                                          way.version != self.alignments[way.id]["osmVersion"]):
+            print(f"NZ alignment needs review: {way.id}")
+            del self.alignments[way.id]
         self.roads.append((way.id, label, width, height, rank, one_way, lanes, list(zip(node_ids, points))))
 
     def collect_rail_nodes(self, way):
@@ -1245,6 +1253,9 @@ def run_pref(args):
     extractor.roads, rail_dropped = drop_rail_road_feeders(extractor.roads, extractor.rail_nodes, service_rank)
     if rail_dropped:
         print(f"  剔除铁路支路/孤岛引桥 {len(rail_dropped)} 段（如 {rail_dropped[:5]}）")
+    if extractor.alignments:
+        from nz_alignments import apply_alignments
+        apply_alignments(extractor.roads, extractor.alignments)
     rows = connect_roads(extractor.roads)
     if not rows:
         raise ValueError(f"{pref['name']} 没有可驾驶道路")

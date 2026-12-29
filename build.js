@@ -562,13 +562,14 @@ function buildWellingtonHdWeb(outDir, onlyCheck = false, { includeTerrainCache =
     emit('nav-index.json',index);
     navCopied.push(['nav-index.json',index.length]);
   }
-  const {readManifest,verifyProfiles}=require('./tools/nz-road-profile-files.mjs');
+  const {readManifest}=require('./tools/nz-road-profile-files.mjs');
   const profiles=readManifest(),profileFiles=[];
-  const profileTiles=profiles?verifyProfiles(profiles,(name,data,source)=>{
+  const profileTiles=profiles?require('./tools/nz-road-profiles.mjs').publishProfiles(profiles,(name,data,source)=>{
     if(data.length>HD_WEB_LIMIT)throw Error(name+' exceeds the road profile limit');
-    emitTerrain(name,source,data);
+    if(source)emitTerrain(name,source,data);
+    else emit(name,data);
     profileFiles.push([name,data.length]);
-  }):[];
+  }).tiles:[];
   const inject = collect
     + 'window.NZ_PROFILE_TILES=' + JSON.stringify(profileTiles) + ';\n'
     + 'window.NZ_ROUTE_TILES=' + JSON.stringify(navTiles) + ';\n'
