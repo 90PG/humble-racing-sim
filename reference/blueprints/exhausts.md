@@ -107,6 +107,9 @@ MINI Countryman JCW ALL4（F60，2019） | `f60jcw` | 双边双出 | 1490
 奥迪 A3 Sportback 拉力版（2024） | `a3rally` | 中置单出 | 742
 大众 Golf GTI（Mk7，2013） | `gti7` | 双边双出 | 754
 大众 Golf R（Mk7，2014） | `golf7r` | 双边四出 | 984
+斯巴鲁翼豹 WRX（GC8，1999） | `gc8wrx` | 左侧双出 | 1498
+斯巴鲁翼豹 WRX STi Version VI（GC8，1999） | `gc8sti` | 左侧单出 | 1494
+斯巴鲁翼豹 WRX Type R STi Version VI（GC8 双门，1999） | `gc8r` | 左侧单出 | 1486
 斯巴鲁 WRX STI Type S（VAB，2014） | `wrxsti` | 双边四出 | 1068
 斯巴鲁 WRX S4 2.0GT-S（VAG，2014） | `wrx` | 双边四出 | 1028
 本田 Accord Euro-R（CL7，2006） | `cl7` | 双边双出 | 740

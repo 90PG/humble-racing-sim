@@ -678,6 +678,7 @@ export default {
   'cars.family.miniF56':'MINI F56',
   'cars.family.a38y':'A3 / S3 / RS3 Sportback',
   'cars.family.golf7':'Golf Mk7',
+  'cars.family.gc8':'翼豹 GC8',
   'cars.family.cp9a':'Lancer Evolution CP9A',
   'cars.family.ep3':'思域 Type R EP3',
   'cars.family.dc5':'Integra DC5',

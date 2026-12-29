@@ -6,7 +6,6 @@ import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const {chromium}=createRequire(import.meta.url)('playwright');
 export {checkIntegra as checkDC5,checkIntegra as checkBody};
 export async function checkIntegra(id,base,config){
   const [out,mode,priorPath,option,snapshotPath]=process.argv.slice(2),raw=mode==='--raw';
@@ -21,7 +20,7 @@ export async function checkIntegra(id,base,config){
   mkdirSync(folder,{recursive:true});
   if(raw){
     const colors={paint:0xfbf5df,frame:0xfbf5df,roof:0xfbf5df,housing:0xfbf5df,glass:0x34495b,
-      trim:0x212832,head:0xffffff,tail:0xe32032,mirror:0x667785,grille:0x0b1016,accent:0x212832,red:0xce2333,metal:0x939ea5,chrome:0xedf1f5,wing:0xfbf5df};
+      trim:0x212832,head:0xffffff,fog:0xffffff,tail:0xe32032,mirror:0x667785,grille:0x0b1016,accent:0x212832,red:0xce2333,metal:0x939ea5,chrome:0xedf1f5,wing:0xfbf5df};
     const shell=new T.Group();
     for(const [key,faces] of Object.entries(triangles)){
       const geo=new T.BufferGeometry();
@@ -93,6 +92,7 @@ export async function checkIntegra(id,base,config){
       comparisons[label]={model:first.toJSON(),ids:{rim:ref.rim.uuid,paint:ref.paint.uuid,roof:ref.roof.uuid}};
       paints[label]=CAR_SPECS[other].paintOptions;
     }
+    if(config.references)Object.assign(comparisons,config.references({T,out,paint}));
     if(mode==='--before'){
       const read=key=>JSON.parse(readFileSync(join(priorPath,key+'-reference.json')));
       comparisons.before=read(id);
@@ -112,6 +112,8 @@ export async function checkIntegra(id,base,config){
   const images=references.map(file=>'data:image/'+(file.endsWith('jpg')?'jpeg':'png')+';base64,'+
     readFileSync(join(here,file),'base64'));
   group.updateMatrixWorld(true);
+  // An assembled --snapshot is pure geometry, usable without a browser install.
+  const {chromium}=createRequire(import.meta.url)('playwright');
   const browser=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
   try{
     const page=await browser.newPage();
@@ -261,6 +263,7 @@ export async function checkIntegra(id,base,config){
     await save('alignment',{kind:'trace',n:1,w:1080,h:580,views:studio});
     await save('photo',{kind:'photo',w:860,h:462,views:studio.flatMap(view=>[view,view])});
     if(config.details)for(const [name,options] of Object.entries(config.details))await save(name,options);
+    if(!raw&&config.renderComparisons)await config.renderComparisons({save,comparisons});
     if(config.headOn){
       const direct=config.headOn.map(v=>({...v,crop:[0,0,1280,853]}));
       await save('head-on',{kind:'trace',w:960,h:640,labels:['正后方','正前方'],

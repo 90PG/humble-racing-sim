@@ -515,6 +515,9 @@ test('production road cars deliver their rated output at the crank and retain th
     ['ef8',970,'fwd',5,160,7600,152,7000],
     ['ef9',990,'fwd',5,160,7600,152,7000],
     ['eg6',1040,'fwd',5,170,7800,157,7300],
+    ['gc8wrx',1270,'awd',5,280,6500,338.3,4000],
+    ['gc8sti',1270,'awd',5,280,6500,353,4000],
+    ['gc8r',1260,'awd',5,280,6500,353,4000],
     ['wrxsti',1490,'awd',6,308,6400,422,4400],
     ['wrx',1540,'awd',6,300,5600,400,2000],
     ['gtir',1220,'awd',5,230,6400,284,4800],
@@ -529,7 +532,7 @@ test('production road cars deliver their rated output at the crank and retain th
       assert.ok(totalGearRatio(sp, gear) < totalGearRatio(sp, gear - 1), id);
     }
     const power = rpm => engineTorque(rpm, sp) * rpm * Math.PI / (30 * 735.49875);
-    assert.equal(Math.round(engineTorque(torqueRpm, sp)), nm, id);
+    assert.equal(Math.round(engineTorque(torqueRpm, sp)), Math.round(nm), id);
     assert.equal(Math.round(power(peakRpm)), ps, id);
     for (let rpm = sp.idleRpm; rpm <= sp.redline; rpm += 10) {
       assert.ok(power(rpm) <= ps + .5 && engineTorque(rpm, sp) <= nm, id + ' at ' + rpm);
@@ -644,6 +647,38 @@ test('NCEC roadsters keep distinct stock settings and the taller sixth from the 
   }
   assert.notEqual(CAR_SPECS.nc2.gears,CAR_SPECS.nc.gears);
   assert.notEqual(CAR_SPECS.nc2.diff.rear,CAR_SPECS.nc.diff.rear);
+});
+
+test('GC8 sedans share a card, the close-ratio Type R coupe has independent settings',async()=>{
+  const {game,browse,peaks}=await garage();
+  const {CAR_SPECS,engineTorque}=game.simulation;
+  const variants=['gc8wrx','gc8sti'];
+  for(const lang of ['zh','en']){
+    setLang(lang);
+    const found=browse({query:'GC8',group:'rally',drive:'awd'});
+    assert.deepEqual(ids(found),[...variants,'gc8r']);
+    assert.deepEqual(carModelCards(found.results).map(c=>c.id),['gc8sti','gc8r']);
+    assert.deepEqual(ids(browse({query:'GC8 STI'})),['gc8sti','gc8r']);
+    assert.deepEqual(ids(browse({query:'GC8',body:'sedan'})),variants);
+    assert.deepEqual(ids(browse({query:'GC8',body:'coupe'})),['gc8r']);
+    assert.deepEqual(ids(browse({query:'GC8G2FD'})),['gc8r']);
+  }
+  const {gc8r,gc8sti}=CAR_SPECS;
+  assert.equal(gc8r.frontDrive,.35);
+  assert.deepEqual(gc8r.gears,[3.083,2.062,1.545,1.151,.825]);
+  assert.equal(gc8r.final,4.444);
+  assert.equal(gc8r.reverseRatio,3.333*4.444);
+  assert.ok(gc8r.diff.front.lock>0&&gc8r.diff.rear.lock>gc8sti.diff.rear.lock);
+  assert.deepEqual(peaks(gc8r),peaks(gc8sti));
+  for(const map of [game.settings.setup,game.settings.upgrades])assert.notEqual(map.gc8r,map.gc8sti);
+  for(const [id,torque] of [['gc8wrx',338.3],['gc8sti',353]]){
+    const sp=CAR_SPECS[id];
+    assert.equal(engineTorque(4000,sp),torque);
+    assert.deepEqual(sp.gears,[3.166,1.882,1.296,.972,.738]);
+    assert.equal(sp.final,4.444);
+    assert.equal(sp.frontDrive,.5);
+    assert.deepEqual(peaks(sp),{ps:280,pKw:206,pR:6500,tQ:Math.round(torque),tR:4000});
+  }
 });
 
 test('VA gearboxes keep six fixed ratios, reverse and different centre splits', async () => {
@@ -802,7 +837,7 @@ test('carSections buckets the browsable list by brand, class or region without l
   // 地区档位聚合品牌：日本车最多且排最前
   const regions = carSections(results, 'region');
   assert.equal(regions[0].key, 'japan');
-  assert.equal(regions[0].items.length, 107);
+  assert.equal(regions[0].items.length, 110);
   assert.deepEqual(keys(regions), CAR_REGION_ORDER.filter(key => regions.some(s => s.key === key)));
   // 地区档位与品牌/类别筛选可叠加
   assert.deepEqual(keys(carSections(browse({make: 'bmw'}).results, 'region')), ['germany']);

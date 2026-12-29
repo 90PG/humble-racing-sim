@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impreza GC8 · 车身对照</title>
+<style>
+:root{
+  color-scheme:light dark;--paper:#fbfcfd;--ink:#14283e;--quiet:#506072;--red:#b82832;
+  --stage:#e5eaf0;--haze:#fafbfc;--rule:#b9c3ce;--mark:#e04449;--soft:#e6ebf0;
+  --space:clamp(16px,2.8vw,48px);--mono:ui-monospace,'SFMono-Regular',monospace;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{--paper:#151a21;--ink:#f3f5f8;--quiet:#b0bdcc;--rule:#414e5c;--red:#ff888a;
+    --stage:#1d2633;--haze:#414f61;--soft:#2a333f}
+}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100svh}
+header,footer,.title,.group,.view-head,.options,.panel,nav,.status{display:flex;align-items:center;gap:12px}
+header,footer{flex-wrap:wrap;justify-content:space-between;padding:18px var(--space)}
+header{border-bottom:1px solid var(--rule)}
+h1{font:italic 900 clamp(20px,2vw,31px)/1 Arial,sans-serif;letter-spacing:-1.3px}
+h1 b{color:var(--red);font-weight:900}
+.plate{font:600 11px var(--mono);letter-spacing:.13em;color:var(--quiet);margin-top:5px}
+.flag{height:40px;width:19px;transform:skewX(-18deg);border-left:9px solid var(--mark);border-right:5px solid var(--mark)}
+button,select{font:inherit;font-weight:550;color:inherit;cursor:pointer;background:transparent;border:0;padding:9px 13px;border-radius:5px;white-space:nowrap}
+button:hover,select:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button svg{vertical-align:middle;width:17px;height:17px;margin-right:6px}
+nav,.options,.group{gap:3px;flex-wrap:wrap}
+nav{background:var(--soft);padding:4px;border-radius:8px}
+.tools button{border:1px solid var(--rule)}
+#studio{isolation:isolate;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--stage);min-height:clamp(310px,34vw,620px)}
+#studio.solo{grid-template-columns:minmax(0,1fr)}
+#studio.solo #reference{display:none}
+article{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% 36%,var(--haze),var(--stage) 76%);min-width:0}
+article+article{border-left:1px solid var(--rule)}
+.solo article+article{border:0}
+.view-head,.status{padding:22px var(--space) 4px;min-height:74px;justify-content:space-between;flex-wrap:wrap}
+.kicker{display:block;font:600 11px/1.4 var(--mono);letter-spacing:.13em;color:var(--quiet);margin-bottom:4px}
+h2,select{font-size:clamp(15px,1.4vw,22px);font-weight:710;letter-spacing:-.03em}
+select{padding:0 4px 0 0;margin-left:-3px;max-width:100%;font-size:clamp(16px,1.4vw,22px)}
+.view-head>div{min-width:0}
+#colors{display:flex;gap:4px}
+#colors button{height:31px;width:31px;border-radius:50%;padding:4px;border:2px solid transparent;background:none}
+#colors button:before{display:block;content:'';width:100%;height:100%;border-radius:50%;background:var(--coat);box-shadow:inset 0 0 0 1px #0002}
+#colors button[aria-pressed=true]{border-color:var(--ink)}
+.status{min-height:53px;padding:0 var(--space) 20px;color:var(--quiet);font-size:13px}
+.status b{font-weight:660;color:var(--ink)}
+.status a{color:inherit;text-underline-offset:3px}
+#count{font-family:var(--mono);font-size:16px}
+.viewport{touch-action:none;cursor:grab;min-height:173px}
+.viewport:active{cursor:grabbing}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+footer{border-top:1px solid var(--rule);gap:14px;color:var(--quiet);font-size:13px}
+#views{color:var(--ink);font-size:14px}
+kbd{font:12px var(--mono)}
+#message{position:absolute;inset:0;display:grid;place-content:center;z-index:2;text-align:center;background:var(--stage);padding:18px}
+#message[hidden]{display:none}
+#hint{display:none}
+@media(max-width:1040px){
+  header,footer{gap:10px;padding-block:12px}
+  button{padding:8px 10px}
+  .status,.view-head{gap:5px}
+  #colors{gap:0}
+  .status{font-size:12px}
+  #count{font-size:14px}
+  .help{display:none}
+  #hint{display:block}
+}
+@media(max-width:790px) and (orientation:portrait),(max-width:560px){
+  header{display:grid;grid-template-columns:1fr auto}
+  nav{grid-column:1 / -1;grid-row:2;flex-wrap:nowrap}
+  nav button{flex:1;font-size:13px;padding-inline:5px}
+  .plate,.flag{display:none}
+  .tools button{font-size:12px;padding-inline:7px}
+  .tools svg{display:none}
+  #studio{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+  #studio.solo{grid-template-rows:minmax(0,1fr)}
+  article+article{border-top:1px solid var(--rule);border-left:0}
+  .view-head{padding:10px var(--space) 0;min-height:52px}
+  .kicker{font-size:10px;margin-bottom:1px}
+  .status{padding-bottom:9px;min-height:30px;font-size:11px}
+  footer{justify-content:center}
+  #views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  #hint{display:none}
+}
+@media(max-width:960px) and (orientation:landscape){
+  header,footer{padding-block:7px}
+  #hint,.help,.plate,.flag{display:none}
+  .tools svg{display:none}
+  .options button,nav button{font-size:12px;padding:7px}
+  .view-head{padding-top:7px;min-height:48px}
+  .status{padding-bottom:5px;min-height:24px;font-size:11px}
+  .kicker{font-size:10px;margin:0}
+  #studio{min-height:225px}
+  .viewport{min-height:158px}
+  footer{justify-content:center}
+}
+@media(pointer:coarse){
+  button{min-height:42px}
+  #colors button{min-height:36px;width:36px;padding:6px}
+}
+@media(max-width:720px) and (orientation:landscape){
+  :root{--space:10px}
+  header,footer{padding-block:3px;gap:4px}
+  header{flex-wrap:nowrap}
+  nav{padding:2px}
+  h1{font-size:18px}
+  .tools button,#views button,nav button{font-size:12px;padding:6px}
+  .viewport{min-height:118px}
+  .kicker{letter-spacing:.04em}
+  .view-head{gap:2px;padding-top:4px}
+  .status{font-size:10px;gap:3px}
+  #colors button{width:28px;height:28px;min-height:28px;padding:4px}
+  #studio{min-height:210px}
+}
+@media(max-width:560px) and (orientation:portrait) and (max-height:770px){
+  :root{--space:12px}
+  header,footer{padding-block:5px;gap:5px}
+  .viewport{min-height:115px}
+  .view-head{padding-top:4px;min-height:41px;gap:3px}
+  #colors button{width:28px;height:28px;min-height:28px;padding:4px}
+  .status{padding-bottom:3px;min-height:22px;font-size:10px}
+  #views{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #views button{font-size:12px;padding:6px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="title"><i class="flag"></i><div><h1>IMPREZA <b>GC8</b></h1><div class="plate">SUBARU　/　JDM　1999.09</div></div></div>
+  <nav aria-label="实装车型">
+    <button data-car="gc8sti" aria-pressed="true">STi VI 四门</button>
+    <button data-car="gc8r" aria-pressed="false">Type R 双门</button>
+    <button data-car="gc8wrx" aria-pressed="false">WRX 四门</button>
+  </nav>
+  <div class="group tools">
+    <button id="wire" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 20 12 3l10 17zM7 11.5h10L12 20z"/></svg>车身线框</button>
+    <button id="solo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v16"/></svg>仅看实装</button>
+  </div>
+</header>
+<section id="studio" aria-label="车身同步对照">
+  <article id="reference">
+    <div class="view-head"><div>
+      <label class="kicker" for="ref">01　对照模型</label>
+      <select id="ref">
+        <option value="typeR">Type R · 双门参考</option>
+        <option value="wrx96">WRX 1996 · 四门参考</option>
+        <option value="prior">标定前 · 项目车身</option>
+        <option value="initial">初稿 · 项目车身</option>
+      </select>
+    </div></div>
+    <div class="viewport" id="left"></div>
+    <div class="status"><span id="credit"></span><span id="license"><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 已对齐、换材质</span></div>
+  </article>
+  <article>
+    <div class="view-head">
+      <div><span class="kicker" id="code">02　实装</span><h2 id="name" aria-live="polite"></h2></div>
+      <div id="colors" role="group" aria-label="两车同色"></div>
+    </div>
+    <div class="viewport" id="right"></div>
+    <div class="status"><span>车壳 <b id="count"></b> 三角面</span><span>轴距 <b>2,520</b> mm</span></div>
+  </article>
+  <div id="message" role="status">正在载入本地车身</div>
+</section>
+<footer>
+  <div class="group" id="views" aria-label="机位">
+    <button data-view="front3" aria-pressed="true">前斜</button><button data-view="left">车侧</button>
+    <button data-view="back3">后斜</button><button data-view="front">正前</button>
+    <button data-view="back">正后</button><button data-view="top">俯视</button>
+  </div>
+  <span class="help">拖动旋转　滚轮缩放　<kbd>Shift</kbd> 拖动平移</span>
+  <span id="hint">拖动旋转 · 双指缩放</span>
+  <div class="options tools"><button id="out" aria-label="缩小">−</button><button id="home">适合视口</button><button id="in" aria-label="放大">＋</button></div>
+</footer>
+</main>
+<!--ASSETS-->
+<script>/*VIEWER*/</script>
+</body>
+</html>

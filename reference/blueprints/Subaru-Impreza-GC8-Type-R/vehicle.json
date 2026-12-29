@@ -1,0 +1,300 @@
+{
+  "id": "gc8r",
+  "prototype": "斯巴鲁翼豹 WRX Type R STi Version VI（GF-GC8 日规 1999.09 双门，EJ207 2.0T 5MT，280 PS）",
+  "catalog": {
+    "group": "rally",
+    "make": "subaru",
+    "body": "coupe",
+    "engine": "turbo"
+  },
+  "zh": {
+    "name": "斯巴鲁翼豹 WRX Type R STi Version VI（GC8 双门，1999）",
+    "tag": "斯巴鲁翼豹 GC8 双门 Type R STi VI",
+    "aliases": "GF-GC8 GC8G GC8G2FD EJ20 EJ207 JDM 5MT STI V6 DCCD TypeR coupe 2-door 斯巴鲁 翼豹 日规 双门 两门"
+  },
+  "en": {
+    "name": "Subaru Impreza WRX Type R STi Version VI (GC8 Coupe, 1999)",
+    "tag": "Subaru GC8 Coupe · Type R STi VI",
+    "aliases": "GF-GC8 GC8G GC8G2FD EJ20 EJ207 JDM 5MT STI V6 DCCD TypeR coupe 2-door Impreza"
+  },
+  "spec": {
+    "name": "斯巴鲁翼豹 WRX Type R STi Version VI（GC8 双门，1999）",
+    "tag": "斯巴鲁翼豹 GC8 双门 Type R STi VI",
+    "cyl": 4,
+    "drive": "awd",
+    "rideLift": 0,
+    "wheelbase": 2.52,
+    "bodyLength": 4.35,
+    "mass": 1260,
+    "brakeForce": 20200,
+    "cgHeight": 0.47,
+    "maxSteer": 0.6,
+    "wdF": 0.6,
+    "bal": 0.05,
+    "tw": 1.465,
+    "axleTracks": [
+      1.47,
+      1.46
+    ],
+    "rollF": 0.53,
+    "maxRpm": 8100,
+    "redline": 7900,
+    "shiftUp": 7300,
+    "shiftDn": 3900,
+    "idleRpm": 850,
+    "launchRpm": 4300,
+    "pedalRate": 11,
+    "shiftTime": 0.19,
+    "boostRate": 4.7,
+    "frontDrive": 0.35,
+    "gears": [
+      3.083,
+      2.062,
+      1.545,
+      1.151,
+      0.825
+    ],
+    "final": 4.444,
+    "reverseRatio": 14.811852,
+    "diff": {
+      "front": {
+        "preload": 0,
+        "lock": 0.22,
+        "coast": 0.04
+      },
+      "rear": {
+        "preload": 82,
+        "lock": 0.46,
+        "coast": 0.27
+      },
+      "centre": {
+        "preload": 30,
+        "lock": 0.3,
+        "coast": 0.12
+      }
+    },
+    "torqueCurve": [
+      [
+        850,
+        98
+      ],
+      [
+        1800,
+        145
+      ],
+      [
+        2500,
+        192
+      ],
+      [
+        3200,
+        279
+      ],
+      [
+        4000,
+        353
+      ],
+      [
+        5000,
+        339
+      ],
+      [
+        6000,
+        321
+      ],
+      [
+        6500,
+        302.56
+      ],
+      [
+        7000,
+        273
+      ],
+      [
+        7600,
+        232
+      ],
+      [
+        8100,
+        195
+      ]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 0.00011,
+    "aeroDrag": 0.000324,
+    "suspK": 47100,
+    "suspD": 3650,
+    "travel": 0.135
+  },
+  "paint": {
+    "source": "https://jdm-catalogues.com/catalogues/subaru/impreza/gc/subaru_impreza_gc_sti_vi/",
+    "options": [
+      {
+        "id": "blue",
+        "name": {
+          "en": "Grand Blue Mica",
+          "zh": "深蓝云母"
+        },
+        "hex": "#28497a",
+        "press": true
+      },
+      {
+        "id": "white",
+        "name": {
+          "en": "Pure White",
+          "zh": "纯白"
+        },
+        "hex": "#efeee7",
+        "press": false
+      },
+      {
+        "id": "silver",
+        "name": {
+          "en": "Arctic Silver Metallic",
+          "zh": "北极银"
+        },
+        "hex": "#b2b9c0",
+        "press": false
+      },
+      {
+        "id": "grey",
+        "name": {
+          "en": "Cool Grey Metallic",
+          "zh": "冷灰金属色"
+        },
+        "hex": "#657b8a",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 9,
+    "accent": "#ef5537",
+    "ink": "#faf4e6",
+    "ring": "band",
+    "needle": "#ff532f",
+    "start": -146,
+    "italic": true
+  },
+  "sound": {
+    "bus": 0.53,
+    "drive": 3,
+    "jitter": 2.3,
+    "labLevel": 0.418,
+    "labGainDb": [
+      -8,
+      0
+    ],
+    "banks": [
+      [
+        [
+          0,
+          540
+        ],
+        1,
+        0
+      ],
+      [
+        [
+          180,
+          360
+        ],
+        0.97,
+        1
+      ]
+    ],
+    "body": 138,
+    "resonance": 610,
+    "mechanical": 0.055,
+    "exhaust": {
+      "bank": 0.68,
+      "bankB": 1.32,
+      "collector": 1.06,
+      "refl": 0.62,
+      "damp": 0.41,
+      "muffler": [
+        0.36,
+        0.21,
+        0.13
+      ]
+    },
+    "gas": 1.25,
+    "inertia": 0.23,
+    "turbo": {
+      "spool": [
+        2700,
+        4100
+      ],
+      "time": 0.3,
+      "pitch": [
+        420,
+        2040
+      ],
+      "gain": 0.093,
+      "release": 0.13
+    },
+    "gearbox": 0.04,
+    "pop": {
+      "rate": 8,
+      "gain": 0.16,
+      "band": [
+        105,
+        340
+      ],
+      "tail": 0.51
+    }
+  },
+  "engineLab": {
+    "litres": 1.994,
+    "dimensions": [
+      92,
+      75,
+      8,
+      0.32
+    ]
+  },
+  "wing": {
+    "seat": 0.97,
+    "span": 0.77,
+    "styles": [
+      "factory",
+      "none",
+      "street",
+      "gt"
+    ],
+    "universal": true,
+    "insetMm": [
+      982,
+      -1790
+    ]
+  },
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {
+        "x": 455,
+        "y": 249,
+        "depth": 2198,
+        "rx": 46.5,
+        "ry": 46.5,
+        "style": "round"
+      }
+    ]
+  },
+  "traffic": {
+    "value": 95
+  },
+  "notes": {
+    "spec": [
+      "日规双门 5MT，密齿变速箱、DCCD 中央差速器，基础前后分配 35∶65。前螺旋、后机械限滑。锁止强度和预紧力为固定模拟值。",
+      "峰值间的扭矩、悬挂和空气动力为模拟值。"
+    ],
+    "sound": [
+      "EJ20 不等长排气歧管，管长、增压响应为模拟值。"
+    ]
+  }
+}

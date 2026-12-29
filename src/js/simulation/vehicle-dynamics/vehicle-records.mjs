@@ -305,8 +305,17 @@ import taycan_wheels from '../../../../reference/blueprints/Porsche-Taycan-Y1A/w
 import broncoraptor_vehicle from '../../../../reference/blueprints/Ford-Bronco-Raptor/vehicle.json' with {type:'json'};
 import broncoraptor_brakes from '../../../../reference/blueprints/Ford-Bronco-Raptor/brakes.json' with {type:'json'};
 import broncoraptor_wheels from '../../../../reference/blueprints/Ford-Bronco-Raptor/wheels.json' with {type:'json'};
+import gc8wrx_vehicle from '../../../../reference/blueprints/Subaru-Impreza-GC8-WRX/vehicle.json' with {type:'json'};
+import gc8sti_vehicle from '../../../../reference/blueprints/Subaru-Impreza-GC8-STI/vehicle.json' with {type:'json'};
+import gc8r_vehicle from '../../../../reference/blueprints/Subaru-Impreza-GC8-Type-R/vehicle.json' with {type:'json'};
 import wrxsti_vehicle from '../../../../reference/blueprints/Subaru-WRX-STI-VA/vehicle.json' with {type:'json'};
+import gc8wrx_brakes from '../../../../reference/blueprints/Subaru-Impreza-GC8-WRX/brakes.json' with {type:'json'};
+import gc8sti_brakes from '../../../../reference/blueprints/Subaru-Impreza-GC8-STI/brakes.json' with {type:'json'};
+import gc8r_brakes from '../../../../reference/blueprints/Subaru-Impreza-GC8-Type-R/brakes.json' with {type:'json'};
 import wrxsti_brakes from '../../../../reference/blueprints/Subaru-WRX-STI-VA/brakes.json' with {type:'json'};
+import gc8wrx_wheels from '../../../../reference/blueprints/Subaru-Impreza-GC8-WRX/wheels.json' with {type:'json'};
+import gc8sti_wheels from '../../../../reference/blueprints/Subaru-Impreza-GC8-STI/wheels.json' with {type:'json'};
+import gc8r_wheels from '../../../../reference/blueprints/Subaru-Impreza-GC8-Type-R/wheels.json' with {type:'json'};
 import wrxsti_wheels from '../../../../reference/blueprints/Subaru-WRX-STI-VA/wheels.json' with {type:'json'};
 import wrx_vehicle from '../../../../reference/blueprints/Subaru-WRX-VA/vehicle.json' with {type:'json'};
 import wrx_brakes from '../../../../reference/blueprints/Subaru-WRX-VA/brakes.json' with {type:'json'};
@@ -623,6 +632,9 @@ for(const [record,brakes,wheels] of [
   [x6mf96_vehicle,x6mf96_brakes,x6mf96_wheels],
   [taycan_vehicle,taycan_brakes,taycan_wheels],
   [broncoraptor_vehicle,broncoraptor_brakes,broncoraptor_wheels],
+  [gc8wrx_vehicle,gc8wrx_brakes,gc8wrx_wheels],
+  [gc8sti_vehicle,gc8sti_brakes,gc8sti_wheels],
+  [gc8r_vehicle,gc8r_brakes,gc8r_wheels],
   [wrxsti_vehicle,wrxsti_brakes,wrxsti_wheels],
   [wrx_vehicle,wrx_brakes,wrx_wheels],
   [ep3_vehicle,ep3_brakes,ep3_wheels],

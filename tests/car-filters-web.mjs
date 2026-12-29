@@ -167,6 +167,36 @@ async function run(width, height, lang) {
     await result(home,['nhw20']);
     await input(home).fill(lang==='zh'?'Aqua':'Prius c');
     await result(home,['hybrid12']);
+    await input(home).fill('GC8');
+    await result(home,['gc8wrx','gc8sti','gc8r']);
+    await shot('gc8-bodies');
+    await open(home,'gc8',['gc8wrx','gc8sti']);
+    await shot('gc8-variants');
+    for(const [id,nm] of [['gc8wrx',338],['gc8sti',353]]){
+      const label=await pick(id).textContent();
+      for(const text of ['1999','5MT','280 PS',nm+' N·m','1270 kg'])assert.ok(label.includes(text),label);
+      await click(custom(id));
+      await page.waitForFunction(id=>spinType===id&&spinRenderer&&!spinDirty&&spinCanvas.clientWidth>0,id);
+      await shot(id+'-garage');
+      for(const style of ['none','gt','factory']){
+        await click(garage.locator('[data-wing-style="'+style+'"]'));
+        await page.waitForFunction(([id,style])=>game.car.models[id].wingStyle===style&&!spinDirty,[id,style]);
+      }
+      const specs=await garageSpecs();
+      for(const text of ['205/50 R16','280 PS','6500 rpm'])assert.ok(specs.includes(text),id+' '+text);
+      await click(garage.locator('#car-back'));
+      await popup.waitFor();
+    }
+    await click(popup.locator('.variant-close'));
+    await input(home).fill('GC8 Type R');
+    await result(home,['gc8r']);
+    const coupe=home.locator('[data-home-car="gc8r"]');
+    assert.ok((await coupe.innerText()).includes('280 PS · 1260 kg'));
+    await click(home.locator('[data-home-custom="gc8r"]'));
+    await page.waitForFunction(()=>spinType==='gc8r'&&spinRenderer&&!spinDirty&&spinCanvas.clientWidth>0);
+    await shot('gc8r-garage');
+    assert.ok((await garageSpecs()).includes('205/50 R16'));
+    await click(garage.locator('#car-back'));
     await input(home).fill('WRX 6MT');
     await result(home,['wrxsti','wrx']);
     for (const [id,info] of [['wrxsti','308 PS · 1490 kg'],['wrx','300 PS · 1540 kg']]) {
@@ -468,7 +498,7 @@ async function run(width, height, lang) {
     await click(home.locator('.car-tools .car-reset'));
     await result(home,all);
     await input(home).fill('WRX');
-    await result(home,['wrxsti','wrx']);
+    await result(home,['gc8wrx','gc8sti','gc8r','wrxsti','wrx']);
     await click(home.locator('[data-home-custom="wrxsti"]'));
     await click(garage.locator('[data-action="home-garage-close"]'));
     assert.ok(await garage.isHidden());

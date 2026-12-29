@@ -24,7 +24,7 @@ export const CAR_ORDER=[
   'rx8base','rx8e','rx8','rx8ms','rx8e06','rx840mt','rx840at','rx8base08','rx8e08','rx8s08','rx8rs','rx8spirit','rx8spiritat',
   'zc31s','zc32s','zc33s','focusrs',
   // 拉力：德国 → 日本 → 美国
-  'a3rally','prado14','gtir','wrxsti','wrx','evo3','evo5','evo6','broncoraptor',
+  'a3rally','prado14','gtir','gc8wrx','gc8sti','gc8r','wrxsti','wrx','evo3','evo5','evo6','broncoraptor',
   // 日常：德国 → 日本
   'x7g07','e60535d','e87120i','f45tourer','f60jcw','majesta04','fit01','fit20','sedan05','utility16','crv','city13',
   // 电动/混动：德国 → 日本

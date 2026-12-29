@@ -1,0 +1,39 @@
+{
+  "id": "gc8wrx",
+  "sources": [
+    {
+      "scope": "日规 GC8 四门 WRX",
+      "url": "https://ucar.subaru.jp/php/catalog/grade.php?cat_id=4501137",
+      "diameterM": 10.4
+    },
+    {
+      "scope": "1999.09 日规 WRX 主要规格表第 30 页，标准转向齿比",
+      "url": "https://booklets.japanclassic.ru/subaru/subaru-tech-specs/pdf/199909_imp_wrx.pdf#page=1",
+      "ratio": 15
+    }
+  ],
+  "estimated": {
+    "assist": "HPS",
+    "toeFrontDeg": 0,
+    "toeRearDeg": 0.16,
+    "camberFrontDeg": -0.8,
+    "camberRearDeg": -1.3,
+    "turns": 2.788,
+    "lockDeg": 33.4566,
+    "mechanicalTrailMm": 17.5,
+    "pneumaticTrailMm": 16.2,
+    "yawKgM2": 1720.2,
+    "frontNPerRad": 105311,
+    "rearNPerRad": 75343,
+    "shaftDampingNms": 0.6004,
+    "casterDeg": 3.5
+  },
+  "control": {
+    "driverRate": 28,
+    "peakSlipRatio": 0.95
+  },
+  "evidence": {
+    "diameterM": "exact",
+    "ratio": "exact"
+  }
+}

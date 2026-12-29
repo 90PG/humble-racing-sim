@@ -136,6 +136,9 @@ import r34 from '../../../../reference/blueprints/Nissan-Skyline-BNR34/steering.
 import cayman98727 from '../../../../reference/blueprints/Porsche-Cayman-987/steering.json' with {type:'json'};
 import cayman987 from '../../../../reference/blueprints/Porsche-Cayman-S-987/steering.json' with {type:'json'};
 import taycan from '../../../../reference/blueprints/Porsche-Taycan-Y1A/steering.json' with {type:'json'};
+import gc8wrx from '../../../../reference/blueprints/Subaru-Impreza-GC8-WRX/steering.json' with {type:'json'};
+import gc8sti from '../../../../reference/blueprints/Subaru-Impreza-GC8-STI/steering.json' with {type:'json'};
+import gc8r from '../../../../reference/blueprints/Subaru-Impreza-GC8-Type-R/steering.json' with {type:'json'};
 import wrxsti from '../../../../reference/blueprints/Subaru-WRX-STI-VA/steering.json' with {type:'json'};
 import wrx from '../../../../reference/blueprints/Subaru-WRX-VA/steering.json' with {type:'json'};
 import city13 from '../../../../reference/blueprints/Suzuki-Swift-ZC21S/steering.json' with {type:'json'};
@@ -300,6 +303,9 @@ export const steeringRecords={
   cayman98727,
   cayman987,
   taycan,
+  gc8wrx,
+  gc8sti,
+  gc8r,
   wrxsti,
   wrx,
   city13,

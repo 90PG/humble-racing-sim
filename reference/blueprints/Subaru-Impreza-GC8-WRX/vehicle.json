@@ -1,0 +1,321 @@
+{
+  "id": "gc8wrx",
+  "prototype": "斯巴鲁翼豹 WRX（GF-GC8 日规 1999.09 四门，EJ207 2.0T 5MT，280 PS）",
+  "catalog": {
+    "group": "rally",
+    "make": "subaru",
+    "body": "sedan",
+    "engine": "turbo"
+  },
+  "zh": {
+    "name": "斯巴鲁翼豹 WRX（GC8，1999）",
+    "tag": "斯巴鲁翼豹 GC8 四门 WRX",
+    "aliases": "GF-GC8 GC8G EJ20 EJ207 JDM 5MT 斯巴鲁 翼豹 日规 GC8G48D sedan 4-door 四门 三厢"
+  },
+  "en": {
+    "name": "Subaru Impreza WRX (GC8, 1999)",
+    "tag": "Subaru GC8 Sedan · WRX",
+    "aliases": "GF-GC8 GC8G EJ20 EJ207 JDM 5MT Impreza GC8G48D sedan 4-door"
+  },
+  "spec": {
+    "name": "斯巴鲁翼豹 WRX（GC8，1999）",
+    "tag": "斯巴鲁翼豹 GC8 四门 WRX",
+    "cyl": 4,
+    "drive": "awd",
+    "rideLift": 0,
+    "wheelbase": 2.52,
+    "bodyLength": 4.35,
+    "mass": 1270,
+    "brakeForce": 19300,
+    "cgHeight": 0.47,
+    "maxSteer": 0.6,
+    "wdF": 0.6,
+    "bal": 0.05,
+    "tw": 1.465,
+    "axleTracks": [
+      1.47,
+      1.46
+    ],
+    "rollF": 0.53,
+    "maxRpm": 7700,
+    "redline": 7500,
+    "shiftUp": 7100,
+    "shiftDn": 3900,
+    "idleRpm": 850,
+    "launchRpm": 4300,
+    "pedalRate": 11,
+    "shiftTime": 0.19,
+    "boostRate": 4.7,
+    "frontDrive": 0.5,
+    "gears": [
+      3.166,
+      1.882,
+      1.296,
+      0.972,
+      0.738
+    ],
+    "final": 4.444,
+    "reverseRatio": 14.811852,
+    "diff": {
+      "front": {
+        "preload": 0,
+        "lock": 0,
+        "coast": 0
+      },
+      "rear": {
+        "preload": 50,
+        "lock": 0.25,
+        "coast": 0.25
+      },
+      "centre": {
+        "preload": 20,
+        "lock": 0.22,
+        "coast": 0.12
+      }
+    },
+    "torqueCurve": [
+      [
+        850,
+        98
+      ],
+      [
+        1800,
+        145
+      ],
+      [
+        2500,
+        192
+      ],
+      [
+        3200,
+        279
+      ],
+      [
+        4000,
+        338.3
+      ],
+      [
+        5000,
+        329
+      ],
+      [
+        6000,
+        316
+      ],
+      [
+        6500,
+        302.56
+      ],
+      [
+        7000,
+        262
+      ],
+      [
+        7700,
+        201
+      ]
+    ],
+    "topSpeed": 50,
+    "speedLimiter": false,
+    "speedLimiterFade": 0.15,
+    "aeroDownforce": 6e-05,
+    "aeroDrag": 0.000324,
+    "suspK": 41700,
+    "suspD": 3400,
+    "travel": 0.135
+  },
+  "paint": {
+    "source": "https://jdm-catalogues.com/catalogues/subaru/impreza/gc/subaru_impreza_gc_sti_vi/",
+    "options": [
+      {
+        "id": "white",
+        "name": {
+          "en": "Pure White",
+          "zh": "纯白"
+        },
+        "hex": "#efeee7",
+        "press": false
+      },
+      {
+        "id": "silver",
+        "name": {
+          "en": "Arctic Silver Metallic",
+          "zh": "北极银"
+        },
+        "hex": "#b2b9c0",
+        "press": true
+      },
+      {
+        "id": "black",
+        "name": {
+          "en": "Black Mica",
+          "zh": "黑云母"
+        },
+        "hex": "#25262a",
+        "press": false
+      },
+      {
+        "id": "blue",
+        "name": {
+          "en": "Grand Blue Mica",
+          "zh": "深蓝云母"
+        },
+        "hex": "#28497a",
+        "press": false
+      },
+      {
+        "id": "grey",
+        "name": {
+          "en": "Cool Grey Metallic",
+          "zh": "冷灰金属色"
+        },
+        "hex": "#657b8a",
+        "press": false
+      }
+    ]
+  },
+  "instruments": {
+    "layout": "twin",
+    "speed": 180,
+    "tach": 9,
+    "accent": "#84dc91",
+    "ink": "#faf4e6",
+    "ring": "band",
+    "needle": "#ff532f",
+    "start": -146,
+    "italic": true
+  },
+  "sound": {
+    "bus": 0.53,
+    "drive": 2.65,
+    "jitter": 2.3,
+    "labLevel": 0.418,
+    "labGainDb": [
+      -8,
+      0
+    ],
+    "banks": [
+      [
+        [
+          0,
+          540
+        ],
+        1,
+        0
+      ],
+      [
+        [
+          180,
+          360
+        ],
+        0.97,
+        1
+      ]
+    ],
+    "body": 145,
+    "resonance": 610,
+    "mechanical": 0.055,
+    "exhaust": {
+      "bank": 0.68,
+      "bankB": 1.32,
+      "collector": 1.06,
+      "refl": 0.62,
+      "damp": 0.41,
+      "muffler": [
+        0.36,
+        0.21,
+        0.13
+      ]
+    },
+    "gas": 1.25,
+    "inertia": 0.23,
+    "turbo": {
+      "spool": [
+        2700,
+        4100
+      ],
+      "time": 0.3,
+      "pitch": [
+        420,
+        2040
+      ],
+      "gain": 0.093,
+      "release": 0.13
+    },
+    "gearbox": 0.04,
+    "pop": {
+      "rate": 8,
+      "gain": 0.16,
+      "band": [
+        105,
+        340
+      ],
+      "tail": 0.51
+    }
+  },
+  "engineLab": {
+    "litres": 1.994,
+    "dimensions": [
+      92,
+      75,
+      8,
+      0.32
+    ]
+  },
+  "wing": {
+    "seat": 0.97,
+    "span": 0.77,
+    "styles": [
+      "factory",
+      "none",
+      "street",
+      "gt"
+    ],
+    "universal": true,
+    "insetMm": [
+      982,
+      -1790
+    ]
+  },
+  "exhaust": {
+    "native": true,
+    "tips": [
+      {
+        "x": 414,
+        "y": 249,
+        "depth": 2198,
+        "rx": 34,
+        "ry": 34,
+        "style": "round"
+      },
+      {
+        "x": 496,
+        "y": 249,
+        "depth": 2198,
+        "rx": 34,
+        "ry": 34,
+        "style": "round"
+      }
+    ]
+  },
+  "traffic": {
+    "value": 48
+  },
+  "notes": {
+    "spec": [
+      "日规四门 5MT，黏性中央差速器。动力峰值间插值、悬挂、锁止与空气动力为模拟值。"
+    ],
+    "sound": [
+      "EJ20 不等长排气歧管，管长、增压响应为模拟值。"
+    ]
+  },
+  "family": {
+    "key": "gc8",
+    "rank": 0,
+    "badge": "WRX",
+    "year": 1999,
+    "gearbox": "5MT",
+    "market": "jp",
+    "cover": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "gc8wrx",
+  "front": {
+    "sources": "S",
+    "diameter": 294,
+    "thickness": 24,
+    "surface": "vented",
+    "pistons": 4,
+    "brand": "Subaru",
+    "bores": null
+  },
+  "rear": {
+    "sources": "S",
+    "diameter": 266,
+    "thickness": 18,
+    "surface": "vented",
+    "pistons": 1,
+    "brand": "Subaru",
+    "bores": null
+  },
+  "note": "前后通风盘，尺寸和活塞数按同期 GC8 套件估算。",
+  "references": [
+    "https://ucar.subaru.jp/php/catalog/grade.php?cat_id=4501137"
+  ]
+}

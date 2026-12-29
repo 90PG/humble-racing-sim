@@ -219,6 +219,9 @@ export function buildCarDetails(parent,type,shape,paint,trim,head,tail,roof){
     case 'evo5':
     case 'evo6':
     case 'gtir':
+    case 'gc8wrx':
+    case 'gc8sti':
+    case 'gc8r':
     case 'wrxsti':
     case 'wrx':
     case 'gt86':

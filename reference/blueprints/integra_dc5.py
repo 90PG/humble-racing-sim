@@ -677,6 +677,8 @@ def blender_mesh(drawing,skin):
         colors.update(paint=paint,frame=paint,roof=paint,housing=paint,chrome='edf1f5',wing=paint)
     if 'chrome' in skin.groups:
         colors['chrome'] = 'edf1f5'
+    if 'fog' in skin.groups:
+        colors['fog'] = colors['head']
     mesh = bpy.data.meshes.new(drawing.code+' body')
     mesh.from_pydata([(x/1000,-z/1000,h/1000) for x,h,z in skin.vertices],[],skin.faces)
     mesh.update()
@@ -726,11 +728,13 @@ def blender_mesh(drawing,skin):
         tri = [game(v) for v in f.verts]
         triangles.setdefault(group,[]).append(tri)
         assert f.calc_area()>1e-7, ('degenerate face',group,tri)
-        if group in ('head','tail','mirror'):
-            assert f.normal.y*(-1 if group=='head' else 1)>0, ('inverted',group,tri)
+        if group in ('head','fog','tail','mirror'):
+            assert f.normal.y*(-1 if group in ('head','fog') else 1)>0, ('inverted',group,tri)
         if group=='metal' and abs(f.normal.y)<.01:
             centre = f.calc_center_median()
             x,h = getattr(drawing,'outlet',(-.442 if type_s else -.439 if drawing.id=='dc5fl' else -.436,.26))
+            if hasattr(drawing,'outlets'):
+                x,h = min(drawing.outlets,key=lambda p:abs(p[0]-centre.x))
             assert (centre.x-x)*f.normal.x+(centre.z-h)*f.normal.z>0, ('inverted outlet',tri)
         if group=='roof':
             assert f.normal.z>.75, ('folded roof',tri)

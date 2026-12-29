@@ -298,3 +298,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Subaru Impreza GC8 modelling references
+
+Subaru Impreza WRX STi Version VI (GC8) by Mona x Supercars
+https://sketchfab.com/3d-models/subaru-impreza-wrx-sti-version-vi-gc8-457f01e7e8d14b088e3f092c1be9e75c
+Subaru Impreza WRX 1996 by Mac CGI (MAC ULT ARTS)
+https://sketchfab.com/3d-models/subaru-impreza-wrx-1996-0f780b0178e94ab294be62e5bd2fc07e
+
+Both references are licensed under Creative Commons Attribution 4.0
+International (https://creativecommons.org/licenses/by/4.0/).
+We aligned the reference models by wheelbase and compared selected exterior
+surfaces with the factory drawings. The in-game shells were built by hand
+with new topology, stock dimensions, simplified features and game materials.
+The source meshes and textures are excluded from the game.

@@ -56,6 +56,8 @@ from audi8y import sportback_audio
 from mini_jcw import works_audio
 sportback_audio(out)
 works_audio(out)
+from gc8 import gc8_audio
+gc8_audio(out)
 dest=HERE.parents[1]/'src/audio/revforge-banks.json'
 dest.write_text(json.dumps(out,separators=(',',':'))+'\n')
 print('Game pack',len(out['vehicles']),'vehicles',len(engines),'engines',dest.stat().st_size,'bytes')
